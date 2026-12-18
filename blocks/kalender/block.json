@@ -1,0 +1,43 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "hbaes-fcs-turnierkalender/kalender",
+	"version": "1.0.0",
+	"title": "FCS Turnierkalender",
+	"category": "widgets",
+	"icon": "calendar-alt",
+	"description": "Judo-Turniere des FCS als Liste oder Monatskalender mit Trainer (Vorname) und Ergebnissen.",
+	"keywords": [ "turnier", "judo", "kalender", "termine", "ergebnisse" ],
+	"textdomain": "hbaes-fcs-turnierkalender",
+	"attributes": {
+		"ansicht": {
+			"type": "string",
+			"enum": [ "liste", "monat" ],
+			"default": "liste"
+		},
+		"zeitraum": {
+			"type": "string",
+			"enum": [ "kommende", "vergangene", "alle" ],
+			"default": "kommende"
+		},
+		"anzahl": {
+			"type": "integer",
+			"default": 10
+		},
+		"ergebnisse": {
+			"type": "boolean",
+			"default": true
+		},
+		"trainer": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"editorScript": "file:./index.js",
+	"style": "hbaes-fcstk-frontend",
+	"render": "file:./render.php"
+}

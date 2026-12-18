@@ -1,0 +1,161 @@
+/* FCS Turnierkalender – Ausgabe auf der Website. Farben erben vom Theme, Akzent über currentColor. */
+.hbaes-fcstk {
+	--hbaes-fcstk-linie: color-mix(in srgb, currentColor 18%, transparent);
+	--hbaes-fcstk-hinterlegt: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.hbaes-fcstk-liste,
+.hbaes-fcstk-monatsliste {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.hbaes-fcstk-turnier {
+	border-bottom: 1px solid var(--hbaes-fcstk-linie);
+	padding: 0.9em 0;
+}
+
+.hbaes-fcstk-termin {
+	font-size: 0.875em;
+	font-weight: 600;
+	opacity: 0.8;
+	font-variant-numeric: tabular-nums;
+}
+
+.hbaes-fcstk-titel {
+	font-size: 1.15em;
+	font-weight: 700;
+	margin: 0.15em 0;
+}
+
+.hbaes-fcstk-angaben,
+.hbaes-fcstk-fotoeltern {
+	font-size: 0.9em;
+}
+
+.hbaes-fcstk-status-abgesagt .hbaes-fcstk-titel,
+.hbaes-fcstk-eintrag.hbaes-fcstk-status-abgesagt {
+	text-decoration: line-through;
+	opacity: 0.6;
+}
+
+.hbaes-fcstk-abgesagt {
+	font-size: 0.75em;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.hbaes-fcstk-ergebnisse {
+	margin-top: 0.5em;
+}
+
+.hbaes-fcstk-ergebnisse summary {
+	cursor: pointer;
+	font-size: 0.9em;
+	font-weight: 600;
+}
+
+.hbaes-fcstk-ergebnisse table {
+	border-collapse: collapse;
+	margin-top: 0.4em;
+	width: 100%;
+	font-size: 0.9em;
+}
+
+.hbaes-fcstk-ergebnisse th,
+.hbaes-fcstk-ergebnisse td {
+	border-bottom: 1px solid var(--hbaes-fcstk-linie);
+	padding: 0.3em 0.5em;
+	text-align: left;
+}
+
+.hbaes-fcstk-platz-1 td:first-child::after { content: " 🥇"; }
+.hbaes-fcstk-platz-2 td:first-child::after { content: " 🥈"; }
+.hbaes-fcstk-platz-3 td:first-child::after { content: " 🥉"; }
+
+/* Monatsansicht */
+.hbaes-fcstk-navigation {
+	align-items: center;
+	display: flex;
+	gap: 1em;
+	justify-content: space-between;
+	margin-bottom: 0.5em;
+}
+
+.hbaes-fcstk-navigation a {
+	font-size: 1.3em;
+	text-decoration: none;
+}
+
+.hbaes-fcstk-monat-tabelle {
+	border-collapse: collapse;
+	table-layout: fixed;
+	width: 100%;
+}
+
+.hbaes-fcstk-monat-tabelle th {
+	font-size: 0.8em;
+	padding: 0.3em;
+	text-align: center;
+}
+
+.hbaes-fcstk-tag {
+	border: 1px solid var(--hbaes-fcstk-linie);
+	height: 5.5em;
+	padding: 0.25em;
+	vertical-align: top;
+}
+
+.hbaes-fcstk-fremd {
+	opacity: 0.45;
+}
+
+.hbaes-fcstk-heute .hbaes-fcstk-tagnummer {
+	font-weight: 700;
+	text-decoration: underline;
+}
+
+.hbaes-fcstk-tagnummer {
+	display: block;
+	font-size: 0.8em;
+}
+
+.hbaes-fcstk-eintrag {
+	background: var(--hbaes-fcstk-hinterlegt);
+	border-left: 3px solid currentColor;
+	font-size: 0.75em;
+	line-height: 1.3;
+	margin-top: 0.2em;
+	overflow: hidden;
+	padding: 0.1em 0.3em;
+	text-overflow: ellipsis;
+}
+
+.hbaes-fcstk-monatsliste {
+	margin-top: 1em;
+}
+
+.hbaes-fcstk-monatsliste li {
+	padding: 0.3em 0;
+}
+
+@media (max-width: 600px) {
+	.hbaes-fcstk-monat-tabelle .hbaes-fcstk-eintrag {
+		display: none;
+	}
+
+	.hbaes-fcstk-tag {
+		height: 2.5em;
+		text-align: center;
+	}
+
+	.hbaes-fcstk-belegt .hbaes-fcstk-tagnummer {
+		font-weight: 700;
+	}
+
+	.hbaes-fcstk-belegt .hbaes-fcstk-tagnummer::after {
+		content: " •";
+	}
+}

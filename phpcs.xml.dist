@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<!--
+	PHP_CodeSniffer mit den WordPress Coding Standards (WPCS 3).
+	Ausführen: composer lint (prüfen) bzw. composer lint:fix. Lokale Abweichungen in phpcs.xml (nicht eingecheckt).
+-->
+<ruleset name="FcsTurnierkalender">
+	<file>hbaes-fcs-turnierkalender.php</file>
+	<file>uninstall.php</file>
+	<file>src</file>
+	<file>blocks</file>
+	<file>tests</file>
+
+	<exclude-pattern>/vendor/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="6.8"/>
+
+	<rule ref="WordPress"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="hbaes-fcs-turnierkalender"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="Hbaes\FcsTurnierkalender"/>
+				<element value="hbaes_fcstk"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Klassen unter src/ folgen PSR-4 (Datei = Klassenname). -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/src/*</exclude-pattern>
+		<exclude-pattern>/tests/*</exclude-pattern>
+		<!-- index.asset.php ist der von WordPress erwartete Name. -->
+		<exclude-pattern>/blocks/*/index\.asset\.php$</exclude-pattern>
+	</rule>
+
+	<!-- WP-CLI schreibt die Signatur ( $args, $assoc ) für alle Unterbefehle vor. -->
+	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
+		<exclude-pattern>/src/Cli\.php$</exclude-pattern>
+	</rule>
+
+	<!-- Testskripte laufen nur über WP-CLI: Hilfsfunktionen tk_*, Ausgaben ohne Escaping, direkte DB-Zugriffe. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Security.EscapeOutput">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.DB.DirectDatabaseQuery">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.GlobalVariablesOverride.Prohibited">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Security.NonceVerification">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.FileComment.Missing">
+		<exclude-pattern>/tests/test_*</exclude-pattern>
+	</rule>
+</ruleset>

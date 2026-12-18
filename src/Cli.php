@@ -1,0 +1,255 @@
+<?php
+/**
+ * WP-CLI-Befehle des Turnierkalenders.
+ *
+ * @package HbaesFcsTurnierkalender
+ */
+
+namespace Hbaes\FcsTurnierkalender;
+
+use WP_CLI;
+
+// Direkten Aufruf der Datei verhindern.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Turniere, Ergebnisse und Judoka anzeigen, Judoka exportieren und importieren.
+ */
+final class Cli {
+
+	/**
+	 * Konstruktor.
+	 *
+	 * @param Turniere        $turniere   Turniere.
+	 * @param Ergebnisse      $ergebnisse Ergebnisse.
+	 * @param Judoka          $judoka     Judoka.
+	 * @param JudokaAustausch $austausch  Export und Import.
+	 */
+	public function __construct(
+		private readonly Turniere $turniere,
+		private readonly Ergebnisse $ergebnisse,
+		private readonly Judoka $judoka,
+		private readonly JudokaAustausch $austausch
+	) {
+	}
+
+	/**
+	 * Exportiert die Judoka.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--format=<format>]
+	 * : csv, xlsx, json oder xml.
+	 * ---
+	 * default: csv
+	 * ---
+	 *
+	 * [--datei=<pfad>]
+	 * : Zieldatei. Ohne Angabe Ausgabe auf stdout (nicht bei xlsx).
+	 *
+	 * [--aktiv]
+	 * : Nur aktive Judoka.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     studio wp fcs-turniere judoka-export --format=xlsx --datei=judoka.xlsx
+	 *
+	 * @subcommand judoka-export
+	 * @param string[]              $args  Positionsargumente.
+	 * @param array<string, string> $assoc Optionen.
+	 * @return void
+	 */
+	public function judoka_export( array $args, array $assoc ): void {
+		$format = (string) ( $assoc['format'] ?? 'csv' );
+		$datei  = $this->austausch->exportieren( $format, ! empty( $assoc['aktiv'] ) );
+		if ( is_wp_error( $datei ) ) {
+			WP_CLI::error( $datei->get_error_message() );
+		}
+		$ziel = (string) ( $assoc['datei'] ?? '' );
+		if ( '' === $ziel ) {
+			if ( 'xlsx' === $format ) {
+				WP_CLI::error( 'Für xlsx bitte --datei angeben.' );
+			}
+			WP_CLI::line( $datei['inhalt'] );
+			return;
+		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- WP-CLI schreibt eine lokale Datei.
+		if ( false === file_put_contents( $ziel, $datei['inhalt'] ) ) {
+			WP_CLI::error( 'Datei konnte nicht geschrieben werden: ' . $ziel );
+		}
+		WP_CLI::success( 'Exportiert nach ' . $ziel );
+	}
+
+	/**
+	 * Importiert Judoka aus einer Datei (Format über die Endung bzw. den Inhalt).
+	 *
+	 * ## OPTIONS
+	 *
+	 * <datei>
+	 * : CSV-, XLSX-, JSON- oder XML-Datei.
+	 *
+	 * [--probelauf]
+	 * : Nur prüfen, nichts speichern.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     studio wp fcs-turniere judoka-import judoka.xlsx --probelauf
+	 *
+	 * @subcommand judoka-import
+	 * @param string[]              $args  Positionsargumente.
+	 * @param array<string, string> $assoc Optionen.
+	 * @return void
+	 */
+	public function judoka_import( array $args, array $assoc ): void {
+		$pfad = (string) ( $args[0] ?? '' );
+		if ( ! is_readable( $pfad ) ) {
+			WP_CLI::error( 'Datei nicht lesbar: ' . $pfad );
+		}
+		$inhalt = (string) file_get_contents( $pfad ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Lokale Datei.
+		$saetze = JudokaAustausch::lesen( $inhalt, JudokaAustausch::format_erkennen( $pfad, $inhalt ) );
+		if ( is_wp_error( $saetze ) ) {
+			WP_CLI::error( $saetze->get_error_message() );
+		}
+		$probelauf = ! empty( $assoc['probelauf'] );
+		$ergebnis  = $this->austausch->importieren( $saetze, $probelauf );
+		foreach ( $ergebnis['fehler'] as $text ) {
+			WP_CLI::warning( $text );
+		}
+		$zusammenfassung = sprintf(
+			'%s: %d neu, %d aktualisiert, %d unverändert, %d fehlerhaft.',
+			$probelauf ? 'Probelauf (nichts gespeichert)' : 'Import abgeschlossen',
+			$ergebnis['neu'],
+			$ergebnis['aktualisiert'],
+			$ergebnis['unveraendert'],
+			count( $ergebnis['fehler'] )
+		);
+		if ( $ergebnis['fehler'] ) {
+			WP_CLI::warning( $zusammenfassung );
+		} else {
+			WP_CLI::success( $zusammenfassung );
+		}
+	}
+
+	/**
+	 * Listet Turniere.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--von=<datum>]
+	 * : Ab Datum (JJJJ-MM-TT).
+	 *
+	 * [--bis=<datum>]
+	 * : Bis Datum (JJJJ-MM-TT).
+	 *
+	 * [--format=<format>]
+	 * : table, csv oder json.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     studio wp fcs-turniere liste --von=2026-01-01
+	 *
+	 * @param string[]              $args  Positionsargumente.
+	 * @param array<string, string> $assoc Optionen.
+	 * @return void
+	 */
+	public function liste( array $args, array $assoc ): void {
+		$turniere  = $this->turniere->liste(
+			array(
+				'von' => $assoc['von'] ?? '',
+				'bis' => $assoc['bis'] ?? '',
+			)
+		);
+		$ids       = array_column( $turniere, 'id' );
+		$trainer   = $this->turniere->trainer_fuer( $ids );
+		$medaillen = $this->ergebnisse->medaillen( $ids );
+		$zeilen    = array();
+		foreach ( $turniere as $t ) {
+			$zeilen[] = array(
+				'id'         => $t['id'],
+				'beginn'     => $t['beginn'],
+				'ende'       => (string) $t['ende'],
+				'titel'      => $t['titel'],
+				'ort'        => $t['ort'],
+				'trainer'    => Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ),
+				'status'     => $t['status'],
+				'ergebnisse' => Ergebnisse::medaillen_text( $medaillen[ $t['id'] ] ?? null ),
+			);
+		}
+		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'id', 'beginn', 'ende', 'titel', 'ort', 'trainer', 'status', 'ergebnisse' ) );
+	}
+
+	/**
+	 * Zeigt die Ergebnisse eines Turniers.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <id>
+	 * : ID des Turniers.
+	 *
+	 * [--format=<format>]
+	 * : table, csv oder json.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * @param string[]              $args  Positionsargumente.
+	 * @param array<string, string> $assoc Optionen.
+	 * @return void
+	 */
+	public function ergebnisse( array $args, array $assoc ): void {
+		$id = (int) ( $args[0] ?? 0 );
+		if ( ! $this->turniere->holen( $id ) ) {
+			WP_CLI::error( 'Das Turnier gibt es nicht.' );
+		}
+		$zeilen = array();
+		foreach ( $this->ergebnisse->teilnahmen( $id ) as $z ) {
+			$zeilen[] = array(
+				'platz'          => $z['platz'] > 0 ? $z['platz'] : '',
+				'name'           => Judoka::name( $z ),
+				'altersklasse'   => $z['altersklasse'],
+				'gewichtsklasse' => $z['gewichtsklasse'],
+				'siege'          => $z['siege'],
+				'niederlagen'    => $z['niederlagen'],
+			);
+		}
+		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'platz', 'name', 'altersklasse', 'gewichtsklasse', 'siege', 'niederlagen' ) );
+	}
+
+	/**
+	 * Listet die Judoka.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--aktiv]
+	 * : Nur aktive Judoka.
+	 *
+	 * [--format=<format>]
+	 * : table, csv oder json.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * @param string[]              $args  Positionsargumente.
+	 * @param array<string, string> $assoc Optionen.
+	 * @return void
+	 */
+	public function judoka( array $args, array $assoc ): void {
+		$zeilen = array_map(
+			static fn( $j ) => array(
+				'id'         => $j['id'],
+				'nachname'   => $j['nachname'],
+				'vorname'    => $j['vorname'],
+				'jahrgang'   => $j['jahrgang'] > 0 ? $j['jahrgang'] : '',
+				'geschlecht' => $j['geschlecht'],
+				'aktiv'      => $j['aktiv'] ? 'ja' : 'nein',
+			),
+			$this->judoka->liste( ! empty( $assoc['aktiv'] ) )
+		);
+		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'id', 'nachname', 'vorname', 'jahrgang', 'geschlecht', 'aktiv' ) );
+	}
+}

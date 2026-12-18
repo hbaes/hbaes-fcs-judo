@@ -1,0 +1,80 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Kontext
+
+Eigenes WordPress-Plugin „FCS Turnierkalender“ (Ordner `hbaes-fcs-turnierkalender`) für den FC Schweitenkirchen
+1946 e.V. (FCS): Judo-Turnierteilnahmen mit Termin, Ort, Trainern (nur Vorname, aus konfigurierbaren Rollen),
+Fotoeltern (Ansprechpartner für den Pressewart) und als Schritt 2 Teilnehmer/Ergebnisse aus einer Judoka-Stammliste.
+Allgemeine Studio-/WP-CLI- und Datenbankregeln stehen in der Root-`CLAUDE.md` → `AGENTS.md` → `STUDIO.md` sowie
+`.claude/rules/` (u. a. `INT` statt `BIGINT`, keine `UNSIGNED`). Die Schwester-Plugins `hbaes-entrasync` und
+`hbaes-entra-graphmail` haben dieselbe Struktur, `hbaes-entrasync/CLAUDE.md` ist das ausführlichste Beispiel. Die
+Plugins haben jeweils ein eigenes Git-Repository (Branch `main`). Das Site-Repo ignoriert `wp-content/plugins/*`.
+
+## Befehle
+
+`studio` gibt es nur in **PowerShell**, nicht in Git Bash. `php` und `composer` sind nicht im PATH. Die Zeile
+„Parameterformat falsch - 65001.“ in der `studio`-Ausgabe ist harmlos.
+
+```powershell
+.\tests\alle-tests.ps1                              # alle tests/test_*.php, Exit-Code 1 bei Fehlern
+.\tests\alle-tests.ps1 -Muster 'test_frontend*'     # einzelne Tests
+studio wp eval-file wp-content\plugins\hbaes-fcs-turnierkalender\tests\test_turniere.php   # aus dem Site-Ordner
+studio wp fcs-turniere liste [--von=JJJJ-MM-TT] [--bis=…] [--format=table|csv|json]
+studio wp fcs-turniere ergebnisse <id>
+studio wp fcs-turniere judoka [--aktiv]
+studio wp fcs-turniere judoka-export --format=xlsx --datei=judoka.xlsx
+studio wp fcs-turniere judoka-import judoka.csv [--probelauf]
+```
+
+Lint (WPCS 3 über `phpcs.xml.dist`, Composer nur für phpcs): PHP 8.2 aus „Local“ mit Erweiterungen per `-d`, Composer
+außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperrt. Genaues Vorgehen in
+`hbaes-entrasync/CLAUDE.md`, Abschnitt *Befehle*.
+
+## Architektur
+
+- PSR-4 unter `src/` (Namespace `Hbaes\FcsTurnierkalender\`) mit eigenem Autoloader `src/autoload.php`. Das Plugin läuft
+  also ohne `vendor/`. **Neue Klassen** werden in `Plugin::__construct()` erzeugt (Konstruktor-Injektion) und über
+  `readonly`-Eigenschaften bereitgestellt. Hooks registriert `Plugin::starten()`, Admin-Code (`Admin\…`) nur bei
+  `is_admin()`. Präfix für Optionen/Hooks/Tabellen `hbaes_fcstk_`, Textdomain `hbaes-fcs-turnierkalender`.
+- Eigene Tabellen (`Schema`, `dbDelta()`, deutsche Spaltennamen). **Bei jeder Schemaänderung `Schema::VERSION`
+  erhöhen** (wird bei `plugins_loaded` nachgezogen). Keine Fremdschlüssel: `Turniere::loeschen()` entfernt Trainer,
+  Fotoeltern und Teilnahmen selbst. Kein `RENAME TABLE` (SQLite-Integration).
+- Dienste (`Turniere`, `Judoka`, `Ergebnisse`) prüfen **keine Rechte**, das machen Admin-Seiten (admin-post mit Nonce)
+  und Frontend. Rechte nur über `Rechte::darf_bearbeiten()` / `darf_lesen()`, Bearbeiten schließt Lesen ein
+  (Filter `user_has_cap`).
+- Datenschutz, nicht aufweichen: Trainer nur mit Vornamen (`Trainer::vorname()`), Fotoeltern nur mit Leserecht und
+  ohne Kontaktdaten im Frontend, Ergebnisse öffentlich nur mit `ergebnisse_oeffentlich` und im Namensformat der
+  Einstellung (Standard „Vorname N.“).
+- Bereits zugeordnete Trainer bleiben beim Turnier, auch wenn sie die Trainerrolle verlieren (`trainer_setzen()`).
+- Admin-Formulare: Meldungen und Eingaben nach Fehlern laufen über `Admin\Meldungen` (Transient je Benutzer), nie als
+  Text in der Adresse. Wiederholungszeilen (Fotoeltern, Teilnahmen) als `<template>` mit `__i__`, `assets/admin.js`
+  ergänzt Zeilen, ohne JS bleiben leere Zusatzzeilen.
+- Block `blocks/kalender` ohne Build-Schritt (kein JSX, `index.asset.php` von Hand pflegen), Stylesheet-Handle
+  `hbaes-fcstk-frontend` wird in `Frontend::block_registrieren()` vor dem Block registriert. Block und Shortcode
+  rendern beide über `Frontend::html()`.
+- Judoka-Export/-Import (`JudokaAustausch`): ohne Bibliotheken (XLSX über `ZipArchive`). Import löscht nie, leere
+  Zellen ändern nichts, Abgleich über Vorname + Nachname + Jahrgang. Ein neues Judoka-Feld braucht Einträge in
+  `JudokaAustausch::SPALTEN`, `KOPF`, `normalisieren()` und `gleich()`. Prüfungen, die auch der Probelauf braucht,
+  gehören in `normalisieren()` (der Probelauf ruft `Judoka::speichern()` nicht auf). XML mit DOCTYPE bleibt
+  abgelehnt, CSV-Export entschärft Formeln.
+- Eine neue Einstellung braucht einen Eintrag in `Einstellungen::STANDARD` und `bereinigen()`.
+- Bei Änderungen an Schema, Schnittstellen oder Umfang `docs/`, `README.md` und `readme.txt` mitpflegen.
+
+Dokumente:
+
+- Klassen, Ablauf, Zustände, Schutzmechanismen, DB-Schema, Optionen/Metas/Transients: @docs/architecture.md
+- Schnittstellen (Backend-Seite, admin-post, WP-CLI, Hooks, Optionen, PHP-Dienste, Fehlermeldungen): @docs/api-spec.md
+- Erledigte und offene Aufgaben, bekannte Einschränkungen: @docs/roadmap.md
+
+## Tests
+
+Integrationstests gegen die laufende Studio-Seite, nur über WP-CLI und nur bei `wp_get_environment_type()` = `local`
+bzw. `development`. Jedes Skript beginnt mit `require __DIR__ . '/bootstrap.php';`, prüft mit `tk_pruefen()` (Ausgabe
+`OK …` / `FEHLER …`) und endet mit `tk_ende()`.
+
+- Einstellungen kommen per `pre_option_…`-Filter aus `$GLOBALS['tk_einstellungen']`. **Die echte Option nie in Tests
+  speichern.** Trainerrolle in Tests ist `tktest_trainer`.
+- Testdaten nur mit Präfix `tktest_` (Turniertitel, Judoka-Nachname, Benutzer-Login) über `tk_turnier()`,
+  `tk_judoka()`, `tk_benutzer()`. Das Sicherheitsnetz löscht am Anfang und Ende genau diese Daten und die Testrolle.

@@ -1,0 +1,172 @@
+<?php
+/**
+ * Einstiegspunkt: baut die Dienste und registriert alle Hooks.
+ *
+ * @package HbaesFcsTurnierkalender
+ */
+
+namespace Hbaes\FcsTurnierkalender;
+
+// Direkten Aufruf der Datei verhindern.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Singleton mit den gemeinsam genutzten Diensten.
+ */
+final class Plugin {
+
+	/**
+	 * Einzige Instanz.
+	 *
+	 * @var Plugin|null
+	 */
+	private static ?Plugin $instanz = null;
+
+	/**
+	 * Datenbankschema.
+	 *
+	 * @var Schema
+	 */
+	public readonly Schema $schema;
+
+	/**
+	 * Einstellungen.
+	 *
+	 * @var Einstellungen
+	 */
+	public readonly Einstellungen $einstellungen;
+
+	/**
+	 * Rechte.
+	 *
+	 * @var Rechte
+	 */
+	public readonly Rechte $rechte;
+
+	/**
+	 * Trainerauswahl.
+	 *
+	 * @var Trainer
+	 */
+	public readonly Trainer $trainer;
+
+	/**
+	 * Turniere mit Trainern und Fotoeltern.
+	 *
+	 * @var Turniere
+	 */
+	public readonly Turniere $turniere;
+
+	/**
+	 * Judoka-Stammliste.
+	 *
+	 * @var Judoka
+	 */
+	public readonly Judoka $judoka;
+
+	/**
+	 * Teilnahmen und Ergebnisse.
+	 *
+	 * @var Ergebnisse
+	 */
+	public readonly Ergebnisse $ergebnisse;
+
+	/**
+	 * Ausgabe auf der Website (Block, Shortcode).
+	 *
+	 * @var Frontend
+	 */
+	public readonly Frontend $frontend;
+
+	/**
+	 * Export und Import der Judoka.
+	 *
+	 * @var JudokaAustausch
+	 */
+	public readonly JudokaAustausch $judoka_austausch;
+
+	/**
+	 * Erzeugt die Dienste (keine Hooks, keine Datenbankzugriffe).
+	 */
+	private function __construct() {
+		$this->schema           = new Schema();
+		$this->einstellungen    = new Einstellungen();
+		$this->rechte           = new Rechte();
+		$this->trainer          = new Trainer( $this->einstellungen );
+		$this->turniere         = new Turniere( $this->trainer );
+		$this->judoka           = new Judoka();
+		$this->ergebnisse       = new Ergebnisse( $this->judoka );
+		$this->frontend         = new Frontend( $this->einstellungen, $this->turniere, $this->ergebnisse );
+		$this->judoka_austausch = new JudokaAustausch( $this->judoka );
+	}
+
+	/**
+	 * Liefert die einzige Instanz.
+	 *
+	 * @return self
+	 */
+	public static function instanz(): self {
+		return self::$instanz ??= new self();
+	}
+
+	/**
+	 * Registriert alle Hooks.
+	 *
+	 * @return void
+	 */
+	public function starten(): void {
+		// Der Aktivierungs-Hook läuft bei Updates nicht, deshalb das Schema hier nachziehen.
+		add_action( 'plugins_loaded', array( $this->schema, 'bei_bedarf' ) );
+		$this->rechte->registrieren();
+		$this->frontend->registrieren();
+
+		// Übersetzungen aus languages/ lädt WordPress ab 6.8 selbst über „Domain Path“ (Quellsprache ist Deutsch).
+
+		if ( is_admin() ) {
+			( new Admin\Menue(
+				new Admin\Uebersicht( $this->turniere, $this->ergebnisse ),
+				new Admin\Turnierseite( $this->turniere, $this->trainer, $this->judoka, $this->ergebnisse ),
+				new Admin\Judokaseite( $this->judoka, $this->ergebnisse, $this->judoka_austausch ),
+				new Admin\Einstellungsseite( $this->einstellungen )
+			) )->registrieren();
+		}
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			\WP_CLI::add_command( 'fcs-turniere', new Cli( $this->turniere, $this->ergebnisse, $this->judoka, $this->judoka_austausch ) );
+		}
+	}
+
+	/**
+	 * Aktivierung: Tabellen anlegen, Option ohne Autoload, Rechte für Administratoren.
+	 *
+	 * @return void
+	 */
+	public function aktivieren(): void {
+		$this->schema->anlegen();
+		add_option( Einstellungen::OPTION, array(), '', false );
+		Rechte::administratoren_berechtigen();
+	}
+
+	/**
+	 * Deinstallation: Tabellen, Optionen, Transients und Rechte entfernen.
+	 *
+	 * @return void
+	 */
+	public function deinstallieren(): void {
+		global $wpdb;
+		$this->schema->loeschen();
+		delete_option( Einstellungen::OPTION );
+		Rechte::entfernen();
+		// Kurzlebige Meldungen je Benutzer (Admin\Meldungen).
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+				$wpdb->esc_like( '_transient_hbaes_fcstk_' ) . '%',
+				$wpdb->esc_like( '_transient_timeout_hbaes_fcstk_' ) . '%'
+			)
+		);
+	}
+}

@@ -1,0 +1,22 @@
+{
+	"name": "hbaes/hbaes-fcs-turnierkalender",
+	"description": "Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen mit Trainern, Fotoeltern und Ergebnissen.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"require": {
+		"php": ">=8.2"
+	},
+	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"wp-coding-standards/wpcs": "^3.1"
+	},
+	"scripts": {
+		"lint": "phpcs",
+		"lint:fix": "phpcbf"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	}
+}

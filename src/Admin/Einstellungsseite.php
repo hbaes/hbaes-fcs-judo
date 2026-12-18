@@ -1,0 +1,141 @@
+<?php
+/**
+ * Backend-Seite „Einstellungen“.
+ *
+ * @package HbaesFcsTurnierkalender
+ */
+
+namespace Hbaes\FcsTurnierkalender\Admin;
+
+use Hbaes\FcsTurnierkalender\Einstellungen;
+use Hbaes\FcsTurnierkalender\Frontend;
+use Hbaes\FcsTurnierkalender\Rechte;
+
+// Direkten Aufruf der Datei verhindern.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Trainerrollen, Namensformat und Sichtbarkeit der Ergebnisse.
+ */
+final class Einstellungsseite {
+
+	public const AKTION = 'hbaes_fcstk_einstellungen_speichern';
+
+	/**
+	 * Konstruktor.
+	 *
+	 * @param Einstellungen $einstellungen Einstellungen.
+	 */
+	public function __construct( private readonly Einstellungen $einstellungen ) {
+	}
+
+	/**
+	 * Hooks registrieren.
+	 *
+	 * @return void
+	 */
+	public function registrieren(): void {
+		add_action( 'admin_post_' . self::AKTION, array( $this, 'speichern' ) );
+	}
+
+	/**
+	 * Speichert die Einstellungen (admin-post).
+	 *
+	 * @return never
+	 */
+	public function speichern(): never {
+		if ( ! current_user_can( Rechte::VERWALTEN ) ) {
+			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-fcs-turnierkalender' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( self::AKTION );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Bereinigung in Einstellungen::bereinigen().
+		$eingabe = isset( $_POST['einstellungen'] ) && is_array( $_POST['einstellungen'] ) ? (array) wp_unslash( $_POST['einstellungen'] ) : array();
+		$this->einstellungen->speichern( $eingabe );
+		Meldungen::weiterleiten( Menue::url( Menue::SEITE_EINSTELLUNGEN ), __( 'Einstellungen gespeichert.', 'hbaes-fcs-turnierkalender' ) );
+	}
+
+	/**
+	 * Gibt die Seite aus.
+	 *
+	 * @return void
+	 */
+	public function anzeigen(): void {
+		if ( ! current_user_can( Rechte::VERWALTEN ) ) {
+			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-fcs-turnierkalender' ) );
+		}
+		$e      = $this->einstellungen->alle();
+		$rollen = wp_roles()->get_names();
+		asort( $rollen, SORT_NATURAL | SORT_FLAG_CASE );
+		$formate = array(
+			'vorname_initial' => __( 'Vorname und Initial des Nachnamens (Anna M.)', 'hbaes-fcs-turnierkalender' ),
+			'vorname'         => __( 'Nur Vorname (Anna)', 'hbaes-fcs-turnierkalender' ),
+			'voll'            => __( 'Vor- und Nachname (Anna Muster)', 'hbaes-fcs-turnierkalender' ),
+		);
+		?>
+		<div class="wrap hbaes-fcstk-admin">
+			<h1><?php esc_html_e( 'Turnierkalender – Einstellungen', 'hbaes-fcs-turnierkalender' ); ?></h1>
+			<?php Meldungen::anzeigen(); ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION ); ?>">
+				<?php wp_nonce_field( self::AKTION ); ?>
+				<div class="hbaes-fcstk-karte">
+					<h2><?php esc_html_e( 'Trainer', 'hbaes-fcs-turnierkalender' ); ?></h2>
+					<p class="description"><?php esc_html_e( 'Benutzer mit einer dieser Rollen stehen bei den Turnieren als Trainer zur Auswahl. Angezeigt wird nur der Vorname.', 'hbaes-fcs-turnierkalender' ); ?></p>
+					<select name="einstellungen[trainer_rollen][]" multiple size="12" class="hbaes-fcstk-rollen" aria-label="<?php esc_attr_e( 'Trainerrollen', 'hbaes-fcs-turnierkalender' ); ?>">
+						<?php foreach ( $rollen as $slug => $name ) : ?>
+							<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( in_array( $slug, (array) $e['trainer_rollen'], true ) ); ?>><?php echo esc_html( translate_user_role( $name ) ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<p class="description"><?php esc_html_e( 'Mehrfachauswahl mit Strg bzw. Cmd.', 'hbaes-fcs-turnierkalender' ); ?></p>
+				</div>
+
+				<div class="hbaes-fcstk-karte">
+					<h2><?php esc_html_e( 'Website', 'hbaes-fcs-turnierkalender' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Ergebnisse', 'hbaes-fcs-turnierkalender' ); ?></th>
+							<td><label><input type="checkbox" name="einstellungen[ergebnisse_oeffentlich]" value="1" <?php checked( ! empty( $e['ergebnisse_oeffentlich'] ) ); ?>> <?php esc_html_e( 'Ergebnisse auch für Besucher ohne Anmeldung anzeigen', 'hbaes-fcs-turnierkalender' ); ?></label>
+							<p class="description"><?php esc_html_e( 'Bei Minderjährigen vorher die Einwilligung der Eltern klären.', 'hbaes-fcs-turnierkalender' ); ?></p></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="fcstk-namensformat"><?php esc_html_e( 'Namen der Judoka', 'hbaes-fcs-turnierkalender' ); ?></label></th>
+							<td><select id="fcstk-namensformat" name="einstellungen[namensformat]">
+								<?php foreach ( $formate as $wert => $text ) : ?>
+									<option value="<?php echo esc_attr( $wert ); ?>" <?php selected( $e['namensformat'], $wert ); ?>><?php echo esc_html( $text ); ?></option>
+								<?php endforeach; ?>
+							</select></td>
+						</tr>
+					</table>
+					<p>
+						<?php
+						printf(
+							/* translators: 1: Blockname, 2: Shortcode */
+							esc_html__( 'Einbinden über den Block „%1$s“ oder den Shortcode %2$s.', 'hbaes-fcs-turnierkalender' ),
+							esc_html__( 'FCS Turnierkalender', 'hbaes-fcs-turnierkalender' ),
+							'<code>[' . esc_html( Frontend::SHORTCODE ) . ' ansicht="liste|monat" zeitraum="kommende|vergangene|alle" anzahl="10"]</code>'
+						);
+						?>
+					</p>
+				</div>
+
+				<div class="hbaes-fcstk-karte">
+					<h2><?php esc_html_e( 'Rechte', 'hbaes-fcs-turnierkalender' ); ?></h2>
+					<p>
+						<?php
+						printf(
+							/* translators: 1: Recht bearbeiten, 2: Recht lesen */
+							esc_html__( 'Vergib die Rechte %1$s (Turniere, Judoka, Ergebnisse bearbeiten) und %2$s (Backend-Übersicht inkl. Fotoeltern, z. B. für den Pressewart) mit dem Plugin Members an Rollen. Administratoren haben beide.', 'hbaes-fcs-turnierkalender' ),
+							'<code>' . esc_html( Rechte::BEARBEITEN ) . '</code>',
+							'<code>' . esc_html( Rechte::LESEN ) . '</code>'
+						);
+						?>
+					</p>
+				</div>
+				<?php submit_button(); ?>
+			</form>
+		</div>
+		<?php
+	}
+}

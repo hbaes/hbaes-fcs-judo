@@ -1,0 +1,30 @@
+# Roadmap – FCS Turnierkalender
+
+## Erledigt (1.0.0, 2026-12-18)
+
+- Turniere mit Termin (auch mehrtägig), Ort, Ausrichter, Ausschreibung, Status, interner Notiz
+- Trainer aus konfigurierbaren Rollen, Anzeige nur Vorname
+- Fotoeltern als Ansprechpartner für den Pressewart (nur mit Leserecht sichtbar)
+- Schritt 2: Judoka-Stammliste, Teilnahmen mit Alters-/Gewichtsklasse, Platz, Siege/Niederlagen, Medaillenspiegel
+- Backend: Monatskalender, Liste mit Filter, Turnierhistorie je Judoka
+- Frontend: Block und Shortcode (Liste/Monat), Ergebnisse optional öffentlich mit Namensformat
+- Rechte über Members, WP-CLI, Integrationstests, WPCS-Lint
+
+## Erledigt (1.1.0, 2026-12-21)
+
+- Export und Import der Judoka (CSV, XLSX, JSON, XML) mit Probelauf, Abgleich und Fehlerliste, auch per WP-CLI
+
+## Offen / Ideen
+
+- iCal-Export (Abo-Link) der Turniere
+- E-Mail an Pressewart/Fotoeltern nach Speichern bzw. vor dem Turnier (über `hbaes-entra-graphmail` / `wp_mail()`)
+- Auswertung je Judoka/Saison (Medaillen, Kampfbilanz), Export von Turnieren und Ergebnissen
+- Mannschaftsturniere (Team statt Einzelstarter)
+- Übersetzung en_GB/en_US (`languages/`)
+
+## Bekannte Einschränkungen
+
+- Teilnehmerliste ohne JavaScript: zwei bis drei leere Zusatzzeilen je Formular, danach speichern und erneut öffnen.
+- Höchstens 10 Fotoeltern je Turnier, Plätze bis 99.
+- Monatsansicht im Frontend nutzt einen gemeinsamen GET-Parameter, mehrere Monatsblöcke auf einer Seite blättern
+  gemeinsam.

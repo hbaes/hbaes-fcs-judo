@@ -1,0 +1,150 @@
+/* FCS Turnierkalender – Backend */
+.hbaes-fcstk-karte {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	margin: 16px 0;
+	padding: 4px 16px 16px;
+}
+
+.hbaes-fcstk-spalten {
+	align-items: flex-start;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.hbaes-fcstk-spalten > .hbaes-fcstk-karte {
+	flex: 1 1 320px;
+	margin: 0;
+}
+
+.hbaes-fcstk-spalten > .hbaes-fcstk-breit {
+	flex: 2 1 480px;
+}
+
+.hbaes-fcstk-filter {
+	display: flex;
+	gap: 6px;
+	margin: 8px 0;
+}
+
+/* Kalender */
+.hbaes-fcstk-kalenderkopf {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+	margin: 8px 0;
+}
+
+.hbaes-fcstk-kalenderkopf h2 {
+	margin: 0 8px;
+	min-width: 10em;
+	text-align: center;
+}
+
+.hbaes-fcstk-kalender {
+	border-collapse: collapse;
+	table-layout: fixed;
+	width: 100%;
+}
+
+.hbaes-fcstk-kalender th {
+	padding: 4px;
+	text-align: center;
+}
+
+.hbaes-fcstk-kalender td {
+	border: 1px solid #dcdcde;
+	height: 84px;
+	padding: 4px;
+	vertical-align: top;
+}
+
+.hbaes-fcstk-kalender td.fremd {
+	background: #f6f7f7;
+	color: #8c8f94;
+}
+
+.hbaes-fcstk-kalender td.heute {
+	box-shadow: inset 0 0 0 2px #2271b1;
+}
+
+.hbaes-fcstk-kalender .tagnummer a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.hbaes-fcstk-kalender .eintrag {
+	background: #f0f6fc;
+	border-left: 3px solid #2271b1;
+	font-size: 12px;
+	line-height: 1.35;
+	margin-top: 3px;
+	overflow: hidden;
+	padding: 1px 4px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hbaes-fcstk-kalender .eintrag.status-abgeschlossen {
+	background: #edfaef;
+	border-color: #00a32a;
+}
+
+.hbaes-fcstk-kalender .eintrag.status-abgesagt,
+.hbaes-fcstk-tabelle tr.status-abgesagt td {
+	opacity: 0.55;
+	text-decoration: line-through;
+}
+
+.hbaes-fcstk-kalender .eintrag.status-abgesagt {
+	background: #fcf0f1;
+	border-color: #d63638;
+}
+
+/* Formulare */
+.hbaes-fcstk-trainer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 20px;
+}
+
+.hbaes-fcstk-wiederholung input[type="text"],
+.hbaes-fcstk-wiederholung input[type="tel"],
+.hbaes-fcstk-wiederholung input[type="email"],
+.hbaes-fcstk-wiederholung select {
+	width: 100%;
+}
+
+.hbaes-fcstk-zeile-entfernen {
+	color: #b32d2e;
+	font-size: 18px;
+	text-decoration: none;
+}
+
+.hbaes-fcstk-rollen {
+	min-width: 360px;
+}
+
+.hbaes-fcstk-inaktiv td {
+	color: #8c8f94;
+}
+
+.hbaes-fcstk-kontakt {
+	white-space: nowrap;
+}
+
+/* Export / Import der Judoka */
+.hbaes-fcstk-austausch {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.hbaes-fcstk-details {
+	list-style: disc;
+	margin: 0 0 8px 20px;
+}
