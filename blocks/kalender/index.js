@@ -1,5 +1,5 @@
 /**
- * Editor des Blocks „FCS Turnierkalender“ (ohne Build-Schritt, kein JSX).
+ * Editor des Blocks „FCS Judo Turnierkalender“ (ohne Build-Schritt, kein JSX).
  * Die Vorschau rendert der Server (render.php) über ServerSideRender.
  */
 ( function ( wp ) {
@@ -10,7 +10,7 @@
 	const { __ } = wp.i18n;
 	const ServerSideRender = wp.serverSideRender;
 
-	registerBlockType( 'hbaes-fcs-turnierkalender/kalender', {
+	registerBlockType( 'hbaes-fcs-judo/kalender', {
 		edit( { attributes, setAttributes } ) {
 			const blockProps = useBlockProps();
 			return el(
@@ -21,44 +21,44 @@
 					null,
 					el(
 						PanelBody,
-						{ title: __( 'Anzeige', 'hbaes-fcs-turnierkalender' ) },
+						{ title: __( 'Anzeige', 'hbaes-fcs-judo' ) },
 						el( SelectControl, {
-							label: __( 'Ansicht', 'hbaes-fcs-turnierkalender' ),
+							label: __( 'Ansicht', 'hbaes-fcs-judo' ),
 							value: attributes.ansicht,
 							options: [
-								{ label: __( 'Liste', 'hbaes-fcs-turnierkalender' ), value: 'liste' },
-								{ label: __( 'Monatskalender', 'hbaes-fcs-turnierkalender' ), value: 'monat' },
+								{ label: __( 'Liste', 'hbaes-fcs-judo' ), value: 'liste' },
+								{ label: __( 'Monatskalender', 'hbaes-fcs-judo' ), value: 'monat' },
 							],
 							onChange: ( wert ) => setAttributes( { ansicht: wert } ),
 						} ),
 						'liste' === attributes.ansicht &&
 							el( SelectControl, {
-								label: __( 'Zeitraum', 'hbaes-fcs-turnierkalender' ),
+								label: __( 'Zeitraum', 'hbaes-fcs-judo' ),
 								value: attributes.zeitraum,
 								options: [
-									{ label: __( 'Kommende Turniere', 'hbaes-fcs-turnierkalender' ), value: 'kommende' },
-									{ label: __( 'Vergangene Turniere', 'hbaes-fcs-turnierkalender' ), value: 'vergangene' },
-									{ label: __( 'Alle Turniere', 'hbaes-fcs-turnierkalender' ), value: 'alle' },
+									{ label: __( 'Kommende Turniere', 'hbaes-fcs-judo' ), value: 'kommende' },
+									{ label: __( 'Vergangene Turniere', 'hbaes-fcs-judo' ), value: 'vergangene' },
+									{ label: __( 'Alle Turniere', 'hbaes-fcs-judo' ), value: 'alle' },
 								],
 								onChange: ( wert ) => setAttributes( { zeitraum: wert } ),
 							} ),
 						'liste' === attributes.ansicht &&
 							el( RangeControl, {
-								label: __( 'Anzahl', 'hbaes-fcs-turnierkalender' ),
+								label: __( 'Anzahl', 'hbaes-fcs-judo' ),
 								value: attributes.anzahl,
 								min: 1,
 								max: 100,
 								onChange: ( wert ) => setAttributes( { anzahl: wert || 10 } ),
 							} ),
 						el( ToggleControl, {
-							label: __( 'Trainer anzeigen (nur Vorname)', 'hbaes-fcs-turnierkalender' ),
+							label: __( 'Trainer anzeigen (nur Vorname)', 'hbaes-fcs-judo' ),
 							checked: !! attributes.trainer,
 							onChange: ( wert ) => setAttributes( { trainer: wert } ),
 						} ),
 						'liste' === attributes.ansicht &&
 							el( ToggleControl, {
-								label: __( 'Ergebnisse anzeigen', 'hbaes-fcs-turnierkalender' ),
-								help: __( 'Für Besucher nur, wenn in den Einstellungen freigegeben.', 'hbaes-fcs-turnierkalender' ),
+								label: __( 'Ergebnisse anzeigen', 'hbaes-fcs-judo' ),
+								help: __( 'Für Besucher nur, wenn in den Einstellungen freigegeben.', 'hbaes-fcs-judo' ),
 								checked: !! attributes.ergebnisse,
 								onChange: ( wert ) => setAttributes( { ergebnisse: wert } ),
 							} )
@@ -68,7 +68,7 @@
 					'div',
 					blockProps,
 					el( ServerSideRender, {
-						block: 'hbaes-fcs-turnierkalender/kalender',
+						block: 'hbaes-fcs-judo/kalender',
 						attributes,
 					} )
 				)

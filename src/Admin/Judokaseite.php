@@ -2,16 +2,16 @@
 /**
  * Backend-Seite „Judoka“ (Stammliste).
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender\Admin;
+namespace Hbaes\FcsJudo\Admin;
 
-use Hbaes\FcsTurnierkalender\Ergebnisse;
-use Hbaes\FcsTurnierkalender\Judoka;
-use Hbaes\FcsTurnierkalender\JudokaAustausch;
-use Hbaes\FcsTurnierkalender\Rechte;
-use Hbaes\FcsTurnierkalender\Turniere;
+use Hbaes\FcsJudo\Ergebnisse;
+use Hbaes\FcsJudo\Judoka;
+use Hbaes\FcsJudo\JudokaAustausch;
+use Hbaes\FcsJudo\Rechte;
+use Hbaes\FcsJudo\Turniere;
 
 // Direkten Aufruf der Datei verhindern.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,10 +23,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Judokaseite {
 
-	public const AKTION_SPEICHERN = 'hbaes_fcstk_judoka_speichern';
-	public const AKTION_LOESCHEN  = 'hbaes_fcstk_judoka_loeschen';
-	public const AKTION_EXPORT    = 'hbaes_fcstk_judoka_export';
-	public const AKTION_IMPORT    = 'hbaes_fcstk_judoka_import';
+	public const AKTION_SPEICHERN = 'hbaes_fcsjudo_judoka_speichern';
+	public const AKTION_LOESCHEN  = 'hbaes_fcsjudo_judoka_loeschen';
+	public const AKTION_EXPORT    = 'hbaes_fcsjudo_judoka_export';
+	public const AKTION_IMPORT    = 'hbaes_fcsjudo_judoka_import';
 
 	/** Höchstzahl der angezeigten Importfehler. */
 	private const MAX_FEHLER_ANZEIGE = 20;
@@ -91,10 +91,10 @@ final class Judokaseite {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nur tmp_name/name/error/size genutzt und geprüft.
 		$datei = isset( $_FILES['datei'] ) && is_array( $_FILES['datei'] ) ? $_FILES['datei'] : array();
 		if ( empty( $datei['tmp_name'] ) || UPLOAD_ERR_OK !== (int) ( $datei['error'] ?? UPLOAD_ERR_NO_FILE ) || ! is_uploaded_file( (string) $datei['tmp_name'] ) ) {
-			Meldungen::weiterleiten( $ziel, __( 'Bitte eine Datei auswählen.', 'hbaes-fcs-turnierkalender' ), false );
+			Meldungen::weiterleiten( $ziel, __( 'Bitte eine Datei auswählen.', 'hbaes-fcs-judo' ), false );
 		}
 		if ( (int) $datei['size'] > JudokaAustausch::MAX_BYTES ) {
-			Meldungen::weiterleiten( $ziel, __( 'Die Datei ist zu groß (höchstens 2 MB).', 'hbaes-fcs-turnierkalender' ), false );
+			Meldungen::weiterleiten( $ziel, __( 'Die Datei ist zu groß (höchstens 2 MB).', 'hbaes-fcs-judo' ), false );
 		}
 		$inhalt = (string) file_get_contents( (string) $datei['tmp_name'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Hochgeladene Temp-Datei.
 		$format = JudokaAustausch::format_erkennen( sanitize_file_name( (string) ( $datei['name'] ?? '' ) ), $inhalt );
@@ -107,8 +107,8 @@ final class Judokaseite {
 
 		$text = sprintf(
 			/* translators: 1: Vorsatz (Probelauf/Import), 2: neu, 3: aktualisiert, 4: unverändert, 5: Fehler */
-			__( '%1$s: %2$d neu, %3$d aktualisiert, %4$d unverändert, %5$d fehlerhaft.', 'hbaes-fcs-turnierkalender' ),
-			$probelauf ? __( 'Probelauf (nichts gespeichert)', 'hbaes-fcs-turnierkalender' ) : __( 'Import abgeschlossen', 'hbaes-fcs-turnierkalender' ),
+			__( '%1$s: %2$d neu, %3$d aktualisiert, %4$d unverändert, %5$d fehlerhaft.', 'hbaes-fcs-judo' ),
+			$probelauf ? __( 'Probelauf (nichts gespeichert)', 'hbaes-fcs-judo' ) : __( 'Import abgeschlossen', 'hbaes-fcs-judo' ),
 			$ergebnis['neu'],
 			$ergebnis['aktualisiert'],
 			$ergebnis['unveraendert'],
@@ -117,7 +117,7 @@ final class Judokaseite {
 		$details = array_slice( $ergebnis['fehler'], 0, self::MAX_FEHLER_ANZEIGE );
 		if ( count( $ergebnis['fehler'] ) > self::MAX_FEHLER_ANZEIGE ) {
 			/* translators: %d: Anzahl weiterer Fehler */
-			$details[] = sprintf( __( '… und %d weitere.', 'hbaes-fcs-turnierkalender' ), count( $ergebnis['fehler'] ) - self::MAX_FEHLER_ANZEIGE );
+			$details[] = sprintf( __( '… und %d weitere.', 'hbaes-fcs-judo' ), count( $ergebnis['fehler'] ) - self::MAX_FEHLER_ANZEIGE );
 		}
 		Meldungen::weiterleiten( $ziel, $text, ! $ergebnis['fehler'], array(), $details );
 	}
@@ -129,7 +129,7 @@ final class Judokaseite {
 	 */
 	private static function recht_pruefen(): void {
 		if ( ! Rechte::darf_bearbeiten() ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-fcs-turnierkalender' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-fcs-judo' ), '', array( 'response' => 403 ) );
 		}
 	}
 
@@ -151,7 +151,7 @@ final class Judokaseite {
 		Meldungen::weiterleiten(
 			Menue::url( Menue::SEITE_JUDOKA ),
 			/* translators: %s: Name */
-			sprintf( __( '%s gespeichert.', 'hbaes-fcs-turnierkalender' ), Judoka::name( $eingabe ) )
+			sprintf( __( '%s gespeichert.', 'hbaes-fcs-judo' ), Judoka::name( $eingabe ) )
 		);
 	}
 
@@ -167,7 +167,7 @@ final class Judokaseite {
 		$ergebnis = $this->judoka->loeschen( $id );
 		Meldungen::weiterleiten(
 			Menue::url( Menue::SEITE_JUDOKA ),
-			is_wp_error( $ergebnis ) ? $ergebnis->get_error_message() : __( 'Judoka gelöscht.', 'hbaes-fcs-turnierkalender' ),
+			is_wp_error( $ergebnis ) ? $ergebnis->get_error_message() : __( 'Judoka gelöscht.', 'hbaes-fcs-judo' ),
 			! is_wp_error( $ergebnis )
 		);
 	}
@@ -196,31 +196,31 @@ final class Judokaseite {
 		);
 		$liste   = $this->judoka->liste();
 		?>
-		<div class="wrap hbaes-fcstk-admin">
-			<h1><?php esc_html_e( 'Judoka', 'hbaes-fcs-turnierkalender' ); ?></h1>
+		<div class="wrap hbaes-fcsjudo-admin">
+			<h1><?php esc_html_e( 'Judoka', 'hbaes-fcs-judo' ); ?></h1>
 			<?php Meldungen::anzeigen(); ?>
-			<div class="hbaes-fcstk-spalten">
-				<div class="hbaes-fcstk-karte">
-					<h2><?php echo $aktuell ? esc_html__( 'Judoka bearbeiten', 'hbaes-fcs-turnierkalender' ) : esc_html__( 'Neuer Judoka', 'hbaes-fcs-turnierkalender' ); ?></h2>
+			<div class="hbaes-fcsjudo-spalten">
+				<div class="hbaes-fcsjudo-karte">
+					<h2><?php echo $aktuell ? esc_html__( 'Judoka bearbeiten', 'hbaes-fcs-judo' ) : esc_html__( 'Neuer Judoka', 'hbaes-fcs-judo' ); ?></h2>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION_SPEICHERN ); ?>">
 						<input type="hidden" name="id" value="<?php echo (int) ( $aktuell['id'] ?? 0 ); ?>">
 						<?php wp_nonce_field( self::AKTION_SPEICHERN ); ?>
-						<p><label><?php esc_html_e( 'Vorname', 'hbaes-fcs-turnierkalender' ); ?> *<br><input type="text" name="judoka[vorname]" value="<?php echo esc_attr( (string) $j['vorname'] ); ?>" required maxlength="100" class="regular-text"></label></p>
-						<p><label><?php esc_html_e( 'Nachname', 'hbaes-fcs-turnierkalender' ); ?> *<br><input type="text" name="judoka[nachname]" value="<?php echo esc_attr( (string) $j['nachname'] ); ?>" required maxlength="100" class="regular-text"></label></p>
-						<p><label><?php esc_html_e( 'Jahrgang', 'hbaes-fcs-turnierkalender' ); ?><br><input type="number" name="judoka[jahrgang]" value="<?php echo (int) $j['jahrgang'] > 0 ? (int) $j['jahrgang'] : ''; ?>" min="1920" max="<?php echo esc_attr( wp_date( 'Y' ) ); ?>" class="small-text"></label></p>
-						<p><label><?php esc_html_e( 'Geschlecht', 'hbaes-fcs-turnierkalender' ); ?><br>
+						<p><label><?php esc_html_e( 'Vorname', 'hbaes-fcs-judo' ); ?> *<br><input type="text" name="judoka[vorname]" value="<?php echo esc_attr( (string) $j['vorname'] ); ?>" required maxlength="100" class="regular-text"></label></p>
+						<p><label><?php esc_html_e( 'Nachname', 'hbaes-fcs-judo' ); ?> *<br><input type="text" name="judoka[nachname]" value="<?php echo esc_attr( (string) $j['nachname'] ); ?>" required maxlength="100" class="regular-text"></label></p>
+						<p><label><?php esc_html_e( 'Jahrgang', 'hbaes-fcs-judo' ); ?><br><input type="number" name="judoka[jahrgang]" value="<?php echo (int) $j['jahrgang'] > 0 ? (int) $j['jahrgang'] : ''; ?>" min="1920" max="<?php echo esc_attr( wp_date( 'Y' ) ); ?>" class="small-text"></label></p>
+						<p><label><?php esc_html_e( 'Geschlecht', 'hbaes-fcs-judo' ); ?><br>
 							<select name="judoka[geschlecht]">
-								<option value=""><?php esc_html_e( 'keine Angabe', 'hbaes-fcs-turnierkalender' ); ?></option>
+								<option value=""><?php esc_html_e( 'keine Angabe', 'hbaes-fcs-judo' ); ?></option>
 								<?php foreach ( array( 'w', 'm', 'd' ) as $g ) : ?>
 									<option value="<?php echo esc_attr( $g ); ?>" <?php selected( (string) $j['geschlecht'], $g ); ?>><?php echo esc_html( Judoka::geschlecht_text( $g ) ); ?></option>
 								<?php endforeach; ?>
 							</select></label></p>
-						<p><label><?php esc_html_e( 'Notiz', 'hbaes-fcs-turnierkalender' ); ?><br><input type="text" name="judoka[notiz]" value="<?php echo esc_attr( (string) $j['notiz'] ); ?>" maxlength="255" class="regular-text"></label></p>
-						<p><label><input type="checkbox" name="judoka[aktiv]" value="1" <?php checked( ! empty( $j['aktiv'] ) ); ?>> <?php esc_html_e( 'Aktiv (bei Turnieren auswählbar)', 'hbaes-fcs-turnierkalender' ); ?></label></p>
-						<?php submit_button( $aktuell ? __( 'Speichern', 'hbaes-fcs-turnierkalender' ) : __( 'Judoka anlegen', 'hbaes-fcs-turnierkalender' ), 'primary', 'submit', false ); ?>
+						<p><label><?php esc_html_e( 'Notiz', 'hbaes-fcs-judo' ); ?><br><input type="text" name="judoka[notiz]" value="<?php echo esc_attr( (string) $j['notiz'] ); ?>" maxlength="255" class="regular-text"></label></p>
+						<p><label><input type="checkbox" name="judoka[aktiv]" value="1" <?php checked( ! empty( $j['aktiv'] ) ); ?>> <?php esc_html_e( 'Aktiv (bei Turnieren auswählbar)', 'hbaes-fcs-judo' ); ?></label></p>
+						<?php submit_button( $aktuell ? __( 'Speichern', 'hbaes-fcs-judo' ) : __( 'Judoka anlegen', 'hbaes-fcs-judo' ), 'primary', 'submit', false ); ?>
 						<?php if ( $aktuell ) : ?>
-							<a class="button" href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA ) ); ?>"><?php esc_html_e( 'Abbrechen', 'hbaes-fcs-turnierkalender' ); ?></a>
+							<a class="button" href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA ) ); ?>"><?php esc_html_e( 'Abbrechen', 'hbaes-fcs-judo' ); ?></a>
 						<?php endif; ?>
 					</form>
 					<?php if ( $aktuell ) : ?>
@@ -229,36 +229,36 @@ final class Judokaseite {
 					<?php $this->austausch_formulare(); ?>
 				</div>
 
-				<div class="hbaes-fcstk-karte hbaes-fcstk-breit">
+				<div class="hbaes-fcsjudo-karte hbaes-fcsjudo-breit">
 					<h2>
 						<?php
 						/* translators: %d: Anzahl Judoka */
-						echo esc_html( sprintf( __( 'Stammliste (%d)', 'hbaes-fcs-turnierkalender' ), count( $liste ) ) );
+						echo esc_html( sprintf( __( 'Stammliste (%d)', 'hbaes-fcs-judo' ), count( $liste ) ) );
 						?>
 					</h2>
 					<table class="widefat striped">
 						<thead><tr>
-							<th><?php esc_html_e( 'Name', 'hbaes-fcs-turnierkalender' ); ?></th>
-							<th><?php esc_html_e( 'Jahrgang', 'hbaes-fcs-turnierkalender' ); ?></th>
-							<th><?php esc_html_e( 'Geschlecht', 'hbaes-fcs-turnierkalender' ); ?></th>
-							<th><?php esc_html_e( 'Status', 'hbaes-fcs-turnierkalender' ); ?></th>
+							<th><?php esc_html_e( 'Name', 'hbaes-fcs-judo' ); ?></th>
+							<th><?php esc_html_e( 'Jahrgang', 'hbaes-fcs-judo' ); ?></th>
+							<th><?php esc_html_e( 'Geschlecht', 'hbaes-fcs-judo' ); ?></th>
+							<th><?php esc_html_e( 'Status', 'hbaes-fcs-judo' ); ?></th>
 						</tr></thead>
 						<tbody>
 						<?php if ( ! $liste ) : ?>
-							<tr><td colspan="4"><?php esc_html_e( 'Noch keine Judoka erfasst.', 'hbaes-fcs-turnierkalender' ); ?></td></tr>
+							<tr><td colspan="4"><?php esc_html_e( 'Noch keine Judoka erfasst.', 'hbaes-fcs-judo' ); ?></td></tr>
 						<?php endif; ?>
 						<?php foreach ( $liste as $z ) : ?>
-							<tr class="<?php echo $z['aktiv'] ? '' : 'hbaes-fcstk-inaktiv'; ?>">
+							<tr class="<?php echo $z['aktiv'] ? '' : 'hbaes-fcsjudo-inaktiv'; ?>">
 								<td>
 									<strong><a href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA, array( 'id' => $z['id'] ) ) ); ?>"><?php echo esc_html( $z['nachname'] . ', ' . $z['vorname'] ); ?></a></strong>
 									<div class="row-actions">
-										<a href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA, array( 'id' => $z['id'] ) ) ); ?>"><?php esc_html_e( 'Bearbeiten', 'hbaes-fcs-turnierkalender' ); ?></a> |
-										<span class="trash"><a class="hbaes-fcstk-loeschen" href="<?php echo esc_url( $this->loeschen_url( $z['id'] ) ); ?>"><?php esc_html_e( 'Löschen', 'hbaes-fcs-turnierkalender' ); ?></a></span>
+										<a href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA, array( 'id' => $z['id'] ) ) ); ?>"><?php esc_html_e( 'Bearbeiten', 'hbaes-fcs-judo' ); ?></a> |
+										<span class="trash"><a class="hbaes-fcsjudo-loeschen" href="<?php echo esc_url( $this->loeschen_url( $z['id'] ) ); ?>"><?php esc_html_e( 'Löschen', 'hbaes-fcs-judo' ); ?></a></span>
 									</div>
 								</td>
 								<td><?php echo $z['jahrgang'] > 0 ? (int) $z['jahrgang'] : ''; ?></td>
 								<td><?php echo esc_html( Judoka::geschlecht_text( $z['geschlecht'] ) ); ?></td>
-								<td><?php echo $z['aktiv'] ? esc_html__( 'aktiv', 'hbaes-fcs-turnierkalender' ) : esc_html__( 'inaktiv', 'hbaes-fcs-turnierkalender' ); ?></td>
+								<td><?php echo $z['aktiv'] ? esc_html__( 'aktiv', 'hbaes-fcs-judo' ) : esc_html__( 'inaktiv', 'hbaes-fcs-judo' ); ?></td>
 							</tr>
 						<?php endforeach; ?>
 						</tbody>
@@ -276,35 +276,35 @@ final class Judokaseite {
 	 */
 	private function austausch_formulare(): void {
 		$formate = array(
-			'csv'  => __( 'CSV (Excel, Semikolon)', 'hbaes-fcs-turnierkalender' ),
-			'xlsx' => __( 'Excel (XLSX)', 'hbaes-fcs-turnierkalender' ),
+			'csv'  => __( 'CSV (Excel, Semikolon)', 'hbaes-fcs-judo' ),
+			'xlsx' => __( 'Excel (XLSX)', 'hbaes-fcs-judo' ),
 			'json' => 'JSON',
 			'xml'  => 'XML',
 		);
 		?>
-		<h3><?php esc_html_e( 'Export', 'hbaes-fcs-turnierkalender' ); ?></h3>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hbaes-fcstk-austausch">
+		<h3><?php esc_html_e( 'Export', 'hbaes-fcs-judo' ); ?></h3>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hbaes-fcsjudo-austausch">
 			<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION_EXPORT ); ?>">
 			<?php wp_nonce_field( self::AKTION_EXPORT ); ?>
-			<select name="format" aria-label="<?php esc_attr_e( 'Format', 'hbaes-fcs-turnierkalender' ); ?>">
+			<select name="format" aria-label="<?php esc_attr_e( 'Format', 'hbaes-fcs-judo' ); ?>">
 				<?php foreach ( $formate as $wert => $text ) : ?>
 					<option value="<?php echo esc_attr( $wert ); ?>"><?php echo esc_html( $text ); ?></option>
 				<?php endforeach; ?>
 			</select>
-			<label><input type="checkbox" name="nur_aktive" value="1"> <?php esc_html_e( 'nur aktive', 'hbaes-fcs-turnierkalender' ); ?></label>
-			<?php submit_button( __( 'Herunterladen', 'hbaes-fcs-turnierkalender' ), 'secondary', 'submit', false ); ?>
+			<label><input type="checkbox" name="nur_aktive" value="1"> <?php esc_html_e( 'nur aktive', 'hbaes-fcs-judo' ); ?></label>
+			<?php submit_button( __( 'Herunterladen', 'hbaes-fcs-judo' ), 'secondary', 'submit', false ); ?>
 		</form>
 
-		<h3><?php esc_html_e( 'Import', 'hbaes-fcs-turnierkalender' ); ?></h3>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data" class="hbaes-fcstk-austausch">
+		<h3><?php esc_html_e( 'Import', 'hbaes-fcs-judo' ); ?></h3>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data" class="hbaes-fcsjudo-austausch">
 			<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION_IMPORT ); ?>">
 			<?php wp_nonce_field( self::AKTION_IMPORT ); ?>
-			<input type="file" name="datei" accept=".csv,.txt,.xlsx,.json,.xml" required aria-label="<?php esc_attr_e( 'Datei', 'hbaes-fcs-turnierkalender' ); ?>">
-			<label><input type="checkbox" name="probelauf" value="1" checked> <?php esc_html_e( 'Probelauf (nur prüfen)', 'hbaes-fcs-turnierkalender' ); ?></label>
-			<?php submit_button( __( 'Importieren', 'hbaes-fcs-turnierkalender' ), 'secondary', 'submit', false ); ?>
+			<input type="file" name="datei" accept=".csv,.txt,.xlsx,.json,.xml" required aria-label="<?php esc_attr_e( 'Datei', 'hbaes-fcs-judo' ); ?>">
+			<label><input type="checkbox" name="probelauf" value="1" checked> <?php esc_html_e( 'Probelauf (nur prüfen)', 'hbaes-fcs-judo' ); ?></label>
+			<?php submit_button( __( 'Importieren', 'hbaes-fcs-judo' ), 'secondary', 'submit', false ); ?>
 		</form>
 		<p class="description">
-			<?php esc_html_e( 'CSV, XLSX, JSON oder XML, höchstens 2 MB. Spalten: Vorname, Nachname (Pflicht), Jahrgang, Geschlecht (w/m/d), Aktiv (ja/nein), Notiz. Vorhandene Judoka (gleicher Vorname, Nachname und Jahrgang) werden aktualisiert, neue angelegt, gelöscht wird nichts. Leere oder fehlende Spalten ändern nichts. Tipp: zuerst exportieren und die Datei als Vorlage nutzen.', 'hbaes-fcs-turnierkalender' ); ?>
+			<?php esc_html_e( 'CSV, XLSX, JSON oder XML, höchstens 2 MB. Spalten: Vorname, Nachname (Pflicht), Jahrgang, Geschlecht (w/m/d), Aktiv (ja/nein), Notiz. Vorhandene Judoka (gleicher Vorname, Nachname und Jahrgang) werden aktualisiert, neue angelegt, gelöscht wird nichts. Leere oder fehlende Spalten ändern nichts. Tipp: zuerst exportieren und die Datei als Vorlage nutzen.', 'hbaes-fcs-judo' ); ?>
 		</p>
 		<?php
 	}
@@ -321,7 +321,7 @@ final class Judokaseite {
 			return;
 		}
 		?>
-		<h3><?php esc_html_e( 'Turniere', 'hbaes-fcs-turnierkalender' ); ?></h3>
+		<h3><?php esc_html_e( 'Turniere', 'hbaes-fcs-judo' ); ?></h3>
 		<table class="widefat striped">
 			<tbody>
 			<?php foreach ( $zeilen as $z ) : ?>

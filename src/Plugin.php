@@ -2,10 +2,10 @@
 /**
  * Einstiegspunkt: baut die Dienste und registriert alle Hooks.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 // Direkten Aufruf der Datei verhindern.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -134,7 +134,7 @@ final class Plugin {
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			\WP_CLI::add_command( 'fcs-turniere', new Cli( $this->turniere, $this->ergebnisse, $this->judoka, $this->judoka_austausch ) );
+			\WP_CLI::add_command( 'fcs-judo', new Cli( $this->turniere, $this->ergebnisse, $this->judoka, $this->judoka_austausch ) );
 		}
 	}
 
@@ -164,8 +164,8 @@ final class Plugin {
 		$wpdb->query(
 			$wpdb->prepare(
 				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-				$wpdb->esc_like( '_transient_hbaes_fcstk_' ) . '%',
-				$wpdb->esc_like( '_transient_timeout_hbaes_fcstk_' ) . '%'
+				$wpdb->esc_like( '_transient_hbaes_fcsjudo_' ) . '%',
+				$wpdb->esc_like( '_transient_timeout_hbaes_fcsjudo_' ) . '%'
 			)
 		);
 	}

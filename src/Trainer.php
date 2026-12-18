@@ -2,10 +2,10 @@
 /**
  * Trainer aus den konfigurierten Rollen.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 // Direkten Aufruf der Datei verhindern.
 if ( ! defined( 'ABSPATH' ) ) {

@@ -1,4 +1,4 @@
-# FCS Turnierkalender
+# FCS Judo
 
 WordPress-Plugin für den FC Schweitenkirchen 1946 e.V.: Kalender der **Judo-Turnierteilnahmen** mit Trainern,
 Fotoeltern und Ergebnissen.
@@ -11,8 +11,8 @@ Fotoeltern und Ergebnissen.
 - **Schritt 2 – Ergebnisse:** Judoka aus einer Stammliste, Alters- und Gewichtsklasse, Platz, Siege und Niederlagen, Medaillenspiegel
 - **Judoka-Export/-Import:** CSV, XLSX, JSON und XML, mit Probelauf; vorhandene Judoka werden abgeglichen statt doppelt angelegt
 - **Backend:** Monatskalender, Turnierliste mit Filter, Turnierhistorie je Judoka
-- **Website:** Block „FCS Turnierkalender“ bzw. Shortcode `[fcs_turnierkalender]` als Liste oder Monatskalender
-- **Rechte:** `hbaes_fcstk_bearbeiten` und `hbaes_fcstk_lesen`, vergeben mit dem Plugin Members
+- **Website:** Block „FCS Judo Turnierkalender“ bzw. Shortcode `[fcs_judo_kalender]` als Liste oder Monatskalender
+- **Rechte:** `hbaes_fcsjudo_bearbeiten` und `hbaes_fcsjudo_lesen`, vergeben mit dem Plugin Members
 
 ## Voraussetzungen
 
@@ -21,16 +21,16 @@ WordPress 6.8+, PHP 8.2+. Läuft mit MariaDB/MySQL und lokal in WordPress Studio
 ## Einrichtung
 
 1. Plugin aktivieren
-2. Unter *Turnierkalender → Einstellungen* die Trainerrolle(n) wählen, z. B. „Entra: Judo“
+2. Unter *FCS Judo → Einstellungen* die Trainerrolle(n) wählen, z. B. „Entra: Judo“
 3. Mit Members die Rechte an Rollen vergeben (z. B. Bearbeiten für die Judo-Verwaltung, Lesen für den Pressewart)
-4. Judoka unter *Turnierkalender → Judoka* anlegen
+4. Judoka unter *FCS Judo → Judoka* anlegen
 5. Den Block oder Shortcode auf einer Seite einfügen
 
 ## Entwicklung
 
 ```powershell
 .\tests\alle-tests.ps1                 # Integrationstests über studio wp eval-file
-studio wp fcs-turniere liste
+studio wp fcs-judo liste
 ```
 
 Dokumentation: [docs/architecture.md](docs/architecture.md), [docs/api-spec.md](docs/api-spec.md),

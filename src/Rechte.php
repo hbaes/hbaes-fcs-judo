@@ -1,11 +1,11 @@
 <?php
 /**
- * Eigene Rechte (Capabilities) des Turnierkalenders.
+ * Eigene Rechte (Capabilities) von FCS Judo.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 // Direkten Aufruf der Datei verhindern.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,16 +20,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Rechte {
 
 	/** Turniere, Judoka und Ergebnisse anlegen, ändern, löschen. */
-	public const BEARBEITEN = 'hbaes_fcstk_bearbeiten';
+	public const BEARBEITEN = 'hbaes_fcsjudo_bearbeiten';
 
 	/** Backend-Übersicht und Fotoeltern (Kontaktdaten) sehen. */
-	public const LESEN = 'hbaes_fcstk_lesen';
+	public const LESEN = 'hbaes_fcsjudo_lesen';
 
 	/** Einstellungen ändern. */
 	public const VERWALTEN = 'manage_options';
 
 	/** Gruppe in Members. */
-	private const GRUPPE = 'hbaes-fcstk';
+	private const GRUPPE = 'hbaes-fcsjudo';
 
 	/**
 	 * Hooks registrieren.
@@ -110,7 +110,7 @@ final class Rechte {
 		members_register_cap_group(
 			self::GRUPPE,
 			array(
-				'label'    => __( 'FCS Turnierkalender', 'hbaes-fcs-turnierkalender' ),
+				'label'    => __( 'FCS Judo', 'hbaes-fcs-judo' ),
 				'caps'     => array(),
 				'icon'     => 'dashicons-calendar-alt',
 				'priority' => 30,
@@ -130,14 +130,14 @@ final class Rechte {
 		members_register_cap(
 			self::BEARBEITEN,
 			array(
-				'label' => __( 'Turniere, Judoka und Ergebnisse bearbeiten', 'hbaes-fcs-turnierkalender' ),
+				'label' => __( 'Turniere, Judoka und Ergebnisse bearbeiten', 'hbaes-fcs-judo' ),
 				'group' => self::GRUPPE,
 			)
 		);
 		members_register_cap(
 			self::LESEN,
 			array(
-				'label' => __( 'Turnierkalender im Backend und Fotoeltern sehen', 'hbaes-fcs-turnierkalender' ),
+				'label' => __( 'Turnierkalender im Backend und Fotoeltern sehen', 'hbaes-fcs-judo' ),
 				'group' => self::GRUPPE,
 			)
 		);

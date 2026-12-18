@@ -1,10 +1,10 @@
 <?php
 require __DIR__ . '/bootstrap.php';
 
-use Hbaes\FcsTurnierkalender\Einstellungen;
-use Hbaes\FcsTurnierkalender\Frontend;
-use Hbaes\FcsTurnierkalender\Plugin;
-use Hbaes\FcsTurnierkalender\Rechte;
+use Hbaes\FcsJudo\Einstellungen;
+use Hbaes\FcsJudo\Frontend;
+use Hbaes\FcsJudo\Plugin;
+use Hbaes\FcsJudo\Rechte;
 
 $p = Plugin::instanz();
 
@@ -42,7 +42,7 @@ tk_pruefen( ! str_contains( $html, '<i>' ), 'Titel ist escaped' );
 tk_pruefen( str_contains( $html, 'Halle Süd' ), 'Ort sichtbar' );
 tk_pruefen( str_contains( $html, 'Trainer: Anna' ) && ! str_contains( $html, 'Geheimnachname' ), 'Trainer nur mit Vorname' );
 tk_pruefen( ! str_contains( $html, 'Fotomama' ), 'Fotoeltern für Besucher unsichtbar' );
-tk_pruefen( ! str_contains( $html, 'Kindername' ) && ! str_contains( $html, 'hbaes-fcstk-ergebnisse' ), 'Ergebnisse ohne Freigabe unsichtbar' );
+tk_pruefen( ! str_contains( $html, 'Kindername' ) && ! str_contains( $html, 'hbaes-fcsjudo-ergebnisse' ), 'Ergebnisse ohne Freigabe unsichtbar' );
 
 // Mit Freigabe: Ergebnisse mit Namensformat.
 $GLOBALS['tk_einstellungen']['ergebnisse_oeffentlich'] = true;
@@ -56,7 +56,7 @@ $html = $p->frontend->html(
 		'trainer'    => false,
 	)
 );
-tk_pruefen( ! str_contains( $html, 'hbaes-fcstk-ergebnisse' ) && ! str_contains( $html, 'Trainer:' ), 'Attribute blenden Ergebnisse und Trainer aus' );
+tk_pruefen( ! str_contains( $html, 'hbaes-fcsjudo-ergebnisse' ) && ! str_contains( $html, 'Trainer:' ), 'Attribute blenden Ergebnisse und Trainer aus' );
 $GLOBALS['tk_einstellungen']['ergebnisse_oeffentlich'] = false;
 
 // Angemeldet mit Leserecht.
@@ -65,7 +65,7 @@ $presse = tk_benutzer( 'presse', 'Paula', 'Presse', 'subscriber' );
 wp_set_current_user( $presse );
 $html = $p->frontend->html( array( 'anzahl' => 100 ) );
 tk_pruefen( str_contains( $html, 'Fotomama Fiona' ), 'Fotoeltern mit Leserecht sichtbar' );
-tk_pruefen( str_contains( $html, 'hbaes-fcstk-ergebnisse' ), 'Ergebnisse mit Leserecht sichtbar' );
+tk_pruefen( str_contains( $html, 'hbaes-fcsjudo-ergebnisse' ), 'Ergebnisse mit Leserecht sichtbar' );
 tk_pruefen( ! str_contains( $html, '0170' ), 'Telefon erscheint nicht auf der Website' );
 
 // Rechte: Bearbeiten schließt Lesen ein.
@@ -82,7 +82,7 @@ tk_pruefen( get_role( 'administrator' )->has_cap( Rechte::BEARBEITEN ), 'Adminis
 // Monatsansicht.
 $_GET[ Frontend::PARAM_MONAT ] = substr( $morgen, 0, 7 );
 $html                          = $p->frontend->html( array( 'ansicht' => 'monat' ) );
-tk_pruefen( str_contains( $html, 'hbaes-fcstk-monat-tabelle' ) && str_contains( $html, TK_PRAEFIX . 'Sichtbar' ), 'Monatsansicht enthält das Turnier' );
+tk_pruefen( str_contains( $html, 'hbaes-fcsjudo-monat-tabelle' ) && str_contains( $html, TK_PRAEFIX . 'Sichtbar' ), 'Monatsansicht enthält das Turnier' );
 tk_pruefen( str_contains( $html, Frontend::PARAM_MONAT . '=' ), 'Monatsnavigation vorhanden' );
 $_GET[ Frontend::PARAM_MONAT ] = '2099-01';
 $html                          = $p->frontend->html( array( 'ansicht' => 'monat' ) );
@@ -98,23 +98,23 @@ $a = Frontend::attribute(
 	)
 );
 tk_pruefen( 'liste' === $a['ansicht'] && 'kommende' === $a['zeitraum'] && 100 === $a['anzahl'], 'Ungültige Attribute werden korrigiert', $a );
-$html = do_shortcode( '[fcs_turnierkalender anzahl="100" trainer="nein"]' );
+$html = do_shortcode( '[fcs_judo_kalender anzahl="100" trainer="nein"]' );
 tk_pruefen( str_contains( $html, TK_PRAEFIX . 'Sichtbar' ) && ! str_contains( $html, 'Trainer:' ), 'Shortcode mit Attributen' );
-$html = do_shortcode( '[fcs_turnierkalender zeitraum="vergangene" anzahl="100"]' );
+$html = do_shortcode( '[fcs_judo_kalender zeitraum="vergangene" anzahl="100"]' );
 tk_pruefen( ! str_contains( $html, TK_PRAEFIX . 'Sichtbar' ), 'Kommendes Turnier nicht unter vergangene' );
 
 // Block registriert und rendert.
-tk_pruefen( WP_Block_Type_Registry::get_instance()->is_registered( 'hbaes-fcs-turnierkalender/kalender' ), 'Block registriert' );
+tk_pruefen( WP_Block_Type_Registry::get_instance()->is_registered( 'hbaes-fcs-judo/kalender' ), 'Block registriert' );
 $html = render_block(
 	array(
-		'blockName'    => 'hbaes-fcs-turnierkalender/kalender',
+		'blockName'    => 'hbaes-fcs-judo/kalender',
 		'attrs'        => array( 'anzahl' => 100 ),
 		'innerBlocks'  => array(),
 		'innerHTML'    => '',
 		'innerContent' => array(),
 	)
 );
-tk_pruefen( str_contains( $html, 'wp-block-hbaes-fcs-turnierkalender-kalender' ) && str_contains( $html, TK_PRAEFIX . 'Sichtbar' ), 'Block rendert' );
+tk_pruefen( str_contains( $html, 'wp-block-hbaes-fcs-judo-kalender' ) && str_contains( $html, TK_PRAEFIX . 'Sichtbar' ), 'Block rendert' );
 
 // Einstellungen bereinigen.
 $e = Einstellungen::bereinigen(

@@ -4,13 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Kontext
 
-Eigenes WordPress-Plugin „FCS Turnierkalender“ (Ordner `hbaes-fcs-turnierkalender`) für den FC Schweitenkirchen
+Eigenes WordPress-Plugin „FCS Judo“ (Ordner `hbaes-fcs-judo`) für den FC Schweitenkirchen
 1946 e.V. (FCS): Judo-Turnierteilnahmen mit Termin, Ort, Trainern (nur Vorname, aus konfigurierbaren Rollen),
 Fotoeltern (Ansprechpartner für den Pressewart) und als Schritt 2 Teilnehmer/Ergebnisse aus einer Judoka-Stammliste.
 Allgemeine Studio-/WP-CLI- und Datenbankregeln stehen in der Root-`CLAUDE.md` → `AGENTS.md` → `STUDIO.md` sowie
 `.claude/rules/` (u. a. `INT` statt `BIGINT`, keine `UNSIGNED`). Die Schwester-Plugins `hbaes-entrasync` und
-`hbaes-entra-graphmail` haben dieselbe Struktur, `hbaes-entrasync/CLAUDE.md` ist das ausführlichste Beispiel. Die
-Plugins haben jeweils ein eigenes Git-Repository (Branch `main`). Das Site-Repo ignoriert `wp-content/plugins/*`.
+`hbaes-entra-graphmail` haben dieselbe Struktur, `hbaes-entrasync/CLAUDE.md` ist das ausführlichste Beispiel.
+Bis 1.1.0 hieß das Plugin „FCS Turnierkalender“ (`hbaes-fcs-turnierkalender`, Präfix `hbaes_fcstk_`, Namespace
+`Hbaes\FcsTurnierkalender`); seit 2.0.0 überall `hbaes-fcs-judo` / `hbaes_fcsjudo_` / `Hbaes\FcsJudo`, ohne Migration
+(es gab keine Echtdaten). Die Plugins haben jeweils ein eigenes Git-Repository (Branch `main`). Das Site-Repo ignoriert `wp-content/plugins/*`.
 
 ## Befehle
 
@@ -20,12 +22,12 @@ Plugins haben jeweils ein eigenes Git-Repository (Branch `main`). Das Site-Repo 
 ```powershell
 .\tests\alle-tests.ps1                              # alle tests/test_*.php, Exit-Code 1 bei Fehlern
 .\tests\alle-tests.ps1 -Muster 'test_frontend*'     # einzelne Tests
-studio wp eval-file wp-content\plugins\hbaes-fcs-turnierkalender\tests\test_turniere.php   # aus dem Site-Ordner
-studio wp fcs-turniere liste [--von=JJJJ-MM-TT] [--bis=…] [--format=table|csv|json]
-studio wp fcs-turniere ergebnisse <id>
-studio wp fcs-turniere judoka [--aktiv]
-studio wp fcs-turniere judoka-export --format=xlsx --datei=judoka.xlsx
-studio wp fcs-turniere judoka-import judoka.csv [--probelauf]
+studio wp eval-file wp-content\plugins\hbaes-fcs-judo\tests\test_turniere.php   # aus dem Site-Ordner
+studio wp fcs-judo liste [--von=JJJJ-MM-TT] [--bis=…] [--format=table|csv|json]
+studio wp fcs-judo ergebnisse <id>
+studio wp fcs-judo judoka [--aktiv]
+studio wp fcs-judo judoka-export --format=xlsx --datei=judoka.xlsx
+studio wp fcs-judo judoka-import judoka.csv [--probelauf]
 ```
 
 Lint (WPCS 3 über `phpcs.xml.dist`, Composer nur für phpcs): PHP 8.2 aus „Local“ mit Erweiterungen per `-d`, Composer
@@ -34,10 +36,10 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
 
 ## Architektur
 
-- PSR-4 unter `src/` (Namespace `Hbaes\FcsTurnierkalender\`) mit eigenem Autoloader `src/autoload.php`. Das Plugin läuft
+- PSR-4 unter `src/` (Namespace `Hbaes\FcsJudo\`) mit eigenem Autoloader `src/autoload.php`. Das Plugin läuft
   also ohne `vendor/`. **Neue Klassen** werden in `Plugin::__construct()` erzeugt (Konstruktor-Injektion) und über
   `readonly`-Eigenschaften bereitgestellt. Hooks registriert `Plugin::starten()`, Admin-Code (`Admin\…`) nur bei
-  `is_admin()`. Präfix für Optionen/Hooks/Tabellen `hbaes_fcstk_`, Textdomain `hbaes-fcs-turnierkalender`.
+  `is_admin()`. Präfix für Optionen/Hooks/Tabellen `hbaes_fcsjudo_`, Textdomain `hbaes-fcs-judo`.
 - Eigene Tabellen (`Schema`, `dbDelta()`, deutsche Spaltennamen). **Bei jeder Schemaänderung `Schema::VERSION`
   erhöhen** (wird bei `plugins_loaded` nachgezogen). Keine Fremdschlüssel: `Turniere::loeschen()` entfernt Trainer,
   Fotoeltern und Teilnahmen selbst. Kein `RENAME TABLE` (SQLite-Integration).
@@ -52,7 +54,7 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
   Text in der Adresse. Wiederholungszeilen (Fotoeltern, Teilnahmen) als `<template>` mit `__i__`, `assets/admin.js`
   ergänzt Zeilen, ohne JS bleiben leere Zusatzzeilen.
 - Block `blocks/kalender` ohne Build-Schritt (kein JSX, `index.asset.php` von Hand pflegen), Stylesheet-Handle
-  `hbaes-fcstk-frontend` wird in `Frontend::block_registrieren()` vor dem Block registriert. Block und Shortcode
+  `hbaes-fcsjudo-frontend` wird in `Frontend::block_registrieren()` vor dem Block registriert. Block und Shortcode
   rendern beide über `Frontend::html()`.
 - Judoka-Export/-Import (`JudokaAustausch`): ohne Bibliotheken (XLSX über `ZipArchive`). Import löscht nie, leere
   Zellen ändern nichts, Abgleich über Vorname + Nachname + Jahrgang. Ein neues Judoka-Feld braucht Einträge in

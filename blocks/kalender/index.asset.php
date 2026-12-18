@@ -2,7 +2,7 @@
 /**
  * Abhängigkeiten des Editor-Skripts (ohne Build-Schritt von Hand gepflegt).
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
 return array(

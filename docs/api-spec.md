@@ -1,56 +1,56 @@
-# Schnittstellen – FCS Turnierkalender
+# Schnittstellen – FCS Judo
 
 ## Backend-Seiten (`admin.php?page=…`)
 
 | Slug | Recht | Inhalt |
 |---|---|---|
-| `hbaes-fcstk` | `hbaes_fcstk_lesen` | Übersicht: Monatskalender (`&monat=JJJJ-MM`), Liste (`&zeitraum=kommende|vergangene|alle`, `&s=`) |
-| `hbaes-fcstk-turnier` | `hbaes_fcstk_bearbeiten` | `&id=` bearbeiten, ohne id neu (`&datum=JJJJ-MM-TT` vorbelegt), `&tab=ergebnisse` |
-| `hbaes-fcstk-judoka` | `hbaes_fcstk_bearbeiten` | Stammliste, `&id=` bearbeiten |
-| `hbaes-fcstk-einstellungen` | `manage_options` | Einstellungen |
+| `hbaes-fcsjudo` | `hbaes_fcsjudo_lesen` | Übersicht: Monatskalender (`&monat=JJJJ-MM`), Liste (`&zeitraum=kommende|vergangene|alle`, `&s=`) |
+| `hbaes-fcsjudo-turnier` | `hbaes_fcsjudo_bearbeiten` | `&id=` bearbeiten, ohne id neu (`&datum=JJJJ-MM-TT` vorbelegt), `&tab=ergebnisse` |
+| `hbaes-fcsjudo-judoka` | `hbaes_fcsjudo_bearbeiten` | Stammliste, `&id=` bearbeiten |
+| `hbaes-fcsjudo-einstellungen` | `manage_options` | Einstellungen |
 
 ## admin-post-Aktionen
 
 | Aktion | Methode | Felder |
 |---|---|---|
-| `hbaes_fcstk_turnier_speichern` | POST | `id`, `turnier[titel|beginn|ende|uhrzeit|ort|adresse|veranstalter|link|status|notiz]`, `trainer[]`, `fotoeltern[i][name|telefon|email|notiz]` |
-| `hbaes_fcstk_ergebnisse_speichern` | POST | `id`, `teilnahmen[i][judoka_id|altersklasse|gewichtsklasse|platz|siege|niederlagen|bemerkung]`, `abschliessen` |
-| `hbaes_fcstk_turnier_loeschen` | GET | `id`, Nonce `hbaes_fcstk_turnier_loeschen_<id>` |
-| `hbaes_fcstk_judoka_speichern` | POST | `id`, `judoka[vorname|nachname|jahrgang|geschlecht|aktiv|notiz]` |
-| `hbaes_fcstk_judoka_loeschen` | GET | `id`, Nonce `hbaes_fcstk_judoka_loeschen_<id>` |
-| `hbaes_fcstk_judoka_export` | POST | `format` (`csv|xlsx|json|xml`), `nur_aktive` → Datei-Download |
-| `hbaes_fcstk_judoka_import` | POST (multipart) | `datei`, `probelauf` → Meldung mit Zählung und bis zu 20 Fehlerzeilen |
-| `hbaes_fcstk_einstellungen_speichern` | POST | `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich` |
+| `hbaes_fcsjudo_turnier_speichern` | POST | `id`, `turnier[titel|beginn|ende|uhrzeit|ort|adresse|veranstalter|link|status|notiz]`, `trainer[]`, `fotoeltern[i][name|telefon|email|notiz]` |
+| `hbaes_fcsjudo_ergebnisse_speichern` | POST | `id`, `teilnahmen[i][judoka_id|altersklasse|gewichtsklasse|platz|siege|niederlagen|bemerkung]`, `abschliessen` |
+| `hbaes_fcsjudo_turnier_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_turnier_loeschen_<id>` |
+| `hbaes_fcsjudo_judoka_speichern` | POST | `id`, `judoka[vorname|nachname|jahrgang|geschlecht|aktiv|notiz]` |
+| `hbaes_fcsjudo_judoka_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_judoka_loeschen_<id>` |
+| `hbaes_fcsjudo_judoka_export` | POST | `format` (`csv|xlsx|json|xml`), `nur_aktive` → Datei-Download |
+| `hbaes_fcsjudo_judoka_import` | POST (multipart) | `datei`, `probelauf` → Meldung mit Zählung und bis zu 20 Fehlerzeilen |
+| `hbaes_fcsjudo_einstellungen_speichern` | POST | `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich` |
 
 POST-Aktionen nutzen die Nonce mit dem Namen der Aktion (`_wpnonce`).
 
 ## Frontend
 
-**Block** `hbaes-fcs-turnierkalender/kalender` (dynamisch, `render.php`). Attribute:
+**Block** `hbaes-fcs-judo/kalender` (dynamisch, `render.php`). Attribute:
 `ansicht` (`liste|monat`), `zeitraum` (`kommende|vergangene|alle`, nur Liste), `anzahl` (1–100), `ergebnisse` (bool),
 `trainer` (bool).
 
-**Shortcode** `[fcs_turnierkalender ansicht="liste" zeitraum="kommende" anzahl="10" ergebnisse="1" trainer="1"]`
+**Shortcode** `[fcs_judo_kalender ansicht="liste" zeitraum="kommende" anzahl="10" ergebnisse="1" trainer="1"]`
 (`0|false|nein|no` schaltet aus).
 
-Monatsnavigation über GET-Parameter `fcstk_monat=JJJJ-MM`.
+Monatsnavigation über GET-Parameter `fcsjudo_monat=JJJJ-MM`.
 
 ## WP-CLI
 
 ```powershell
-studio wp fcs-turniere liste [--von=JJJJ-MM-TT] [--bis=JJJJ-MM-TT] [--format=table|csv|json]
-studio wp fcs-turniere ergebnisse <id> [--format=…]
-studio wp fcs-turniere judoka [--aktiv] [--format=…]
-studio wp fcs-turniere judoka-export [--format=csv|xlsx|json|xml] [--datei=<pfad>] [--aktiv]   # xlsx nur mit --datei
-studio wp fcs-turniere judoka-import <datei> [--probelauf]
+studio wp fcs-judo liste [--von=JJJJ-MM-TT] [--bis=JJJJ-MM-TT] [--format=table|csv|json]
+studio wp fcs-judo ergebnisse <id> [--format=…]
+studio wp fcs-judo judoka [--aktiv] [--format=…]
+studio wp fcs-judo judoka-export [--format=csv|xlsx|json|xml] [--datei=<pfad>] [--aktiv]   # xlsx nur mit --datei
+studio wp fcs-judo judoka-import <datei> [--probelauf]
 ```
 
 ## Hooks
 
 | Hook | Typ | Parameter |
 |---|---|---|
-| `hbaes_fcstk_turnier_gespeichert` | Action | `int $turnier_id`, `bool $neu` |
-| `hbaes_fcstk_ergebnisse_gespeichert` | Action | `int $turnier_id`, `int $anzahl` |
+| `hbaes_fcsjudo_turnier_gespeichert` | Action | `int $turnier_id`, `bool $neu` |
+| `hbaes_fcsjudo_ergebnisse_gespeichert` | Action | `int $turnier_id`, `int $anzahl` |
 
 ## PHP-Dienste (`Plugin::instanz()->…`)
 

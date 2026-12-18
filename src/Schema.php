@@ -1,11 +1,11 @@
 <?php
 /**
- * Datenbankschema des Turnierkalenders.
+ * Datenbankschema von FCS Judo.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 // Direkten Aufruf der Datei verhindern.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,7 +21,7 @@ final class Schema {
 	public const VERSION = 1;
 
 	/** Option mit der angelegten Schemaversion. */
-	public const OPTION = 'hbaes_fcstk_schema_version';
+	public const OPTION = 'hbaes_fcsjudo_schema_version';
 
 	/** Kurznamen der Tabellen (ohne Präfix). */
 	public const TABELLEN = array( 'turniere', 'turnier_trainer', 'fotoeltern', 'judoka', 'teilnahmen' );
@@ -34,7 +34,7 @@ final class Schema {
 	 */
 	public static function tabelle( string $kurz ): string {
 		global $wpdb;
-		return $wpdb->prefix . 'hbaes_fcstk_' . $kurz;
+		return $wpdb->prefix . 'hbaes_fcsjudo_' . $kurz;
 	}
 
 	/**

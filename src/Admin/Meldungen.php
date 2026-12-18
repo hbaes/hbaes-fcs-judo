@@ -2,10 +2,10 @@
 /**
  * Meldungen und Formulareingaben über eine Weiterleitung hinweg.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender\Admin;
+namespace Hbaes\FcsJudo\Admin;
 
 // Direkten Aufruf der Datei verhindern.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Meldungen {
 
-	private const TRANSIENT = 'hbaes_fcstk_meldung_';
+	private const TRANSIENT = 'hbaes_fcsjudo_meldung_';
 
 	/**
 	 * Merkt eine Meldung und leitet weiter (beendet die Anfrage).
@@ -79,7 +79,7 @@ final class Meldungen {
 			'<div class="notice notice-%1$s is-dismissible"><p>%2$s</p>%3$s</div>',
 			$m['erfolg'] ? 'success' : 'error',
 			esc_html( $m['text'] ),
-			'' !== $liste ? '<ul class="hbaes-fcstk-details">' . $liste . '</ul>' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Einträge oben escaped.
+			'' !== $liste ? '<ul class="hbaes-fcsjudo-details">' . $liste . '</ul>' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Einträge oben escaped.
 		);
 	}
 

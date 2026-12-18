@@ -1,5 +1,5 @@
 /**
- * Backend des Turnierkalenders: Zeilen hinzufügen/entfernen und Rückfrage beim Löschen.
+ * Backend von FCS Judo: Zeilen hinzufügen/entfernen und Rückfrage beim Löschen.
  * Ohne JavaScript bleiben die leeren Zusatzzeilen der Formulare nutzbar.
  */
 ( function () {
@@ -8,10 +8,10 @@
 	let zaehler = Date.now();
 
 	document.addEventListener( 'click', function ( ereignis ) {
-		const hinzufuegen = ereignis.target.closest( '[data-hbaes-fcstk-zeile]' );
+		const hinzufuegen = ereignis.target.closest( '[data-hbaes-fcsjudo-zeile]' );
 		if ( hinzufuegen ) {
-			const ziel = document.getElementById( hinzufuegen.dataset.hbaesFcstkZeile );
-			const vorlage = document.getElementById( hinzufuegen.dataset.hbaesFcstkZeile + '-vorlage' );
+			const ziel = document.getElementById( hinzufuegen.dataset.hbaesFcsjudoZeile );
+			const vorlage = document.getElementById( hinzufuegen.dataset.hbaesFcsjudoZeile + '-vorlage' );
 			if ( ziel && vorlage ) {
 				const html = vorlage.innerHTML.replace( /__i__/g, String( ++zaehler ) );
 				ziel.insertAdjacentHTML( 'beforeend', html );
@@ -23,7 +23,7 @@
 			return;
 		}
 
-		const entfernen = ereignis.target.closest( '.hbaes-fcstk-zeile-entfernen' );
+		const entfernen = ereignis.target.closest( '.hbaes-fcsjudo-zeile-entfernen' );
 		if ( entfernen ) {
 			const zeile = entfernen.closest( 'tr' );
 			if ( zeile ) {
@@ -32,8 +32,8 @@
 			return;
 		}
 
-		const loeschen = ereignis.target.closest( '.hbaes-fcstk-loeschen' );
-		if ( loeschen && window.hbaesFcstk && ! window.confirm( window.hbaesFcstk.loeschenFrage ) ) {
+		const loeschen = ereignis.target.closest( '.hbaes-fcsjudo-loeschen' );
+		if ( loeschen && window.hbaesFcsjudo && ! window.confirm( window.hbaesFcsjudo.loeschenFrage ) ) {
 			ereignis.preventDefault();
 		}
 	} );

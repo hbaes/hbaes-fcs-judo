@@ -1,8 +1,8 @@
 <?php
 /**
- * PSR-4-Autoloader für den Namespace Hbaes\FcsTurnierkalender (src/). Ohne Composer, damit das Plugin ohne vendor/ läuft.
+ * PSR-4-Autoloader für den Namespace Hbaes\FcsJudo (src/). Ohne Composer, damit das Plugin ohne vendor/ läuft.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
 // Direkten Aufruf der Datei verhindern.
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 spl_autoload_register(
 	static function ( string $klasse ): void {
-		$praefix = 'Hbaes\\FcsTurnierkalender\\';
+		$praefix = 'Hbaes\\FcsJudo\\';
 		if ( ! str_starts_with( $klasse, $praefix ) ) {
 			return;
 		}

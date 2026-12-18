@@ -2,10 +2,10 @@
 /**
  * Stammliste der Judoka.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 use WP_Error;
 
@@ -30,9 +30,9 @@ final class Judoka {
 	 */
 	public static function geschlecht_text( string $geschlecht ): string {
 		return match ( $geschlecht ) {
-			'm'     => __( 'männlich', 'hbaes-fcs-turnierkalender' ),
-			'w'     => __( 'weiblich', 'hbaes-fcs-turnierkalender' ),
-			'd'     => __( 'divers', 'hbaes-fcs-turnierkalender' ),
+			'm'     => __( 'männlich', 'hbaes-fcs-judo' ),
+			'w'     => __( 'weiblich', 'hbaes-fcs-judo' ),
+			'd'     => __( 'divers', 'hbaes-fcs-judo' ),
 			default => '',
 		};
 	}
@@ -88,10 +88,10 @@ final class Judoka {
 		$jahrgang   = (int) ( $eingabe['jahrgang'] ?? 0 );
 		$geschlecht = (string) ( $eingabe['geschlecht'] ?? '' );
 		if ( '' === $vorname || '' === $nachname ) {
-			return new WP_Error( 'name', __( 'Bitte Vor- und Nachname angeben.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'name', __( 'Bitte Vor- und Nachname angeben.', 'hbaes-fcs-judo' ) );
 		}
 		if ( ! self::jahrgang_gueltig( $jahrgang ) ) {
-			return new WP_Error( 'jahrgang', __( 'Bitte einen gültigen Jahrgang angeben (oder leer lassen).', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'jahrgang', __( 'Bitte einen gültigen Jahrgang angeben (oder leer lassen).', 'hbaes-fcs-judo' ) );
 		}
 		$daten  = array(
 			'vorname'    => $vorname,
@@ -106,14 +106,14 @@ final class Judoka {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		if ( $id > 0 ) {
 			if ( ! $this->holen( $id ) ) {
-				return new WP_Error( 'unbekannt', __( 'Den Judoka gibt es nicht.', 'hbaes-fcs-turnierkalender' ) );
+				return new WP_Error( 'unbekannt', __( 'Den Judoka gibt es nicht.', 'hbaes-fcs-judo' ) );
 			}
 			$ok = $wpdb->update( Schema::tabelle( 'judoka' ), $daten, array( 'id' => $id ), $format, array( '%d' ) );
-			return false === $ok ? new WP_Error( 'db', __( 'Speichern fehlgeschlagen.', 'hbaes-fcs-turnierkalender' ) ) : $id;
+			return false === $ok ? new WP_Error( 'db', __( 'Speichern fehlgeschlagen.', 'hbaes-fcs-judo' ) ) : $id;
 		}
 		$ok = $wpdb->insert( Schema::tabelle( 'judoka' ), $daten, $format );
 		// phpcs:enable
-		return $ok ? (int) $wpdb->insert_id : new WP_Error( 'db', __( 'Speichern fehlgeschlagen.', 'hbaes-fcs-turnierkalender' ) );
+		return $ok ? (int) $wpdb->insert_id : new WP_Error( 'db', __( 'Speichern fehlgeschlagen.', 'hbaes-fcs-judo' ) );
 	}
 
 	/**
@@ -127,11 +127,11 @@ final class Judoka {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$anzahl = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE judoka_id = %d', Schema::tabelle( 'teilnahmen' ), $id ) );
 		if ( $anzahl > 0 ) {
-			return new WP_Error( 'ergebnisse', __( 'Der Judoka hat Turnierergebnisse und kann nur deaktiviert werden.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'ergebnisse', __( 'Der Judoka hat Turnierergebnisse und kann nur deaktiviert werden.', 'hbaes-fcs-judo' ) );
 		}
 		$ok = $wpdb->delete( Schema::tabelle( 'judoka' ), array( 'id' => $id ), array( '%d' ) );
 		// phpcs:enable
-		return $ok ? true : new WP_Error( 'db', __( 'Löschen fehlgeschlagen.', 'hbaes-fcs-turnierkalender' ) );
+		return $ok ? true : new WP_Error( 'db', __( 'Löschen fehlgeschlagen.', 'hbaes-fcs-judo' ) );
 	}
 
 	/**

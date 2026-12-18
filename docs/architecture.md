@@ -1,22 +1,22 @@
-# Architektur – FCS Turnierkalender
+# Architektur – FCS Judo
 
-## Klassen (`src/`, Namespace `Hbaes\FcsTurnierkalender\`)
+## Klassen (`src/`, Namespace `Hbaes\FcsJudo\`)
 
 | Klasse | Aufgabe |
 |---|---|
 | `Plugin` | Singleton, erzeugt alle Dienste im Konstruktor (keine Hooks, keine DB), `starten()` registriert Hooks, `aktivieren()`, `deinstallieren()` |
-| `Schema` | Tabellen per `dbDelta()`, `VERSION` + Option `hbaes_fcstk_schema_version`, nachgezogen bei `plugins_loaded` |
-| `Einstellungen` | Option `hbaes_fcstk_einstellungen` (ohne Autoload), `STANDARD`, `bereinigen()` |
-| `Rechte` | Capabilities `hbaes_fcstk_bearbeiten` / `hbaes_fcstk_lesen`, Members-Gruppe, Filter `user_has_cap` (Bearbeiten ⇒ Lesen) |
+| `Schema` | Tabellen per `dbDelta()`, `VERSION` + Option `hbaes_fcsjudo_schema_version`, nachgezogen bei `plugins_loaded` |
+| `Einstellungen` | Option `hbaes_fcsjudo_einstellungen` (ohne Autoload), `STANDARD`, `bereinigen()` |
+| `Rechte` | Capabilities `hbaes_fcsjudo_bearbeiten` / `hbaes_fcsjudo_lesen`, Members-Gruppe, Filter `user_has_cap` (Bearbeiten ⇒ Lesen) |
 | `Trainer` | Wählbare Trainer aus den konfigurierten Rollen, `vorname()` (nie Nachname) |
 | `Turniere` | CRUD Turniere, Trainerzuordnung, Fotoeltern, `termin_text()` |
 | `Judoka` | Stammliste, `name()` mit Namensformat |
 | `Ergebnisse` | Teilnahmen/Platzierungen, Medaillenspiegel |
 | `JudokaAustausch` | Export/Import der Judoka (CSV, XLSX, JSON, XML), Abgleich, Probelauf |
 | `Kalender` | Monatsraster (Montag zuerst, volle Wochen) für Backend und Frontend |
-| `Frontend` | Block `hbaes-fcs-turnierkalender/kalender` und Shortcode `[fcs_turnierkalender]` |
-| `Cli` | `wp fcs-turniere liste | ergebnisse <id> | judoka` |
-| `Admin\Menue` | Menü „Turnierkalender“, Assets nur auf eigenen Seiten |
+| `Frontend` | Block `hbaes-fcs-judo/kalender` und Shortcode `[fcs_judo_kalender]` |
+| `Cli` | `wp fcs-judo liste | ergebnisse <id> | judoka` |
+| `Admin\Menue` | Menü „FCS Judo“, Assets nur auf eigenen Seiten |
 | `Admin\Uebersicht` | Monatskalender + Turnierliste (Leserecht) |
 | `Admin\Turnierseite` | Tab 1 Turnier (Stammdaten, Trainer, Fotoeltern), Tab 2 Teilnehmer & Ergebnisse |
 | `Admin\Judokaseite` | Stammliste der Judoka mit Turnierhistorie |
@@ -39,7 +39,7 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
   Anzeigenamens).
 - `Turniere::trainer_setzen()` nimmt nur Benutzer der Trainerrollen an, **bereits zugeordnete** Trainer bleiben auch
   ohne Rolle erhalten (Historie vergangener Turniere).
-- Fotoeltern sieht nur, wer `hbaes_fcstk_lesen` hat (Backend und Frontend). Telefon/E-Mail erscheinen nie im Frontend.
+- Fotoeltern sieht nur, wer `hbaes_fcsjudo_lesen` hat (Backend und Frontend). Telefon/E-Mail erscheinen nie im Frontend.
 - Ergebnisse im Frontend nur mit `ergebnisse_oeffentlich` oder Leserecht, Namen im Format der Einstellung
   (Standard „Vorname N.“).
 - Ein Judoka mit Ergebnissen kann nicht gelöscht, nur deaktiviert werden. Inaktive Judoka bleiben in bestehenden
@@ -58,11 +58,11 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
   nichts. Doppelte Zeilen einer Datei werden nur einmal angelegt.
 - Probelauf prüft alle Zeilen wie der echte Import (auch den Jahrgang über `Judoka::jahrgang_gueltig()`), speichert
   aber nichts.
-- Schutz: nur mit `hbaes_fcstk_bearbeiten` und Nonce, Datei ≤ 2 MB, ≤ 5000 Zeilen, XML mit DOCTYPE/ENTITY wird
+- Schutz: nur mit `hbaes_fcsjudo_bearbeiten` und Nonce, Datei ≤ 2 MB, ≤ 5000 Zeilen, XML mit DOCTYPE/ENTITY wird
   abgelehnt, `LIBXML_NONET`. Im CSV-Export bekommen Zellen, die mit `= + - @` beginnen, ein `'` (CSV-Injection),
   der Import entfernt es wieder.
 
-## DB-Schema (Präfix `{wp}hbaes_fcstk_`, INT, kein UNSIGNED)
+## DB-Schema (Präfix `{wp}hbaes_fcsjudo_`, INT, kein UNSIGNED)
 
 **turniere**: `id`, `titel`, `veranstalter`, `beginn` DATE, `ende` DATE NULL, `uhrzeit` VARCHAR(5), `ort`, `adresse`,
 `link`, `status` (`geplant|abgeschlossen|abgesagt`), `notiz` TEXT, `erstellt_von`, `erstellt_am` (UTC),
@@ -81,10 +81,10 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 
 ## Optionen, Rechte, Transients
 
-- `hbaes_fcstk_einstellungen`: `trainer_rollen` (string[]), `namensformat` (`vorname_initial|vorname|voll`),
+- `hbaes_fcsjudo_einstellungen`: `trainer_rollen` (string[]), `namensformat` (`vorname_initial|vorname|voll`),
   `ergebnisse_oeffentlich` (bool).
-- `hbaes_fcstk_schema_version`.
-- Transient `hbaes_fcstk_meldung_<user_id>`.
-- Capabilities `hbaes_fcstk_bearbeiten`, `hbaes_fcstk_lesen` (Administratoren bei Aktivierung).
+- `hbaes_fcsjudo_schema_version`.
+- Transient `hbaes_fcsjudo_meldung_<user_id>`.
+- Capabilities `hbaes_fcsjudo_bearbeiten`, `hbaes_fcsjudo_lesen` (Administratoren bei Aktivierung).
 
 Die Deinstallation löscht Tabellen, Optionen, Transients und die Capabilities aus allen Rollen.

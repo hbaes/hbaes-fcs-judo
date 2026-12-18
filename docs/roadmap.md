@@ -1,4 +1,4 @@
-# Roadmap – FCS Turnierkalender
+# Roadmap – FCS Judo
 
 ## Erledigt (1.0.0, 2026-12-18)
 
@@ -13,6 +13,11 @@
 ## Erledigt (1.1.0, 2026-12-21)
 
 - Export und Import der Judoka (CSV, XLSX, JSON, XML) mit Probelauf, Abgleich und Fehlerliste, auch per WP-CLI
+
+## Erledigt (2.0.0, 2026-12-21)
+
+- Umbenennung in „FCS Judo“ (`hbaes-fcs-judo`), Präfix `hbaes_fcsjudo_`, Shortcode `[fcs_judo_kalender]`, CLI
+  `fcs-judo`. Keine Migration der 1.x-Daten (`hbaes_fcstk_`), weil es noch keine Echtdaten gab.
 
 ## Offen / Ideen
 

@@ -2,10 +2,10 @@
 /**
  * Turniere mit Trainern und Fotoeltern.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 use WP_Error;
 
@@ -43,9 +43,9 @@ final class Turniere {
 	 */
 	public static function status_text( string $status ): string {
 		return match ( $status ) {
-			'abgeschlossen' => __( 'Abgeschlossen', 'hbaes-fcs-turnierkalender' ),
-			'abgesagt'      => __( 'Abgesagt', 'hbaes-fcs-turnierkalender' ),
-			default         => __( 'Geplant', 'hbaes-fcs-turnierkalender' ),
+			'abgeschlossen' => __( 'Abgeschlossen', 'hbaes-fcs-judo' ),
+			'abgesagt'      => __( 'Abgesagt', 'hbaes-fcs-judo' ),
+			default         => __( 'Geplant', 'hbaes-fcs-judo' ),
 		};
 	}
 
@@ -76,16 +76,16 @@ final class Turniere {
 		$status = (string) ( $eingabe['status'] ?? 'geplant' );
 
 		if ( '' === $titel ) {
-			return new WP_Error( 'titel', __( 'Bitte einen Turniernamen angeben.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'titel', __( 'Bitte einen Turniernamen angeben.', 'hbaes-fcs-judo' ) );
 		}
 		if ( ! self::datum_gueltig( $beginn ) ) {
-			return new WP_Error( 'beginn', __( 'Bitte ein gültiges Datum angeben.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'beginn', __( 'Bitte ein gültiges Datum angeben.', 'hbaes-fcs-judo' ) );
 		}
 		if ( '' !== $ende && ( ! self::datum_gueltig( $ende ) || $ende < $beginn ) ) {
-			return new WP_Error( 'ende', __( 'Das Enddatum muss gültig sein und darf nicht vor dem Beginn liegen.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'ende', __( 'Das Enddatum muss gültig sein und darf nicht vor dem Beginn liegen.', 'hbaes-fcs-judo' ) );
 		}
 		if ( '' !== $zeit && ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $zeit ) ) {
-			return new WP_Error( 'uhrzeit', __( 'Bitte die Uhrzeit als HH:MM angeben.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'uhrzeit', __( 'Bitte die Uhrzeit als HH:MM angeben.', 'hbaes-fcs-judo' ) );
 		}
 
 		return array(
@@ -120,18 +120,18 @@ final class Turniere {
 
 		if ( $id > 0 ) {
 			if ( ! $this->holen( $id ) ) {
-				return new WP_Error( 'unbekannt', __( 'Das Turnier gibt es nicht.', 'hbaes-fcs-turnierkalender' ) );
+				return new WP_Error( 'unbekannt', __( 'Das Turnier gibt es nicht.', 'hbaes-fcs-judo' ) );
 			}
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$ok = $wpdb->update( Schema::tabelle( 'turniere' ), $daten, array( 'id' => $id ) );
-			return false === $ok ? new WP_Error( 'db', __( 'Speichern fehlgeschlagen.', 'hbaes-fcs-turnierkalender' ) ) : $id;
+			return false === $ok ? new WP_Error( 'db', __( 'Speichern fehlgeschlagen.', 'hbaes-fcs-judo' ) ) : $id;
 		}
 
 		$daten['erstellt_von'] = get_current_user_id();
 		$daten['erstellt_am']  = $jetzt;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$ok = $wpdb->insert( Schema::tabelle( 'turniere' ), $daten );
-		return $ok ? (int) $wpdb->insert_id : new WP_Error( 'db', __( 'Speichern fehlgeschlagen.', 'hbaes-fcs-turnierkalender' ) );
+		return $ok ? (int) $wpdb->insert_id : new WP_Error( 'db', __( 'Speichern fehlgeschlagen.', 'hbaes-fcs-judo' ) );
 	}
 
 	/**
@@ -381,7 +381,7 @@ final class Turniere {
 		$text = wp_date( 'D, d.m.Y', $beginn->getTimestamp(), $tz );
 		if ( '' !== (string) $turnier['uhrzeit'] ) {
 			/* translators: %s: Uhrzeit HH:MM */
-			$text .= ', ' . sprintf( __( '%s Uhr', 'hbaes-fcs-turnierkalender' ), $turnier['uhrzeit'] );
+			$text .= ', ' . sprintf( __( '%s Uhr', 'hbaes-fcs-judo' ), $turnier['uhrzeit'] );
 		}
 		return $text;
 	}

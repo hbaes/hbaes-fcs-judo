@@ -1,13 +1,13 @@
 <?php
 /**
- * Backend-Menü „Turnierkalender“.
+ * Backend-Menü „FCS Judo“.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender\Admin;
+namespace Hbaes\FcsJudo\Admin;
 
-use Hbaes\FcsTurnierkalender\Rechte;
+use Hbaes\FcsJudo\Rechte;
 
 // Direkten Aufruf der Datei verhindern.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,10 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Menue {
 
-	public const SEITE_UEBERSICHT    = 'hbaes-fcstk';
-	public const SEITE_TURNIER       = 'hbaes-fcstk-turnier';
-	public const SEITE_JUDOKA        = 'hbaes-fcstk-judoka';
-	public const SEITE_EINSTELLUNGEN = 'hbaes-fcstk-einstellungen';
+	public const SEITE_UEBERSICHT    = 'hbaes-fcsjudo';
+	public const SEITE_TURNIER       = 'hbaes-fcsjudo-turnier';
+	public const SEITE_JUDOKA        = 'hbaes-fcsjudo-judoka';
+	public const SEITE_EINSTELLUNGEN = 'hbaes-fcsjudo-einstellungen';
 
 	/**
 	 * Konstruktor.
@@ -71,18 +71,18 @@ final class Menue {
 	 */
 	public function menue(): void {
 		add_menu_page(
-			__( 'Turnierkalender', 'hbaes-fcs-turnierkalender' ),
-			__( 'Turnierkalender', 'hbaes-fcs-turnierkalender' ),
+			__( 'FCS Judo', 'hbaes-fcs-judo' ),
+			__( 'FCS Judo', 'hbaes-fcs-judo' ),
 			Rechte::LESEN,
 			self::SEITE_UEBERSICHT,
 			array( $this->uebersicht, 'anzeigen' ),
 			'dashicons-calendar-alt',
 			26
 		);
-		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Übersicht', 'hbaes-fcs-turnierkalender' ), __( 'Übersicht', 'hbaes-fcs-turnierkalender' ), Rechte::LESEN, self::SEITE_UEBERSICHT, array( $this->uebersicht, 'anzeigen' ) );
-		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Turnier bearbeiten', 'hbaes-fcs-turnierkalender' ), __( 'Neues Turnier', 'hbaes-fcs-turnierkalender' ), Rechte::BEARBEITEN, self::SEITE_TURNIER, array( $this->turnierseite, 'anzeigen' ) );
-		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Judoka', 'hbaes-fcs-turnierkalender' ), __( 'Judoka', 'hbaes-fcs-turnierkalender' ), Rechte::BEARBEITEN, self::SEITE_JUDOKA, array( $this->judokaseite, 'anzeigen' ) );
-		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Einstellungen', 'hbaes-fcs-turnierkalender' ), __( 'Einstellungen', 'hbaes-fcs-turnierkalender' ), Rechte::VERWALTEN, self::SEITE_EINSTELLUNGEN, array( $this->einstellungsseite, 'anzeigen' ) );
+		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Turnierkalender', 'hbaes-fcs-judo' ), __( 'Turnierkalender', 'hbaes-fcs-judo' ), Rechte::LESEN, self::SEITE_UEBERSICHT, array( $this->uebersicht, 'anzeigen' ) );
+		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Turnier bearbeiten', 'hbaes-fcs-judo' ), __( 'Neues Turnier', 'hbaes-fcs-judo' ), Rechte::BEARBEITEN, self::SEITE_TURNIER, array( $this->turnierseite, 'anzeigen' ) );
+		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Judoka', 'hbaes-fcs-judo' ), __( 'Judoka', 'hbaes-fcs-judo' ), Rechte::BEARBEITEN, self::SEITE_JUDOKA, array( $this->judokaseite, 'anzeigen' ) );
+		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Einstellungen', 'hbaes-fcs-judo' ), __( 'Einstellungen', 'hbaes-fcs-judo' ), Rechte::VERWALTEN, self::SEITE_EINSTELLUNGEN, array( $this->einstellungsseite, 'anzeigen' ) );
 	}
 
 	/**
@@ -95,13 +95,13 @@ final class Menue {
 		if ( ! str_contains( $hook, self::SEITE_UEBERSICHT ) ) {
 			return;
 		}
-		wp_enqueue_style( 'hbaes-fcstk-admin', HBAES_FCSTK_URL . 'assets/admin.css', array(), HBAES_FCSTK_VERSION );
-		wp_enqueue_script( 'hbaes-fcstk-admin', HBAES_FCSTK_URL . 'assets/admin.js', array(), HBAES_FCSTK_VERSION, true );
+		wp_enqueue_style( 'hbaes-fcsjudo-admin', HBAES_FCSJUDO_URL . 'assets/admin.css', array(), HBAES_FCSJUDO_VERSION );
+		wp_enqueue_script( 'hbaes-fcsjudo-admin', HBAES_FCSJUDO_URL . 'assets/admin.js', array(), HBAES_FCSJUDO_VERSION, true );
 		wp_localize_script(
-			'hbaes-fcstk-admin',
-			'hbaesFcstk',
+			'hbaes-fcsjudo-admin',
+			'hbaesFcsjudo',
 			array(
-				'loeschenFrage' => __( 'Wirklich löschen? Das kann nicht rückgängig gemacht werden.', 'hbaes-fcs-turnierkalender' ),
+				'loeschenFrage' => __( 'Wirklich löschen? Das kann nicht rückgängig gemacht werden.', 'hbaes-fcs-judo' ),
 			)
 		);
 	}

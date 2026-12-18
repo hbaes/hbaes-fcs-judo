@@ -2,10 +2,10 @@
 /**
  * Export und Import der Judoka-Stammliste (CSV, XLSX, JSON, XML).
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 use WP_Error;
 use ZipArchive;
@@ -85,7 +85,7 @@ final class JudokaAustausch {
 	 */
 	public function exportieren( string $format, bool $nur_aktive = false ): array|WP_Error {
 		if ( ! in_array( $format, self::FORMATE, true ) ) {
-			return new WP_Error( 'format', __( 'Unbekanntes Format.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'format', __( 'Unbekanntes Format.', 'hbaes-fcs-judo' ) );
 		}
 		$zeilen = array();
 		foreach ( $this->judoka->liste( $nur_aktive ) as $j ) {
@@ -161,7 +161,7 @@ final class JudokaAustausch {
 	private static function json_schreiben( array $zeilen ): string {
 		return (string) wp_json_encode(
 			array(
-				'quelle'     => 'hbaes-fcs-turnierkalender',
+				'quelle'     => 'hbaes-fcs-judo',
 				'version'    => 1,
 				'exportiert' => gmdate( 'c' ),
 				'judoka'     => $zeilen,
@@ -268,11 +268,11 @@ final class JudokaAustausch {
 				. '<sheetData>' . $blatt . '</sheetData></worksheet>',
 		);
 
-		$pfad = wp_tempnam( 'hbaes-fcstk-export.xlsx' );
+		$pfad = wp_tempnam( 'hbaes-fcsjudo-export.xlsx' );
 		$zip  = new ZipArchive();
 		if ( true !== $zip->open( $pfad, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
 			wp_delete_file( $pfad );
-			return new WP_Error( 'xlsx', __( 'Die XLSX-Datei konnte nicht erzeugt werden.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'xlsx', __( 'Die XLSX-Datei konnte nicht erzeugt werden.', 'hbaes-fcs-judo' ) );
 		}
 		foreach ( $dateien as $name => $inhalt ) {
 			$zip->addFromString( $name, $inhalt );
@@ -356,24 +356,24 @@ final class JudokaAustausch {
 	 */
 	public static function lesen( string $inhalt, string $format ): array|WP_Error {
 		if ( strlen( $inhalt ) > self::MAX_BYTES ) {
-			return new WP_Error( 'groesse', __( 'Die Datei ist zu groß (höchstens 2 MB).', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'groesse', __( 'Die Datei ist zu groß (höchstens 2 MB).', 'hbaes-fcs-judo' ) );
 		}
 		if ( '' === trim( $inhalt ) ) {
-			return new WP_Error( 'leer', __( 'Die Datei ist leer.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'leer', __( 'Die Datei ist leer.', 'hbaes-fcs-judo' ) );
 		}
 		$saetze = match ( $format ) {
 			'csv'   => self::tabelle_zu_saetzen( self::csv_lesen( $inhalt ) ),
 			'xlsx'  => self::xlsx_lesen( $inhalt ),
 			'json'  => self::json_lesen( $inhalt ),
 			'xml'   => self::xml_lesen( $inhalt ),
-			default => new WP_Error( 'format', __( 'Unbekanntes Format. Erlaubt sind CSV, XLSX, JSON und XML.', 'hbaes-fcs-turnierkalender' ) ),
+			default => new WP_Error( 'format', __( 'Unbekanntes Format. Erlaubt sind CSV, XLSX, JSON und XML.', 'hbaes-fcs-judo' ) ),
 		};
 		if ( is_wp_error( $saetze ) ) {
 			return $saetze;
 		}
 		if ( count( $saetze ) > self::MAX_ZEILEN ) {
 			/* translators: %d: Höchstzahl Zeilen */
-			return new WP_Error( 'zeilen', sprintf( __( 'Die Datei hat zu viele Zeilen (höchstens %d).', 'hbaes-fcs-turnierkalender' ), self::MAX_ZEILEN ) );
+			return new WP_Error( 'zeilen', sprintf( __( 'Die Datei hat zu viele Zeilen (höchstens %d).', 'hbaes-fcs-judo' ), self::MAX_ZEILEN ) );
 		}
 		return $saetze;
 	}
@@ -420,8 +420,8 @@ final class JudokaAustausch {
 	 * @return array<int, array<string, string>>|WP_Error
 	 */
 	private static function xlsx_lesen( string $inhalt ): array|WP_Error {
-		$fehler = new WP_Error( 'xlsx', __( 'Die XLSX-Datei konnte nicht gelesen werden.', 'hbaes-fcs-turnierkalender' ) );
-		$pfad   = wp_tempnam( 'hbaes-fcstk-import.xlsx' );
+		$fehler = new WP_Error( 'xlsx', __( 'Die XLSX-Datei konnte nicht gelesen werden.', 'hbaes-fcs-judo' ) );
+		$pfad   = wp_tempnam( 'hbaes-fcsjudo-import.xlsx' );
 		file_put_contents( $pfad, $inhalt ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Lokale Temp-Datei.
 		$zip = new ZipArchive();
 		if ( true !== $zip->open( $pfad, ZipArchive::RDONLY ) ) {
@@ -533,7 +533,7 @@ final class JudokaAustausch {
 			if ( null === $kopf ) {
 				$kopf = array_map( array( self::class, 'spalte_erkennen' ), $zellen );
 				if ( ! in_array( 'vorname', $kopf, true ) || ! in_array( 'nachname', $kopf, true ) ) {
-					return new WP_Error( 'kopf', __( 'Die erste Zeile muss die Spalten „Vorname“ und „Nachname“ enthalten.', 'hbaes-fcs-turnierkalender' ) );
+					return new WP_Error( 'kopf', __( 'Die erste Zeile muss die Spalten „Vorname“ und „Nachname“ enthalten.', 'hbaes-fcs-judo' ) );
 				}
 				continue;
 			}
@@ -546,7 +546,7 @@ final class JudokaAustausch {
 			$saetze[ $nr ] = $satz;
 		}
 		if ( null === $kopf ) {
-			return new WP_Error( 'leer', __( 'Die Datei enthält keine Daten.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'leer', __( 'Die Datei enthält keine Daten.', 'hbaes-fcs-judo' ) );
 		}
 		return $saetze;
 	}
@@ -610,7 +610,7 @@ final class JudokaAustausch {
 			$daten = $daten['judoka'];
 		}
 		if ( ! is_array( $daten ) || ! array_is_list( $daten ) ) {
-			return new WP_Error( 'json', __( 'Die JSON-Datei muss eine Liste oder ein Objekt mit „judoka“ enthalten.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'json', __( 'Die JSON-Datei muss eine Liste oder ein Objekt mit „judoka“ enthalten.', 'hbaes-fcs-judo' ) );
 		}
 		return self::objekte_zu_saetzen( $daten );
 	}
@@ -623,11 +623,11 @@ final class JudokaAustausch {
 	 */
 	private static function xml_lesen( string $inhalt ): array|WP_Error {
 		if ( stripos( $inhalt, '<!DOCTYPE' ) !== false || stripos( $inhalt, '<!ENTITY' ) !== false ) {
-			return new WP_Error( 'xml', __( 'XML-Dateien mit DOCTYPE oder Entities werden nicht angenommen.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'xml', __( 'XML-Dateien mit DOCTYPE oder Entities werden nicht angenommen.', 'hbaes-fcs-judo' ) );
 		}
 		$xml = simplexml_load_string( $inhalt, \SimpleXMLElement::class, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING );
 		if ( false === $xml ) {
-			return new WP_Error( 'xml', __( 'Die XML-Datei ist nicht gültig.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'xml', __( 'Die XML-Datei ist nicht gültig.', 'hbaes-fcs-judo' ) );
 		}
 		$liste = array();
 		foreach ( $xml->children() as $eintrag ) {
@@ -667,7 +667,7 @@ final class JudokaAustausch {
 			$daten = self::normalisieren( $satz );
 			if ( is_wp_error( $daten ) ) {
 				/* translators: 1: Zeilennummer, 2: Fehlermeldung */
-				$ergebnis['fehler'][ $nr ] = sprintf( __( 'Zeile %1$d: %2$s', 'hbaes-fcs-turnierkalender' ), $nr, $daten->get_error_message() );
+				$ergebnis['fehler'][ $nr ] = sprintf( __( 'Zeile %1$d: %2$s', 'hbaes-fcs-judo' ), $nr, $daten->get_error_message() );
 				continue;
 			}
 			$schluessel = self::schluessel( $daten['vorname'], $daten['nachname'], $daten['jahrgang'] );
@@ -686,7 +686,7 @@ final class JudokaAustausch {
 				$id = $probelauf ? $vorhanden['id'] : $this->judoka->speichern( $vorhanden['id'], $neu );
 				if ( is_wp_error( $id ) ) {
 					/* translators: 1: Zeilennummer, 2: Fehlermeldung */
-					$ergebnis['fehler'][ $nr ] = sprintf( __( 'Zeile %1$d: %2$s', 'hbaes-fcs-turnierkalender' ), $nr, $id->get_error_message() );
+					$ergebnis['fehler'][ $nr ] = sprintf( __( 'Zeile %1$d: %2$s', 'hbaes-fcs-judo' ), $nr, $id->get_error_message() );
 					continue;
 				}
 				$index[ $schluessel ] = $neu;
@@ -704,7 +704,7 @@ final class JudokaAustausch {
 			$id  = $probelauf ? 0 : $this->judoka->speichern( 0, $neu );
 			if ( is_wp_error( $id ) ) {
 				/* translators: 1: Zeilennummer, 2: Fehlermeldung */
-				$ergebnis['fehler'][ $nr ] = sprintf( __( 'Zeile %1$d: %2$s', 'hbaes-fcs-turnierkalender' ), $nr, $id->get_error_message() );
+				$ergebnis['fehler'][ $nr ] = sprintf( __( 'Zeile %1$d: %2$s', 'hbaes-fcs-judo' ), $nr, $id->get_error_message() );
 				continue;
 			}
 			// Doppelte Zeilen in derselben Datei nicht zweimal anlegen.
@@ -724,12 +724,12 @@ final class JudokaAustausch {
 		$vorname  = sanitize_text_field( (string) ( $satz['vorname'] ?? '' ) );
 		$nachname = sanitize_text_field( (string) ( $satz['nachname'] ?? '' ) );
 		if ( '' === $vorname || '' === $nachname ) {
-			return new WP_Error( 'name', __( 'Vor- und Nachname fehlen.', 'hbaes-fcs-turnierkalender' ) );
+			return new WP_Error( 'name', __( 'Vor- und Nachname fehlen.', 'hbaes-fcs-judo' ) );
 		}
 		$jahrgang_text = trim( (string) ( $satz['jahrgang'] ?? '' ) );
 		if ( '' !== $jahrgang_text && ( ! preg_match( '/^\d{4}$/', $jahrgang_text ) || ! Judoka::jahrgang_gueltig( (int) $jahrgang_text ) ) ) {
 			/* translators: %s: Wert aus der Datei */
-			return new WP_Error( 'jahrgang', sprintf( __( 'Ungültiger Jahrgang „%s“.', 'hbaes-fcs-turnierkalender' ), $jahrgang_text ) );
+			return new WP_Error( 'jahrgang', sprintf( __( 'Ungültiger Jahrgang „%s“.', 'hbaes-fcs-judo' ), $jahrgang_text ) );
 		}
 
 		// Leere Zellen bedeuten „nicht ändern“ (null), bei neuen Judoka gelten die Standardwerte.
@@ -744,7 +744,7 @@ final class JudokaAustausch {
 			};
 			if ( false === $geschlecht ) {
 				/* translators: %s: Wert aus der Datei */
-				return new WP_Error( 'geschlecht', sprintf( __( 'Unbekanntes Geschlecht „%s“ (erlaubt: w, m, d).', 'hbaes-fcs-turnierkalender' ), $satz['geschlecht'] ) );
+				return new WP_Error( 'geschlecht', sprintf( __( 'Unbekanntes Geschlecht „%s“ (erlaubt: w, m, d).', 'hbaes-fcs-judo' ), $satz['geschlecht'] ) );
 			}
 		}
 
@@ -758,7 +758,7 @@ final class JudokaAustausch {
 			};
 			if ( -1 === $aktiv ) {
 				/* translators: %s: Wert aus der Datei */
-				return new WP_Error( 'aktiv', sprintf( __( 'Unbekannter Wert für „Aktiv“: „%s“ (erlaubt: ja/nein, 1/0).', 'hbaes-fcs-turnierkalender' ), $satz['aktiv'] ) );
+				return new WP_Error( 'aktiv', sprintf( __( 'Unbekannter Wert für „Aktiv“: „%s“ (erlaubt: ja/nein, 1/0).', 'hbaes-fcs-judo' ), $satz['aktiv'] ) );
 			}
 		}
 

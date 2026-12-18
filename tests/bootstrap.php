@@ -9,12 +9,12 @@
  * Sicherheitsnetz am Skriptanfang und -ende: löscht Turniere mit Titel „tktest_…“ (samt Trainern, Fotoeltern,
  * Ergebnissen), Judoka mit Nachname „tktest_…“, Benutzer „tktest_…“ und die Testrolle „tktest_trainer“. Nie mehr.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-use Hbaes\FcsTurnierkalender\Einstellungen;
-use Hbaes\FcsTurnierkalender\Plugin;
-use Hbaes\FcsTurnierkalender\Schema;
+use Hbaes\FcsJudo\Einstellungen;
+use Hbaes\FcsJudo\Plugin;
+use Hbaes\FcsJudo\Schema;
 
 // Nur im WordPress-Kontext über WP-CLI.
 if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_CLI' ) || ! WP_CLI ) {
@@ -27,7 +27,7 @@ if ( ! in_array( wp_get_environment_type(), array( 'local', 'development' ), tru
 }
 
 if ( ! class_exists( Plugin::class ) ) {
-	echo 'Abbruch: Plugin hbaes-fcs-turnierkalender ist nicht aktiv.' . PHP_EOL;
+	echo 'Abbruch: Plugin hbaes-fcs-judo ist nicht aktiv.' . PHP_EOL;
 	exit( 1 );
 }
 

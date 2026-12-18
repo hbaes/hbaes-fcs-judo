@@ -2,10 +2,10 @@
 /**
  * Teilnahmen und Ergebnisse der Judoka an Turnieren.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 // Direkten Aufruf der Datei verhindern.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -161,11 +161,11 @@ final class Ergebnisse {
 			return '';
 		}
 		/* translators: %d: Anzahl Teilnehmer */
-		$teile = array( sprintf( _n( '%d Teilnehmer', '%d Teilnehmer', $zaehlung['teilnehmer'], 'hbaes-fcs-turnierkalender' ), $zaehlung['teilnehmer'] ) );
+		$teile = array( sprintf( _n( '%d Teilnehmer', '%d Teilnehmer', $zaehlung['teilnehmer'], 'hbaes-fcs-judo' ), $zaehlung['teilnehmer'] ) );
 		$namen = array(
-			'gold'   => __( 'Gold', 'hbaes-fcs-turnierkalender' ),
-			'silber' => __( 'Silber', 'hbaes-fcs-turnierkalender' ),
-			'bronze' => __( 'Bronze', 'hbaes-fcs-turnierkalender' ),
+			'gold'   => __( 'Gold', 'hbaes-fcs-judo' ),
+			'silber' => __( 'Silber', 'hbaes-fcs-judo' ),
+			'bronze' => __( 'Bronze', 'hbaes-fcs-judo' ),
 		);
 		foreach ( $namen as $schluessel => $name ) {
 			if ( $zaehlung[ $schluessel ] > 0 ) {
@@ -183,7 +183,7 @@ final class Ergebnisse {
 	 */
 	public static function platz_text( int $platz ): string {
 		/* translators: %d: Platzierung */
-		return $platz > 0 ? sprintf( __( '%d. Platz', 'hbaes-fcs-turnierkalender' ), $platz ) : __( 'teilgenommen', 'hbaes-fcs-turnierkalender' );
+		return $platz > 0 ? sprintf( __( '%d. Platz', 'hbaes-fcs-judo' ), $platz ) : __( 'teilgenommen', 'hbaes-fcs-judo' );
 	}
 
 	/**

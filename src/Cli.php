@@ -1,11 +1,11 @@
 <?php
 /**
- * WP-CLI-Befehle des Turnierkalenders.
+ * WP-CLI-Befehle von FCS Judo.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 use WP_CLI;
 
@@ -54,7 +54,7 @@ final class Cli {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     studio wp fcs-turniere judoka-export --format=xlsx --datei=judoka.xlsx
+	 *     studio wp fcs-judo judoka-export --format=xlsx --datei=judoka.xlsx
 	 *
 	 * @subcommand judoka-export
 	 * @param string[]              $args  Positionsargumente.
@@ -95,7 +95,7 @@ final class Cli {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     studio wp fcs-turniere judoka-import judoka.xlsx --probelauf
+	 *     studio wp fcs-judo judoka-import judoka.xlsx --probelauf
 	 *
 	 * @subcommand judoka-import
 	 * @param string[]              $args  Positionsargumente.
@@ -151,7 +151,7 @@ final class Cli {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     studio wp fcs-turniere liste --von=2026-01-01
+	 *     studio wp fcs-judo liste --von=2026-01-01
 	 *
 	 * @param string[]              $args  Positionsargumente.
 	 * @param array<string, string> $assoc Optionen.

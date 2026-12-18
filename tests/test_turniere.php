@@ -1,10 +1,10 @@
 <?php
 require __DIR__ . '/bootstrap.php';
 
-use Hbaes\FcsTurnierkalender\Kalender;
-use Hbaes\FcsTurnierkalender\Plugin;
-use Hbaes\FcsTurnierkalender\Trainer;
-use Hbaes\FcsTurnierkalender\Turniere;
+use Hbaes\FcsJudo\Kalender;
+use Hbaes\FcsJudo\Plugin;
+use Hbaes\FcsJudo\Trainer;
+use Hbaes\FcsJudo\Turniere;
 
 $p = Plugin::instanz();
 
@@ -225,8 +225,8 @@ tk_pruefen( Kalender::monat( 'quatsch' )->format( 'Y-m' ) === wp_date( 'Y-m' ), 
 // Löschen entfernt abhängige Daten.
 global $wpdb;
 tk_pruefen( $p->turniere->loeschen( $t1 ), 'Turnier gelöscht' );
-$rest = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE turnier_id = %d', \Hbaes\FcsTurnierkalender\Schema::tabelle( 'fotoeltern' ), $t1 ) )
-	+ (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE turnier_id = %d', \Hbaes\FcsTurnierkalender\Schema::tabelle( 'turnier_trainer' ), $t1 ) );
+$rest = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE turnier_id = %d', \Hbaes\FcsJudo\Schema::tabelle( 'fotoeltern' ), $t1 ) )
+	+ (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE turnier_id = %d', \Hbaes\FcsJudo\Schema::tabelle( 'turnier_trainer' ), $t1 ) );
 tk_pruefen( 0 === $rest, 'Trainer und Fotoeltern mitgelöscht', $rest );
 
 tk_ende();

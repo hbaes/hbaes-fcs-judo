@@ -2,16 +2,16 @@
 /**
  * Backend-Seite „Turnier bearbeiten“ mit den Tabs Turnier (Schritt 1) und Ergebnisse (Schritt 2).
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender\Admin;
+namespace Hbaes\FcsJudo\Admin;
 
-use Hbaes\FcsTurnierkalender\Ergebnisse;
-use Hbaes\FcsTurnierkalender\Judoka;
-use Hbaes\FcsTurnierkalender\Rechte;
-use Hbaes\FcsTurnierkalender\Trainer;
-use Hbaes\FcsTurnierkalender\Turniere;
+use Hbaes\FcsJudo\Ergebnisse;
+use Hbaes\FcsJudo\Judoka;
+use Hbaes\FcsJudo\Rechte;
+use Hbaes\FcsJudo\Trainer;
+use Hbaes\FcsJudo\Turniere;
 
 // Direkten Aufruf der Datei verhindern.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,9 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Turnierseite {
 
-	public const AKTION_SPEICHERN  = 'hbaes_fcstk_turnier_speichern';
-	public const AKTION_ERGEBNISSE = 'hbaes_fcstk_ergebnisse_speichern';
-	public const AKTION_LOESCHEN   = 'hbaes_fcstk_turnier_loeschen';
+	public const AKTION_SPEICHERN  = 'hbaes_fcsjudo_turnier_speichern';
+	public const AKTION_ERGEBNISSE = 'hbaes_fcsjudo_ergebnisse_speichern';
+	public const AKTION_LOESCHEN   = 'hbaes_fcsjudo_turnier_loeschen';
 
 	/** Leere Zusatzzeilen in den Wiederholungsfeldern (ohne JavaScript nutzbar). */
 	private const LEERE_ZEILEN = 2;
@@ -83,7 +83,7 @@ final class Turnierseite {
 	 */
 	private static function recht_pruefen(): void {
 		if ( ! Rechte::darf_bearbeiten() ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-fcs-turnierkalender' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-fcs-judo' ), '', array( 'response' => 403 ) );
 		}
 	}
 
@@ -124,13 +124,13 @@ final class Turnierseite {
 		 * @param int  $turnier_id Turnier.
 		 * @param bool $neu        Neu angelegt.
 		 */
-		do_action( 'hbaes_fcstk_turnier_gespeichert', $ergebnis, 0 === $id );
+		do_action( 'hbaes_fcsjudo_turnier_gespeichert', $ergebnis, 0 === $id );
 
 		Meldungen::weiterleiten(
 			Menue::url( Menue::SEITE_TURNIER, array( 'id' => $ergebnis ) ),
 			0 === $id
-				? __( 'Turnier angelegt. Teilnehmer und Ergebnisse erfasst du im Tab „Ergebnisse“.', 'hbaes-fcs-turnierkalender' )
-				: __( 'Turnier gespeichert.', 'hbaes-fcs-turnierkalender' )
+				? __( 'Turnier angelegt. Teilnehmer und Ergebnisse erfasst du im Tab „Ergebnisse“.', 'hbaes-fcs-judo' )
+				: __( 'Turnier gespeichert.', 'hbaes-fcs-judo' )
 		);
 	}
 
@@ -145,7 +145,7 @@ final class Turnierseite {
 		$id      = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
 		$turnier = $this->turniere->holen( $id );
 		if ( ! $turnier ) {
-			Meldungen::weiterleiten( Menue::url( Menue::SEITE_UEBERSICHT ), __( 'Das Turnier gibt es nicht.', 'hbaes-fcs-turnierkalender' ), false );
+			Meldungen::weiterleiten( Menue::url( Menue::SEITE_UEBERSICHT ), __( 'Das Turnier gibt es nicht.', 'hbaes-fcs-judo' ), false );
 		}
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Bereinigung in Ergebnisse::setzen().
 		$zeilen = isset( $_POST['teilnahmen'] ) && is_array( $_POST['teilnahmen'] ) ? array_values( (array) wp_unslash( $_POST['teilnahmen'] ) ) : array();
@@ -162,7 +162,7 @@ final class Turnierseite {
 		 * @param int $turnier_id Turnier.
 		 * @param int $anzahl     Anzahl Teilnahmen.
 		 */
-		do_action( 'hbaes_fcstk_ergebnisse_gespeichert', $id, $anzahl );
+		do_action( 'hbaes_fcsjudo_ergebnisse_gespeichert', $id, $anzahl );
 
 		Meldungen::weiterleiten(
 			Menue::url(
@@ -173,7 +173,7 @@ final class Turnierseite {
 				)
 			),
 			/* translators: %d: Anzahl Teilnehmer */
-			sprintf( _n( 'Ergebnisse gespeichert (%d Teilnehmer).', 'Ergebnisse gespeichert (%d Teilnehmer).', $anzahl, 'hbaes-fcs-turnierkalender' ), $anzahl )
+			sprintf( _n( 'Ergebnisse gespeichert (%d Teilnehmer).', 'Ergebnisse gespeichert (%d Teilnehmer).', $anzahl, 'hbaes-fcs-judo' ), $anzahl )
 		);
 	}
 
@@ -189,7 +189,7 @@ final class Turnierseite {
 		$ok = $id > 0 && $this->turniere->loeschen( $id );
 		Meldungen::weiterleiten(
 			Menue::url( Menue::SEITE_UEBERSICHT ),
-			$ok ? __( 'Turnier gelöscht.', 'hbaes-fcs-turnierkalender' ) : __( 'Das Turnier konnte nicht gelöscht werden.', 'hbaes-fcs-turnierkalender' ),
+			$ok ? __( 'Turnier gelöscht.', 'hbaes-fcs-judo' ) : __( 'Das Turnier konnte nicht gelöscht werden.', 'hbaes-fcs-judo' ),
 			$ok
 		);
 	}
@@ -208,22 +208,22 @@ final class Turnierseite {
 		// phpcs:enable
 		$turnier = $id ? $this->turniere->holen( $id ) : null;
 		if ( $id && ! $turnier ) {
-			wp_die( esc_html__( 'Das Turnier gibt es nicht.', 'hbaes-fcs-turnierkalender' ) );
+			wp_die( esc_html__( 'Das Turnier gibt es nicht.', 'hbaes-fcs-judo' ) );
 		}
 		if ( ! $turnier ) {
 			$tab = 'turnier';
 		}
 		?>
-		<div class="wrap hbaes-fcstk-admin">
+		<div class="wrap hbaes-fcsjudo-admin">
 			<h1 class="wp-heading-inline">
-				<?php echo $turnier ? esc_html( $turnier['titel'] ) : esc_html__( 'Neues Turnier', 'hbaes-fcs-turnierkalender' ); ?>
+				<?php echo $turnier ? esc_html( $turnier['titel'] ) : esc_html__( 'Neues Turnier', 'hbaes-fcs-judo' ); ?>
 			</h1>
-			<a href="<?php echo esc_url( Menue::url( Menue::SEITE_UEBERSICHT ) ); ?>" class="page-title-action"><?php esc_html_e( 'Zur Übersicht', 'hbaes-fcs-turnierkalender' ); ?></a>
+			<a href="<?php echo esc_url( Menue::url( Menue::SEITE_UEBERSICHT ) ); ?>" class="page-title-action"><?php esc_html_e( 'Zur Übersicht', 'hbaes-fcs-judo' ); ?></a>
 			<hr class="wp-header-end">
 			<?php Meldungen::anzeigen(); ?>
 			<?php if ( $turnier ) : ?>
 				<nav class="nav-tab-wrapper">
-					<a href="<?php echo esc_url( Menue::url( Menue::SEITE_TURNIER, array( 'id' => $id ) ) ); ?>" class="nav-tab <?php echo 'turnier' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( '1. Turnier', 'hbaes-fcs-turnierkalender' ); ?></a>
+					<a href="<?php echo esc_url( Menue::url( Menue::SEITE_TURNIER, array( 'id' => $id ) ) ); ?>" class="nav-tab <?php echo 'turnier' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( '1. Turnier', 'hbaes-fcs-judo' ); ?></a>
 					<a href="
 					<?php
 					echo esc_url(
@@ -236,7 +236,7 @@ final class Turnierseite {
 						)
 					);
 					?>
-								" class="nav-tab <?php echo 'ergebnisse' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( '2. Teilnehmer & Ergebnisse', 'hbaes-fcs-turnierkalender' ); ?></a>
+								" class="nav-tab <?php echo 'ergebnisse' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( '2. Teilnehmer & Ergebnisse', 'hbaes-fcs-judo' ); ?></a>
 				</nav>
 			<?php endif; ?>
 			<?php
@@ -283,7 +283,7 @@ final class Turnierseite {
 		foreach ( $gewaehlt as $bid ) {
 			if ( ! isset( $auswahl[ $bid ] ) && '' !== Trainer::vorname( $bid ) ) {
 				/* translators: %s: Vorname */
-				$auswahl[ $bid ] = sprintf( __( '%s (nicht mehr in Trainerrolle)', 'hbaes-fcs-turnierkalender' ), Trainer::vorname( $bid ) );
+				$auswahl[ $bid ] = sprintf( __( '%s (nicht mehr in Trainerrolle)', 'hbaes-fcs-judo' ), Trainer::vorname( $bid ) );
 			}
 		}
 		?>
@@ -292,43 +292,43 @@ final class Turnierseite {
 			<input type="hidden" name="id" value="<?php echo (int) $id; ?>">
 			<?php wp_nonce_field( self::AKTION_SPEICHERN ); ?>
 
-			<div class="hbaes-fcstk-karte">
-				<h2><?php esc_html_e( 'Turnier', 'hbaes-fcs-turnierkalender' ); ?></h2>
+			<div class="hbaes-fcsjudo-karte">
+				<h2><?php esc_html_e( 'Turnier', 'hbaes-fcs-judo' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="fcstk-titel"><?php esc_html_e( 'Turnier', 'hbaes-fcs-turnierkalender' ); ?> *</label></th>
-						<td><input type="text" id="fcstk-titel" name="turnier[titel]" value="<?php echo esc_attr( $t['titel'] ); ?>" class="regular-text" required maxlength="200" placeholder="<?php esc_attr_e( 'z. B. Bezirkseinzelmeisterschaft U13', 'hbaes-fcs-turnierkalender' ); ?>"></td>
+						<th scope="row"><label for="fcsjudo-titel"><?php esc_html_e( 'Turnier', 'hbaes-fcs-judo' ); ?> *</label></th>
+						<td><input type="text" id="fcsjudo-titel" name="turnier[titel]" value="<?php echo esc_attr( $t['titel'] ); ?>" class="regular-text" required maxlength="200" placeholder="<?php esc_attr_e( 'z. B. Bezirkseinzelmeisterschaft U13', 'hbaes-fcs-judo' ); ?>"></td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fcstk-beginn"><?php esc_html_e( 'Wann', 'hbaes-fcs-turnierkalender' ); ?> *</label></th>
+						<th scope="row"><label for="fcsjudo-beginn"><?php esc_html_e( 'Wann', 'hbaes-fcs-judo' ); ?> *</label></th>
 						<td>
-							<input type="date" id="fcstk-beginn" name="turnier[beginn]" value="<?php echo esc_attr( $t['beginn'] ); ?>" required>
-							<label for="fcstk-ende"><?php esc_html_e( 'bis', 'hbaes-fcs-turnierkalender' ); ?></label>
-							<input type="date" id="fcstk-ende" name="turnier[ende]" value="<?php echo esc_attr( (string) $t['ende'] ); ?>">
-							<label for="fcstk-uhrzeit"><?php esc_html_e( 'Beginn', 'hbaes-fcs-turnierkalender' ); ?></label>
-							<input type="time" id="fcstk-uhrzeit" name="turnier[uhrzeit]" value="<?php echo esc_attr( $t['uhrzeit'] ); ?>">
-							<p class="description"><?php esc_html_e( 'Enddatum nur bei mehrtägigen Turnieren.', 'hbaes-fcs-turnierkalender' ); ?></p>
+							<input type="date" id="fcsjudo-beginn" name="turnier[beginn]" value="<?php echo esc_attr( $t['beginn'] ); ?>" required>
+							<label for="fcsjudo-ende"><?php esc_html_e( 'bis', 'hbaes-fcs-judo' ); ?></label>
+							<input type="date" id="fcsjudo-ende" name="turnier[ende]" value="<?php echo esc_attr( (string) $t['ende'] ); ?>">
+							<label for="fcsjudo-uhrzeit"><?php esc_html_e( 'Beginn', 'hbaes-fcs-judo' ); ?></label>
+							<input type="time" id="fcsjudo-uhrzeit" name="turnier[uhrzeit]" value="<?php echo esc_attr( $t['uhrzeit'] ); ?>">
+							<p class="description"><?php esc_html_e( 'Enddatum nur bei mehrtägigen Turnieren.', 'hbaes-fcs-judo' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fcstk-ort"><?php esc_html_e( 'Wo', 'hbaes-fcs-turnierkalender' ); ?></label></th>
+						<th scope="row"><label for="fcsjudo-ort"><?php esc_html_e( 'Wo', 'hbaes-fcs-judo' ); ?></label></th>
 						<td>
-							<input type="text" id="fcstk-ort" name="turnier[ort]" value="<?php echo esc_attr( $t['ort'] ); ?>" class="regular-text" maxlength="200" placeholder="<?php esc_attr_e( 'Ort / Halle', 'hbaes-fcs-turnierkalender' ); ?>"><br>
-							<input type="text" name="turnier[adresse]" value="<?php echo esc_attr( $t['adresse'] ); ?>" class="regular-text" maxlength="255" placeholder="<?php esc_attr_e( 'Adresse (optional)', 'hbaes-fcs-turnierkalender' ); ?>" aria-label="<?php esc_attr_e( 'Adresse', 'hbaes-fcs-turnierkalender' ); ?>">
+							<input type="text" id="fcsjudo-ort" name="turnier[ort]" value="<?php echo esc_attr( $t['ort'] ); ?>" class="regular-text" maxlength="200" placeholder="<?php esc_attr_e( 'Ort / Halle', 'hbaes-fcs-judo' ); ?>"><br>
+							<input type="text" name="turnier[adresse]" value="<?php echo esc_attr( $t['adresse'] ); ?>" class="regular-text" maxlength="255" placeholder="<?php esc_attr_e( 'Adresse (optional)', 'hbaes-fcs-judo' ); ?>" aria-label="<?php esc_attr_e( 'Adresse', 'hbaes-fcs-judo' ); ?>">
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fcstk-veranstalter"><?php esc_html_e( 'Ausrichter', 'hbaes-fcs-turnierkalender' ); ?></label></th>
-						<td><input type="text" id="fcstk-veranstalter" name="turnier[veranstalter]" value="<?php echo esc_attr( $t['veranstalter'] ); ?>" class="regular-text" maxlength="200"></td>
+						<th scope="row"><label for="fcsjudo-veranstalter"><?php esc_html_e( 'Ausrichter', 'hbaes-fcs-judo' ); ?></label></th>
+						<td><input type="text" id="fcsjudo-veranstalter" name="turnier[veranstalter]" value="<?php echo esc_attr( $t['veranstalter'] ); ?>" class="regular-text" maxlength="200"></td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fcstk-link"><?php esc_html_e( 'Ausschreibung (Link)', 'hbaes-fcs-turnierkalender' ); ?></label></th>
-						<td><input type="url" id="fcstk-link" name="turnier[link]" value="<?php echo esc_attr( $t['link'] ); ?>" class="regular-text" maxlength="255" placeholder="https://"></td>
+						<th scope="row"><label for="fcsjudo-link"><?php esc_html_e( 'Ausschreibung (Link)', 'hbaes-fcs-judo' ); ?></label></th>
+						<td><input type="url" id="fcsjudo-link" name="turnier[link]" value="<?php echo esc_attr( $t['link'] ); ?>" class="regular-text" maxlength="255" placeholder="https://"></td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fcstk-status"><?php esc_html_e( 'Status', 'hbaes-fcs-turnierkalender' ); ?></label></th>
+						<th scope="row"><label for="fcsjudo-status"><?php esc_html_e( 'Status', 'hbaes-fcs-judo' ); ?></label></th>
 						<td>
-							<select id="fcstk-status" name="turnier[status]">
+							<select id="fcsjudo-status" name="turnier[status]">
 								<?php foreach ( Turniere::STATUS as $status ) : ?>
 									<option value="<?php echo esc_attr( $status ); ?>" <?php selected( $t['status'], $status ); ?>><?php echo esc_html( Turniere::status_text( $status ) ); ?></option>
 								<?php endforeach; ?>
@@ -336,44 +336,44 @@ final class Turnierseite {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fcstk-notiz"><?php esc_html_e( 'Interne Notiz', 'hbaes-fcs-turnierkalender' ); ?></label></th>
-						<td><textarea id="fcstk-notiz" name="turnier[notiz]" rows="3" class="large-text"><?php echo esc_textarea( (string) $t['notiz'] ); ?></textarea>
-						<p class="description"><?php esc_html_e( 'Wird nicht auf der Website angezeigt (z. B. Abfahrt, Meldeschluss, Startgeld).', 'hbaes-fcs-turnierkalender' ); ?></p></td>
+						<th scope="row"><label for="fcsjudo-notiz"><?php esc_html_e( 'Interne Notiz', 'hbaes-fcs-judo' ); ?></label></th>
+						<td><textarea id="fcsjudo-notiz" name="turnier[notiz]" rows="3" class="large-text"><?php echo esc_textarea( (string) $t['notiz'] ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'Wird nicht auf der Website angezeigt (z. B. Abfahrt, Meldeschluss, Startgeld).', 'hbaes-fcs-judo' ); ?></p></td>
 					</tr>
 				</table>
 			</div>
 
-			<div class="hbaes-fcstk-karte">
-				<h2><?php esc_html_e( 'Trainer', 'hbaes-fcs-turnierkalender' ); ?></h2>
+			<div class="hbaes-fcsjudo-karte">
+				<h2><?php esc_html_e( 'Trainer', 'hbaes-fcs-judo' ); ?></h2>
 				<?php if ( ! $auswahl ) : ?>
 					<p>
-						<?php esc_html_e( 'Es sind keine Trainer verfügbar.', 'hbaes-fcs-turnierkalender' ); ?>
+						<?php esc_html_e( 'Es sind keine Trainer verfügbar.', 'hbaes-fcs-judo' ); ?>
 						<?php if ( current_user_can( Rechte::VERWALTEN ) ) : ?>
-							<a href="<?php echo esc_url( Menue::url( Menue::SEITE_EINSTELLUNGEN ) ); ?>"><?php esc_html_e( 'Trainerrolle in den Einstellungen festlegen', 'hbaes-fcs-turnierkalender' ); ?></a>
+							<a href="<?php echo esc_url( Menue::url( Menue::SEITE_EINSTELLUNGEN ) ); ?>"><?php esc_html_e( 'Trainerrolle in den Einstellungen festlegen', 'hbaes-fcs-judo' ); ?></a>
 						<?php endif; ?>
 					</p>
 				<?php else : ?>
-					<fieldset class="hbaes-fcstk-trainer">
-						<legend class="screen-reader-text"><?php esc_html_e( 'Trainer', 'hbaes-fcs-turnierkalender' ); ?></legend>
+					<fieldset class="hbaes-fcsjudo-trainer">
+						<legend class="screen-reader-text"><?php esc_html_e( 'Trainer', 'hbaes-fcs-judo' ); ?></legend>
 						<?php foreach ( $auswahl as $bid => $vorname ) : ?>
 							<label><input type="checkbox" name="trainer[]" value="<?php echo (int) $bid; ?>" <?php checked( in_array( (int) $bid, $gewaehlt, true ) ); ?>> <?php echo esc_html( $vorname ); ?></label>
 						<?php endforeach; ?>
 					</fieldset>
-					<p class="description"><?php esc_html_e( 'Angezeigt wird nur der Vorname.', 'hbaes-fcs-turnierkalender' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Angezeigt wird nur der Vorname.', 'hbaes-fcs-judo' ); ?></p>
 				<?php endif; ?>
 			</div>
 
-			<div class="hbaes-fcstk-karte">
-				<h2><?php esc_html_e( 'Fotos – Eltern als Ansprechpartner für den Pressewart', 'hbaes-fcs-turnierkalender' ); ?></h2>
-				<table class="widefat hbaes-fcstk-wiederholung">
+			<div class="hbaes-fcsjudo-karte">
+				<h2><?php esc_html_e( 'Fotos – Eltern als Ansprechpartner für den Pressewart', 'hbaes-fcs-judo' ); ?></h2>
+				<table class="widefat hbaes-fcsjudo-wiederholung">
 					<thead><tr>
-						<th><?php esc_html_e( 'Name', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><?php esc_html_e( 'Telefon', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><?php esc_html_e( 'E-Mail', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><?php esc_html_e( 'Notiz', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><span class="screen-reader-text"><?php esc_html_e( 'Entfernen', 'hbaes-fcs-turnierkalender' ); ?></span></th>
+						<th><?php esc_html_e( 'Name', 'hbaes-fcs-judo' ); ?></th>
+						<th><?php esc_html_e( 'Telefon', 'hbaes-fcs-judo' ); ?></th>
+						<th><?php esc_html_e( 'E-Mail', 'hbaes-fcs-judo' ); ?></th>
+						<th><?php esc_html_e( 'Notiz', 'hbaes-fcs-judo' ); ?></th>
+						<th><span class="screen-reader-text"><?php esc_html_e( 'Entfernen', 'hbaes-fcs-judo' ); ?></span></th>
 					</tr></thead>
-					<tbody id="hbaes-fcstk-fotoeltern">
+					<tbody id="hbaes-fcsjudo-fotoeltern">
 						<?php
 						$i = 0;
 						foreach ( $fotoeltern as $f ) {
@@ -385,15 +385,15 @@ final class Turnierseite {
 						?>
 					</tbody>
 				</table>
-				<template id="hbaes-fcstk-fotoeltern-vorlage"><?php $this->fotoeltern_zeile( '__i__', array() ); ?></template>
-				<p><button type="button" class="button" data-hbaes-fcstk-zeile="hbaes-fcstk-fotoeltern"><?php esc_html_e( 'Weitere Person', 'hbaes-fcs-turnierkalender' ); ?></button></p>
-				<p class="description"><?php esc_html_e( 'Kontaktdaten sehen nur angemeldete Benutzer mit Leserecht für den Turnierkalender, auf der Website erscheinen sie nicht öffentlich.', 'hbaes-fcs-turnierkalender' ); ?></p>
+				<template id="hbaes-fcsjudo-fotoeltern-vorlage"><?php $this->fotoeltern_zeile( '__i__', array() ); ?></template>
+				<p><button type="button" class="button" data-hbaes-fcsjudo-zeile="hbaes-fcsjudo-fotoeltern"><?php esc_html_e( 'Weitere Person', 'hbaes-fcs-judo' ); ?></button></p>
+				<p class="description"><?php esc_html_e( 'Kontaktdaten sehen nur angemeldete Benutzer mit Leserecht für den Turnierkalender, auf der Website erscheinen sie nicht öffentlich.', 'hbaes-fcs-judo' ); ?></p>
 			</div>
 
-			<?php submit_button( $id ? __( 'Turnier speichern', 'hbaes-fcs-turnierkalender' ) : __( 'Turnier anlegen', 'hbaes-fcs-turnierkalender' ) ); ?>
+			<?php submit_button( $id ? __( 'Turnier speichern', 'hbaes-fcs-judo' ) : __( 'Turnier anlegen', 'hbaes-fcs-judo' ) ); ?>
 		</form>
 		<?php if ( $id ) : ?>
-			<p><a class="hbaes-fcstk-loeschen button-link-delete" href="<?php echo esc_url( self::loeschen_url( $id ) ); ?>"><?php esc_html_e( 'Turnier löschen', 'hbaes-fcs-turnierkalender' ); ?></a></p>
+			<p><a class="hbaes-fcsjudo-loeschen button-link-delete" href="<?php echo esc_url( self::loeschen_url( $id ) ); ?>"><?php esc_html_e( 'Turnier löschen', 'hbaes-fcs-judo' ); ?></a></p>
 		<?php endif; ?>
 		<?php
 	}
@@ -409,11 +409,11 @@ final class Turnierseite {
 		$name = 'fotoeltern[' . $i . ']';
 		?>
 		<tr>
-			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[name]" value="<?php echo esc_attr( (string) ( $f['name'] ?? '' ) ); ?>" maxlength="150" aria-label="<?php esc_attr_e( 'Name', 'hbaes-fcs-turnierkalender' ); ?>"></td>
-			<td><input type="tel" name="<?php echo esc_attr( $name ); ?>[telefon]" value="<?php echo esc_attr( (string) ( $f['telefon'] ?? '' ) ); ?>" maxlength="50" aria-label="<?php esc_attr_e( 'Telefon', 'hbaes-fcs-turnierkalender' ); ?>"></td>
-			<td><input type="email" name="<?php echo esc_attr( $name ); ?>[email]" value="<?php echo esc_attr( (string) ( $f['email'] ?? '' ) ); ?>" maxlength="150" aria-label="<?php esc_attr_e( 'E-Mail', 'hbaes-fcs-turnierkalender' ); ?>"></td>
-			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[notiz]" value="<?php echo esc_attr( (string) ( $f['notiz'] ?? '' ) ); ?>" maxlength="255" aria-label="<?php esc_attr_e( 'Notiz', 'hbaes-fcs-turnierkalender' ); ?>"></td>
-			<td><button type="button" class="button-link hbaes-fcstk-zeile-entfernen" aria-label="<?php esc_attr_e( 'Zeile entfernen', 'hbaes-fcs-turnierkalender' ); ?>">&times;</button></td>
+			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[name]" value="<?php echo esc_attr( (string) ( $f['name'] ?? '' ) ); ?>" maxlength="150" aria-label="<?php esc_attr_e( 'Name', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="tel" name="<?php echo esc_attr( $name ); ?>[telefon]" value="<?php echo esc_attr( (string) ( $f['telefon'] ?? '' ) ); ?>" maxlength="50" aria-label="<?php esc_attr_e( 'Telefon', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="email" name="<?php echo esc_attr( $name ); ?>[email]" value="<?php echo esc_attr( (string) ( $f['email'] ?? '' ) ); ?>" maxlength="150" aria-label="<?php esc_attr_e( 'E-Mail', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[notiz]" value="<?php echo esc_attr( (string) ( $f['notiz'] ?? '' ) ); ?>" maxlength="255" aria-label="<?php esc_attr_e( 'Notiz', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><button type="button" class="button-link hbaes-fcsjudo-zeile-entfernen" aria-label="<?php esc_attr_e( 'Zeile entfernen', 'hbaes-fcs-judo' ); ?>">&times;</button></td>
 		</tr>
 		<?php
 	}
@@ -451,8 +451,8 @@ final class Turnierseite {
 		</p>
 		<?php if ( ! $optionen ) : ?>
 			<div class="notice notice-warning inline"><p>
-				<?php esc_html_e( 'Es gibt noch keine Judoka.', 'hbaes-fcs-turnierkalender' ); ?>
-				<a href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA ) ); ?>"><?php esc_html_e( 'Judoka anlegen', 'hbaes-fcs-turnierkalender' ); ?></a>
+				<?php esc_html_e( 'Es gibt noch keine Judoka.', 'hbaes-fcs-judo' ); ?>
+				<a href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA ) ); ?>"><?php esc_html_e( 'Judoka anlegen', 'hbaes-fcs-judo' ); ?></a>
 			</p></div>
 			<?php
 			return;
@@ -462,20 +462,20 @@ final class Turnierseite {
 			<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION_ERGEBNISSE ); ?>">
 			<input type="hidden" name="id" value="<?php echo (int) $id; ?>">
 			<?php wp_nonce_field( self::AKTION_ERGEBNISSE ); ?>
-			<div class="hbaes-fcstk-karte">
-				<p class="description"><?php esc_html_e( 'Teilnehmer kannst du schon vor dem Turnier eintragen (Meldung) und die Platzierungen danach ergänzen. Platz leer = ohne Platzierung. Im Judo gibt es meist zwei dritte Plätze.', 'hbaes-fcs-turnierkalender' ); ?></p>
-				<table class="widefat hbaes-fcstk-wiederholung hbaes-fcstk-ergebnistabelle">
+			<div class="hbaes-fcsjudo-karte">
+				<p class="description"><?php esc_html_e( 'Teilnehmer kannst du schon vor dem Turnier eintragen (Meldung) und die Platzierungen danach ergänzen. Platz leer = ohne Platzierung. Im Judo gibt es meist zwei dritte Plätze.', 'hbaes-fcs-judo' ); ?></p>
+				<table class="widefat hbaes-fcsjudo-wiederholung hbaes-fcsjudo-ergebnistabelle">
 					<thead><tr>
-						<th><?php esc_html_e( 'Judoka', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><?php esc_html_e( 'Altersklasse', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><?php esc_html_e( 'Gewichtsklasse', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><?php esc_html_e( 'Platz', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><?php esc_html_e( 'Siege', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><?php esc_html_e( 'Niederl.', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><?php esc_html_e( 'Bemerkung', 'hbaes-fcs-turnierkalender' ); ?></th>
-						<th><span class="screen-reader-text"><?php esc_html_e( 'Entfernen', 'hbaes-fcs-turnierkalender' ); ?></span></th>
+						<th><?php esc_html_e( 'Judoka', 'hbaes-fcs-judo' ); ?></th>
+						<th><?php esc_html_e( 'Altersklasse', 'hbaes-fcs-judo' ); ?></th>
+						<th><?php esc_html_e( 'Gewichtsklasse', 'hbaes-fcs-judo' ); ?></th>
+						<th><?php esc_html_e( 'Platz', 'hbaes-fcs-judo' ); ?></th>
+						<th><?php esc_html_e( 'Siege', 'hbaes-fcs-judo' ); ?></th>
+						<th><?php esc_html_e( 'Niederl.', 'hbaes-fcs-judo' ); ?></th>
+						<th><?php esc_html_e( 'Bemerkung', 'hbaes-fcs-judo' ); ?></th>
+						<th><span class="screen-reader-text"><?php esc_html_e( 'Entfernen', 'hbaes-fcs-judo' ); ?></span></th>
 					</tr></thead>
-					<tbody id="hbaes-fcstk-teilnahmen">
+					<tbody id="hbaes-fcsjudo-teilnahmen">
 						<?php
 						$i = 0;
 						foreach ( $teilnahmen as $z ) {
@@ -487,21 +487,21 @@ final class Turnierseite {
 						?>
 					</tbody>
 				</table>
-				<template id="hbaes-fcstk-teilnahmen-vorlage"><?php $this->teilnahme_zeile( '__i__', array(), $optionen ); ?></template>
-				<datalist id="hbaes-fcstk-altersklassen">
+				<template id="hbaes-fcsjudo-teilnahmen-vorlage"><?php $this->teilnahme_zeile( '__i__', array(), $optionen ); ?></template>
+				<datalist id="hbaes-fcsjudo-altersklassen">
 					<?php foreach ( array( 'U9', 'U11', 'U13', 'U15', 'U18', 'U21', 'Männer', 'Frauen', 'Ü30' ) as $klasse ) : ?>
 						<option value="<?php echo esc_attr( $klasse ); ?>"></option>
 					<?php endforeach; ?>
 				</datalist>
 				<p>
-					<button type="button" class="button" data-hbaes-fcstk-zeile="hbaes-fcstk-teilnahmen"><?php esc_html_e( 'Weiterer Teilnehmer', 'hbaes-fcs-turnierkalender' ); ?></button>
-					<a href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA ) ); ?>"><?php esc_html_e( 'Judoka-Liste bearbeiten', 'hbaes-fcs-turnierkalender' ); ?></a>
+					<button type="button" class="button" data-hbaes-fcsjudo-zeile="hbaes-fcsjudo-teilnahmen"><?php esc_html_e( 'Weiterer Teilnehmer', 'hbaes-fcs-judo' ); ?></button>
+					<a href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA ) ); ?>"><?php esc_html_e( 'Judoka-Liste bearbeiten', 'hbaes-fcs-judo' ); ?></a>
 				</p>
 				<?php if ( 'abgeschlossen' !== $turnier['status'] ) : ?>
-					<p><label><input type="checkbox" name="abschliessen" value="1" <?php checked( $turnier['beginn'] < wp_date( 'Y-m-d' ) ); ?>> <?php esc_html_e( 'Turnier als abgeschlossen markieren', 'hbaes-fcs-turnierkalender' ); ?></label></p>
+					<p><label><input type="checkbox" name="abschliessen" value="1" <?php checked( $turnier['beginn'] < wp_date( 'Y-m-d' ) ); ?>> <?php esc_html_e( 'Turnier als abgeschlossen markieren', 'hbaes-fcs-judo' ); ?></label></p>
 				<?php endif; ?>
 			</div>
-			<?php submit_button( __( 'Ergebnisse speichern', 'hbaes-fcs-turnierkalender' ) ); ?>
+			<?php submit_button( __( 'Ergebnisse speichern', 'hbaes-fcs-judo' ) ); ?>
 		</form>
 		<?php
 	}
@@ -521,7 +521,7 @@ final class Turnierseite {
 		?>
 		<tr>
 			<td>
-				<select name="<?php echo esc_attr( $name ); ?>[judoka_id]" aria-label="<?php esc_attr_e( 'Judoka', 'hbaes-fcs-turnierkalender' ); ?>">
+				<select name="<?php echo esc_attr( $name ); ?>[judoka_id]" aria-label="<?php esc_attr_e( 'Judoka', 'hbaes-fcs-judo' ); ?>">
 					<option value="0">—</option>
 					<?php foreach ( $optionen as $j ) : ?>
 						<option value="<?php echo (int) $j['id']; ?>" <?php selected( $jid, (int) $j['id'] ); ?>>
@@ -530,13 +530,13 @@ final class Turnierseite {
 					<?php endforeach; ?>
 				</select>
 			</td>
-			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[altersklasse]" value="<?php echo esc_attr( (string) ( $z['altersklasse'] ?? '' ) ); ?>" maxlength="30" size="6" placeholder="U13" list="hbaes-fcstk-altersklassen" aria-label="<?php esc_attr_e( 'Altersklasse', 'hbaes-fcs-turnierkalender' ); ?>"></td>
-			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[gewichtsklasse]" value="<?php echo esc_attr( (string) ( $z['gewichtsklasse'] ?? '' ) ); ?>" maxlength="30" size="6" placeholder="-40 kg" aria-label="<?php esc_attr_e( 'Gewichtsklasse', 'hbaes-fcs-turnierkalender' ); ?>"></td>
-			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[platz]" value="<?php echo $platz > 0 ? (int) $platz : ''; ?>" min="0" max="<?php echo (int) Ergebnisse::MAX_PLATZ; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Platz', 'hbaes-fcs-turnierkalender' ); ?>"></td>
-			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[siege]" value="<?php echo ! empty( $z['siege'] ) ? (int) $z['siege'] : ''; ?>" min="0" max="99" class="small-text" aria-label="<?php esc_attr_e( 'Siege', 'hbaes-fcs-turnierkalender' ); ?>"></td>
-			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[niederlagen]" value="<?php echo ! empty( $z['niederlagen'] ) ? (int) $z['niederlagen'] : ''; ?>" min="0" max="99" class="small-text" aria-label="<?php esc_attr_e( 'Niederlagen', 'hbaes-fcs-turnierkalender' ); ?>"></td>
-			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[bemerkung]" value="<?php echo esc_attr( (string) ( $z['bemerkung'] ?? '' ) ); ?>" maxlength="255" aria-label="<?php esc_attr_e( 'Bemerkung', 'hbaes-fcs-turnierkalender' ); ?>"></td>
-			<td><button type="button" class="button-link hbaes-fcstk-zeile-entfernen" aria-label="<?php esc_attr_e( 'Zeile entfernen', 'hbaes-fcs-turnierkalender' ); ?>">&times;</button></td>
+			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[altersklasse]" value="<?php echo esc_attr( (string) ( $z['altersklasse'] ?? '' ) ); ?>" maxlength="30" size="6" placeholder="U13" list="hbaes-fcsjudo-altersklassen" aria-label="<?php esc_attr_e( 'Altersklasse', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[gewichtsklasse]" value="<?php echo esc_attr( (string) ( $z['gewichtsklasse'] ?? '' ) ); ?>" maxlength="30" size="6" placeholder="-40 kg" aria-label="<?php esc_attr_e( 'Gewichtsklasse', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[platz]" value="<?php echo $platz > 0 ? (int) $platz : ''; ?>" min="0" max="<?php echo (int) Ergebnisse::MAX_PLATZ; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Platz', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[siege]" value="<?php echo ! empty( $z['siege'] ) ? (int) $z['siege'] : ''; ?>" min="0" max="99" class="small-text" aria-label="<?php esc_attr_e( 'Siege', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[niederlagen]" value="<?php echo ! empty( $z['niederlagen'] ) ? (int) $z['niederlagen'] : ''; ?>" min="0" max="99" class="small-text" aria-label="<?php esc_attr_e( 'Niederlagen', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[bemerkung]" value="<?php echo esc_attr( (string) ( $z['bemerkung'] ?? '' ) ); ?>" maxlength="255" aria-label="<?php esc_attr_e( 'Bemerkung', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><button type="button" class="button-link hbaes-fcsjudo-zeile-entfernen" aria-label="<?php esc_attr_e( 'Zeile entfernen', 'hbaes-fcs-judo' ); ?>">&times;</button></td>
 		</tr>
 		<?php
 	}

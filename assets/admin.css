@@ -1,5 +1,5 @@
-/* FCS Turnierkalender – Backend */
-.hbaes-fcstk-karte {
+/* FCS Judo – Backend */
+.hbaes-fcsjudo-karte {
 	background: #fff;
 	border: 1px solid #c3c4c7;
 	border-radius: 4px;
@@ -7,75 +7,75 @@
 	padding: 4px 16px 16px;
 }
 
-.hbaes-fcstk-spalten {
+.hbaes-fcsjudo-spalten {
 	align-items: flex-start;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 16px;
 }
 
-.hbaes-fcstk-spalten > .hbaes-fcstk-karte {
+.hbaes-fcsjudo-spalten > .hbaes-fcsjudo-karte {
 	flex: 1 1 320px;
 	margin: 0;
 }
 
-.hbaes-fcstk-spalten > .hbaes-fcstk-breit {
+.hbaes-fcsjudo-spalten > .hbaes-fcsjudo-breit {
 	flex: 2 1 480px;
 }
 
-.hbaes-fcstk-filter {
+.hbaes-fcsjudo-filter {
 	display: flex;
 	gap: 6px;
 	margin: 8px 0;
 }
 
 /* Kalender */
-.hbaes-fcstk-kalenderkopf {
+.hbaes-fcsjudo-kalenderkopf {
 	align-items: center;
 	display: flex;
 	gap: 8px;
 	margin: 8px 0;
 }
 
-.hbaes-fcstk-kalenderkopf h2 {
+.hbaes-fcsjudo-kalenderkopf h2 {
 	margin: 0 8px;
 	min-width: 10em;
 	text-align: center;
 }
 
-.hbaes-fcstk-kalender {
+.hbaes-fcsjudo-kalender {
 	border-collapse: collapse;
 	table-layout: fixed;
 	width: 100%;
 }
 
-.hbaes-fcstk-kalender th {
+.hbaes-fcsjudo-kalender th {
 	padding: 4px;
 	text-align: center;
 }
 
-.hbaes-fcstk-kalender td {
+.hbaes-fcsjudo-kalender td {
 	border: 1px solid #dcdcde;
 	height: 84px;
 	padding: 4px;
 	vertical-align: top;
 }
 
-.hbaes-fcstk-kalender td.fremd {
+.hbaes-fcsjudo-kalender td.fremd {
 	background: #f6f7f7;
 	color: #8c8f94;
 }
 
-.hbaes-fcstk-kalender td.heute {
+.hbaes-fcsjudo-kalender td.heute {
 	box-shadow: inset 0 0 0 2px #2271b1;
 }
 
-.hbaes-fcstk-kalender .tagnummer a {
+.hbaes-fcsjudo-kalender .tagnummer a {
 	color: inherit;
 	text-decoration: none;
 }
 
-.hbaes-fcstk-kalender .eintrag {
+.hbaes-fcsjudo-kalender .eintrag {
 	background: #f0f6fc;
 	border-left: 3px solid #2271b1;
 	font-size: 12px;
@@ -87,56 +87,56 @@
 	white-space: nowrap;
 }
 
-.hbaes-fcstk-kalender .eintrag.status-abgeschlossen {
+.hbaes-fcsjudo-kalender .eintrag.status-abgeschlossen {
 	background: #edfaef;
 	border-color: #00a32a;
 }
 
-.hbaes-fcstk-kalender .eintrag.status-abgesagt,
-.hbaes-fcstk-tabelle tr.status-abgesagt td {
+.hbaes-fcsjudo-kalender .eintrag.status-abgesagt,
+.hbaes-fcsjudo-tabelle tr.status-abgesagt td {
 	opacity: 0.55;
 	text-decoration: line-through;
 }
 
-.hbaes-fcstk-kalender .eintrag.status-abgesagt {
+.hbaes-fcsjudo-kalender .eintrag.status-abgesagt {
 	background: #fcf0f1;
 	border-color: #d63638;
 }
 
 /* Formulare */
-.hbaes-fcstk-trainer {
+.hbaes-fcsjudo-trainer {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px 20px;
 }
 
-.hbaes-fcstk-wiederholung input[type="text"],
-.hbaes-fcstk-wiederholung input[type="tel"],
-.hbaes-fcstk-wiederholung input[type="email"],
-.hbaes-fcstk-wiederholung select {
+.hbaes-fcsjudo-wiederholung input[type="text"],
+.hbaes-fcsjudo-wiederholung input[type="tel"],
+.hbaes-fcsjudo-wiederholung input[type="email"],
+.hbaes-fcsjudo-wiederholung select {
 	width: 100%;
 }
 
-.hbaes-fcstk-zeile-entfernen {
+.hbaes-fcsjudo-zeile-entfernen {
 	color: #b32d2e;
 	font-size: 18px;
 	text-decoration: none;
 }
 
-.hbaes-fcstk-rollen {
+.hbaes-fcsjudo-rollen {
 	min-width: 360px;
 }
 
-.hbaes-fcstk-inaktiv td {
+.hbaes-fcsjudo-inaktiv td {
 	color: #8c8f94;
 }
 
-.hbaes-fcstk-kontakt {
+.hbaes-fcsjudo-kontakt {
 	white-space: nowrap;
 }
 
 /* Export / Import der Judoka */
-.hbaes-fcstk-austausch {
+.hbaes-fcsjudo-austausch {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
@@ -144,7 +144,7 @@
 	margin-bottom: 8px;
 }
 
-.hbaes-fcstk-details {
+.hbaes-fcsjudo-details {
 	list-style: disc;
 	margin: 0 0 8px 20px;
 }

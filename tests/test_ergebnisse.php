@@ -1,9 +1,9 @@
 <?php
 require __DIR__ . '/bootstrap.php';
 
-use Hbaes\FcsTurnierkalender\Ergebnisse;
-use Hbaes\FcsTurnierkalender\Judoka;
-use Hbaes\FcsTurnierkalender\Plugin;
+use Hbaes\FcsJudo\Ergebnisse;
+use Hbaes\FcsJudo\Judoka;
+use Hbaes\FcsJudo\Plugin;
 
 $p = Plugin::instanz();
 

@@ -1,8 +1,8 @@
 <?php
 require __DIR__ . '/bootstrap.php';
 
-use Hbaes\FcsTurnierkalender\JudokaAustausch;
-use Hbaes\FcsTurnierkalender\Plugin;
+use Hbaes\FcsJudo\JudokaAustausch;
+use Hbaes\FcsJudo\Plugin;
 
 $p = Plugin::instanz();
 $a = $p->judoka_austausch;

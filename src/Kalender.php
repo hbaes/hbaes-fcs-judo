@@ -2,10 +2,10 @@
 /**
  * Monatsraster für Backend und Frontend.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 use DateTimeImmutable;
 

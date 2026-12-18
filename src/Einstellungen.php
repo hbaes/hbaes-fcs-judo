@@ -1,11 +1,11 @@
 <?php
 /**
- * Einstellungen des Turnierkalenders.
+ * Einstellungen von FCS Judo.
  *
- * @package HbaesFcsTurnierkalender
+ * @package HbaesFcsJudo
  */
 
-namespace Hbaes\FcsTurnierkalender;
+namespace Hbaes\FcsJudo;
 
 // Direkten Aufruf der Datei verhindern.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,11 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Zugriff auf die Option hbaes_fcstk_einstellungen (ohne Autoload).
+ * Zugriff auf die Option hbaes_fcsjudo_einstellungen (ohne Autoload).
  */
 final class Einstellungen {
 
-	public const OPTION = 'hbaes_fcstk_einstellungen';
+	public const OPTION = 'hbaes_fcsjudo_einstellungen';
 
 	/** Erlaubte Namensformate der Judoka im Frontend. */
 	public const NAMENSFORMATE = array( 'vorname', 'vorname_initial', 'voll' );
