@@ -12,15 +12,17 @@
 | `Turniere` | CRUD Turniere, Trainerzuordnung, Fotoeltern, `termin_text()` |
 | `Judoka` | Stammliste, `name()` mit Namensformat |
 | `Ergebnisse` | Teilnahmen/Platzierungen, Medaillenspiegel |
+| `Auswertung` | Medaillen und Kampfbilanz je Judoka und Saison |
 | `JudokaAustausch` | Export/Import der Judoka (CSV, XLSX, JSON, XML), Abgleich, Probelauf |
 | `Kalender` | Monatsraster (Montag zuerst, volle Wochen) für Backend und Frontend |
 | `Frontend` | Block `hbaes-fcs-judo/kalender` und Shortcode `[fcs_judo_kalender]` |
 | `Ical` | Öffentlicher iCal-Feed `/?fcsjudo_ical=1` (Hook `template_redirect`, keine Rewrite-Regeln) |
-| `Cli` | `wp fcs-judo liste | ergebnisse <id> | judoka` |
+| `Cli` | `wp fcs-judo liste | ergebnisse <id> | auswertung [<jahr>] | judoka` |
 | `Admin\Menue` | Menü „FCS Judo“, Assets nur auf eigenen Seiten |
 | `Admin\Uebersicht` | Monatskalender + Turnierliste (Leserecht) |
 | `Admin\Turnierseite` | Tab 1 Turnier (Stammdaten, Trainer, Fotoeltern), Tab 2 Teilnehmer & Ergebnisse |
 | `Admin\Judokaseite` | Stammliste der Judoka mit Turnierhistorie |
+| `Admin\Auswertungsseite` | Auswertung mit Saisonauswahl (Bearbeitungsrecht), Saisontabelle für die Judoka-Seite |
 | `Admin\Einstellungsseite` | Trainerrollen, Namensformat, Ergebnisse öffentlich (nur `manage_options`) |
 | `Admin\Meldungen` | Meldung + Formulareingaben über die admin-post-Weiterleitung (Transient je Benutzer, 5 min) |
 
@@ -46,6 +48,14 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 - Ein Judoka mit Ergebnissen kann nicht gelöscht, nur deaktiviert werden. Inaktive Judoka bleiben in bestehenden
   Ergebnissen wählbar.
 - Löschen eines Turniers entfernt Trainerzuordnung, Fotoeltern und Teilnahmen (keine Fremdschlüssel, SQLite/MariaDB).
+
+## Auswertung
+
+- Saison = Kalenderjahr des Turnierbeginns (Turnier über den Jahreswechsel zählt zum alten Jahr).
+- Gewertet werden Teilnahmen an Turnieren, die nicht abgesagt sind und spätestens heute beginnen (sonst zählten Meldungen).
+- Medaillen = Plätze 1 bis 3. Siegquote = Siege / (Siege + Niederlagen), ohne erfasste Kämpfe leer.
+- Sortierung: Gold, Silber, Bronze, Siege, wenige Niederlagen, Name.
+- Volle Namen, deshalb nur mit `hbaes_fcsjudo_bearbeiten` und nicht im Frontend.
 
 ## iCal-Feed
 

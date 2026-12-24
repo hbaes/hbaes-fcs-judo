@@ -26,12 +26,14 @@ final class Cli {
 	 * @param Ergebnisse      $ergebnisse Ergebnisse.
 	 * @param Judoka          $judoka     Judoka.
 	 * @param JudokaAustausch $austausch  Export und Import.
+	 * @param Auswertung      $auswertung Auswertung je Saison.
 	 */
 	public function __construct(
 		private readonly Turniere $turniere,
 		private readonly Ergebnisse $ergebnisse,
 		private readonly Judoka $judoka,
-		private readonly JudokaAustausch $austausch
+		private readonly JudokaAustausch $austausch,
+		private readonly Auswertung $auswertung
 	) {
 	}
 
@@ -218,6 +220,42 @@ final class Cli {
 			);
 		}
 		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'platz', 'name', 'altersklasse', 'gewichtsklasse', 'siege', 'niederlagen' ) );
+	}
+
+	/**
+	 * Medaillen und Kampfbilanz je Judoka in einer Saison (Kalenderjahr).
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<jahr>]
+	 * : Kalenderjahr. Ohne Angabe alle Saisons zusammen.
+	 *
+	 * [--format=<format>]
+	 * : table, csv oder json.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     studio wp fcs-judo auswertung 2026 --format=csv
+	 *
+	 * @param string[]              $args  Positionsargumente.
+	 * @param array<string, string> $assoc Optionen.
+	 * @return void
+	 */
+	public function auswertung( array $args, array $assoc ): void {
+		$jahr = (string) ( $args[0] ?? '' );
+		if ( '' !== $jahr && ! preg_match( '/^[1-9]\d{3}$/', $jahr ) ) {
+			WP_CLI::error( 'Bitte das Jahr vierstellig angeben, z. B. 2026.' );
+		}
+		$zeilen = array();
+		foreach ( $this->auswertung->je_judoka( (int) $jahr ) as $z ) {
+			$z['jahrgang']  = $z['jahrgang'] > 0 ? $z['jahrgang'] : '';
+			$z['siegquote'] = Auswertung::siegquote( $z ) ?? '';
+			$zeilen[]       = $z;
+		}
+		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'nachname', 'vorname', 'jahrgang', 'teilnahmen', 'gold', 'silber', 'bronze', 'siege', 'niederlagen', 'siegquote' ) );
 	}
 
 	/**

@@ -7,6 +7,7 @@
 | `hbaes-fcsjudo` | `hbaes_fcsjudo_lesen` | Übersicht: Monatskalender (`&monat=JJJJ-MM`), Liste (`&zeitraum=kommende|vergangene|alle`, `&s=`) |
 | `hbaes-fcsjudo-turnier` | `hbaes_fcsjudo_bearbeiten` | `&id=` bearbeiten, ohne id neu (`&datum=JJJJ-MM-TT` vorbelegt), `&tab=ergebnisse` |
 | `hbaes-fcsjudo-judoka` | `hbaes_fcsjudo_bearbeiten` | Stammliste, `&id=` bearbeiten |
+| `hbaes-fcsjudo-auswertung` | `hbaes_fcsjudo_bearbeiten` | `&saison=JJJJ` (0 = alle, Standard: neueste Saison mit Ergebnissen) |
 | `hbaes-fcsjudo-einstellungen` | `manage_options` | Einstellungen |
 
 ## admin-post-Aktionen
@@ -43,6 +44,7 @@ mit `webcal://`.
 ```powershell
 studio wp fcs-judo liste [--von=JJJJ-MM-TT] [--bis=JJJJ-MM-TT] [--format=table|csv|json]
 studio wp fcs-judo ergebnisse <id> [--format=…]
+studio wp fcs-judo auswertung [<jahr>] [--format=…]   # ohne Jahr alle Saisons
 studio wp fcs-judo judoka [--aktiv] [--format=…]
 studio wp fcs-judo judoka-export [--format=csv|xlsx|json|xml] [--datei=<pfad>] [--aktiv]   # xlsx nur mit --datei
 studio wp fcs-judo judoka-import <datei> [--probelauf]
@@ -64,6 +66,8 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
 - `judoka`: `liste( bool $nur_aktive )`, `holen()`, `speichern()`, `loeschen(): true|WP_Error`; statisch `name()`.
 - `ergebnisse`: `teilnahmen( $turnier_id )`, `fuer_judoka()`, `setzen()`, `medaillen( int[] )`; statisch
   `medaillen_text()`, `platz_text()`.
+- `auswertung`: `saisons(): int[]`, `je_judoka( int $saison = 0 )`, `je_saison( int $judoka_id )` (Jahr => Zählung); statisch
+  `summe()`, `siegquote(): ?int`, `siegquote_text()`.
 - `judoka_austausch`: `exportieren( string $format, bool $nur_aktive ): array{inhalt, mime, dateiname}|WP_Error`,
   `importieren( array $saetze, bool $probelauf ): array{neu, aktualisiert, unveraendert, fehler}`; statisch
   `lesen( string $inhalt, string $format ): array|WP_Error` (Zeilennummer => Datensatz), `format_erkennen()`.

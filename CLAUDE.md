@@ -25,6 +25,7 @@ Bis 1.1.0 hieß das Plugin „FCS Turnierkalender“ (`hbaes-fcs-turnierkalender
 studio wp eval-file wp-content\plugins\hbaes-fcs-judo\tests\test_turniere.php   # aus dem Site-Ordner
 studio wp fcs-judo liste [--von=JJJJ-MM-TT] [--bis=…] [--format=table|csv|json]
 studio wp fcs-judo ergebnisse <id>
+studio wp fcs-judo auswertung [<jahr>] [--format=table|csv|json]
 studio wp fcs-judo judoka [--aktiv]
 studio wp fcs-judo judoka-export --format=xlsx --datei=judoka.xlsx
 studio wp fcs-judo judoka-import judoka.csv [--probelauf]
@@ -43,12 +44,13 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
 - Eigene Tabellen (`Schema`, `dbDelta()`, deutsche Spaltennamen). **Bei jeder Schemaänderung `Schema::VERSION`
   erhöhen** (wird bei `plugins_loaded` nachgezogen). Keine Fremdschlüssel: `Turniere::loeschen()` entfernt Trainer,
   Fotoeltern und Teilnahmen selbst. Kein `RENAME TABLE` (SQLite-Integration).
-- Dienste (`Turniere`, `Judoka`, `Ergebnisse`) prüfen **keine Rechte**, das machen Admin-Seiten (admin-post mit Nonce)
+- Dienste (`Turniere`, `Judoka`, `Ergebnisse`, `Auswertung`) prüfen **keine Rechte**, das machen Admin-Seiten (admin-post mit Nonce)
   und Frontend. Rechte nur über `Rechte::darf_bearbeiten()` / `darf_lesen()`, Bearbeiten schließt Lesen ein
   (Filter `user_has_cap`).
 - Datenschutz, nicht aufweichen: Trainer nur mit Vornamen (`Trainer::vorname()`), Fotoeltern nur mit Leserecht und
   ohne Kontaktdaten im Frontend, Ergebnisse öffentlich nur mit `ergebnisse_oeffentlich` und im Namensformat der
   Einstellung (Standard „Vorname N.“). Der öffentliche iCal-Feed (`Ical`) enthält nur Titel, Termin, Ort und Absage.
+  Die `Auswertung` zeigt volle Namen und bleibt im Backend mit Bearbeitungsrecht.
 - Bereits zugeordnete Trainer bleiben beim Turnier, auch wenn sie die Trainerrolle verlieren (`trainer_setzen()`).
 - Admin-Formulare: Meldungen und Eingaben nach Fehlern laufen über `Admin\Meldungen` (Transient je Benutzer), nie als
   Text in der Adresse. Wiederholungszeilen (Fotoeltern, Teilnahmen) als `<template>` mit `__i__`, `assets/admin.js`

@@ -34,14 +34,16 @@ final class Judokaseite {
 	/**
 	 * Konstruktor.
 	 *
-	 * @param Judoka          $judoka     Judoka.
-	 * @param Ergebnisse      $ergebnisse Ergebnisse.
-	 * @param JudokaAustausch $austausch  Export und Import.
+	 * @param Judoka           $judoka           Judoka.
+	 * @param Ergebnisse       $ergebnisse       Ergebnisse.
+	 * @param JudokaAustausch  $austausch        Export und Import.
+	 * @param Auswertungsseite $auswertungsseite Saisonübersicht eines Judoka.
 	 */
 	public function __construct(
 		private readonly Judoka $judoka,
 		private readonly Ergebnisse $ergebnisse,
-		private readonly JudokaAustausch $austausch
+		private readonly JudokaAustausch $austausch,
+		private readonly Auswertungsseite $auswertungsseite
 	) {
 	}
 
@@ -224,6 +226,7 @@ final class Judokaseite {
 						<?php endif; ?>
 					</form>
 					<?php if ( $aktuell ) : ?>
+						<?php $this->auswertungsseite->saisontabelle( (int) $aktuell['id'] ); ?>
 						<?php $this->historie( (int) $aktuell['id'] ); ?>
 					<?php endif; ?>
 					<?php $this->austausch_formulare(); ?>

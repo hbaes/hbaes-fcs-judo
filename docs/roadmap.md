@@ -23,10 +23,14 @@
 
 - Öffentlicher iCal-Feed (Abo-Link) mit Titel, Termin, Ort und Absagen, ohne Trainer
 
+## Erledigt (2.2.0, 2026-12-25)
+
+- Auswertung je Judoka und Saison (Kalenderjahr): Medaillen, Kampfbilanz, Siegquote, auch per WP-CLI (CSV/JSON)
+
 ## Offen / Ideen
 
 - E-Mail an Pressewart/Fotoeltern nach Speichern bzw. vor dem Turnier (über `hbaes-entra-graphmail` / `wp_mail()`)
-- Auswertung je Judoka/Saison (Medaillen, Kampfbilanz), Export von Turnieren und Ergebnissen
+- Export von Turnieren und Ergebnissen
 - Mannschaftsturniere (Team statt Einzelstarter)
 - Übersetzung en_GB/en_US (`languages/`)
 

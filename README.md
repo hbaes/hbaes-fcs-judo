@@ -9,6 +9,7 @@ Fotoeltern und Ergebnissen.
 - **Trainer** aus einer oder mehreren konfigurierbaren Rollen wählen. Angezeigt wird nur der Vorname.
 - **Fotoeltern:** Eltern, die sich um Fotos kümmern, als Ansprechpartner für den Pressewart (Name, Telefon, E-Mail)
 - **Schritt 2 – Ergebnisse:** Judoka aus einer Stammliste, Alters- und Gewichtsklasse, Platz, Siege und Niederlagen, Medaillenspiegel
+- **Auswertung:** Medaillen, Siege, Niederlagen und Siegquote je Judoka und Saison (Kalenderjahr), nur im Backend
 - **Judoka-Export/-Import:** CSV, XLSX, JSON und XML, mit Probelauf; vorhandene Judoka werden abgeglichen statt doppelt angelegt
 - **Backend:** Monatskalender, Turnierliste mit Filter, Turnierhistorie je Judoka
 - **Website:** Block „FCS Judo Turnierkalender“ bzw. Shortcode `[fcs_judo_kalender]` als Liste oder Monatskalender

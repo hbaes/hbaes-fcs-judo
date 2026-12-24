@@ -74,6 +74,13 @@ final class Plugin {
 	public readonly Ergebnisse $ergebnisse;
 
 	/**
+	 * Auswertung je Judoka und Saison.
+	 *
+	 * @var Auswertung
+	 */
+	public readonly Auswertung $auswertung;
+
+	/**
 	 * Ausgabe auf der Website (Block, Shortcode).
 	 *
 	 * @var Frontend
@@ -105,6 +112,7 @@ final class Plugin {
 		$this->turniere         = new Turniere( $this->trainer );
 		$this->judoka           = new Judoka();
 		$this->ergebnisse       = new Ergebnisse( $this->judoka );
+		$this->auswertung       = new Auswertung();
 		$this->frontend         = new Frontend( $this->einstellungen, $this->turniere, $this->ergebnisse );
 		$this->ical             = new Ical( $this->turniere );
 		$this->judoka_austausch = new JudokaAustausch( $this->judoka );
@@ -134,16 +142,18 @@ final class Plugin {
 		// Übersetzungen aus languages/ lädt WordPress ab 6.8 selbst über „Domain Path“ (Quellsprache ist Deutsch).
 
 		if ( is_admin() ) {
+			$auswertungsseite = new Admin\Auswertungsseite( $this->auswertung );
 			( new Admin\Menue(
 				new Admin\Uebersicht( $this->turniere, $this->ergebnisse ),
 				new Admin\Turnierseite( $this->turniere, $this->trainer, $this->judoka, $this->ergebnisse ),
-				new Admin\Judokaseite( $this->judoka, $this->ergebnisse, $this->judoka_austausch ),
+				new Admin\Judokaseite( $this->judoka, $this->ergebnisse, $this->judoka_austausch, $auswertungsseite ),
+				$auswertungsseite,
 				new Admin\Einstellungsseite( $this->einstellungen )
 			) )->registrieren();
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			\WP_CLI::add_command( 'fcs-judo', new Cli( $this->turniere, $this->ergebnisse, $this->judoka, $this->judoka_austausch ) );
+			\WP_CLI::add_command( 'fcs-judo', new Cli( $this->turniere, $this->ergebnisse, $this->judoka, $this->judoka_austausch, $this->auswertung ) );
 		}
 	}
 

@@ -135,6 +135,21 @@
 	white-space: nowrap;
 }
 
+/* Auswertung */
+.hbaes-fcsjudo-auswertung .zahl {
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.hbaes-fcsjudo-auswertung tfoot th,
+.hbaes-fcsjudo-auswertung tfoot td {
+	font-weight: 600;
+}
+
+.hbaes-fcsjudo-scrollen {
+	overflow-x: auto;
+}
+
 /* Export / Import der Judoka */
 .hbaes-fcsjudo-austausch {
 	align-items: center;
