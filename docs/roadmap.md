@@ -19,9 +19,12 @@
 - Umbenennung in „FCS Judo“ (`hbaes-fcs-judo`), Präfix `hbaes_fcsjudo_`, Shortcode `[fcs_judo_kalender]`, CLI
   `fcs-judo`. Keine Migration der 1.x-Daten (`hbaes_fcstk_`), weil es noch keine Echtdaten gab.
 
+## Erledigt (2.1.0, 2026-12-25)
+
+- Öffentlicher iCal-Feed (Abo-Link) mit Titel, Termin, Ort und Absagen, ohne Trainer
+
 ## Offen / Ideen
 
-- iCal-Export (Abo-Link) der Turniere
 - E-Mail an Pressewart/Fotoeltern nach Speichern bzw. vor dem Turnier (über `hbaes-entra-graphmail` / `wp_mail()`)
 - Auswertung je Judoka/Saison (Medaillen, Kampfbilanz), Export von Turnieren und Ergebnissen
 - Mannschaftsturniere (Team statt Einzelstarter)

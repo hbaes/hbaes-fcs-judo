@@ -32,6 +32,7 @@ final class Frontend {
 		'anzahl'     => 10,
 		'ergebnisse' => true,
 		'trainer'    => true,
+		'abo'        => true,
 	);
 
 	/**
@@ -70,7 +71,7 @@ final class Frontend {
 
 	/**
 	 * Shortcode [fcs_judo_kalender ansicht="liste|monat" zeitraum="kommende|vergangene|alle" anzahl="10"
-	 * ergebnisse="1" trainer="1"].
+	 * ergebnisse="1" trainer="1" abo="1"].
 	 *
 	 * @param array<string, string>|string $atts Attribute.
 	 * @return string
@@ -83,6 +84,7 @@ final class Frontend {
 				'anzahl'     => (string) self::STANDARD['anzahl'],
 				'ergebnisse' => '1',
 				'trainer'    => '1',
+				'abo'        => '1',
 			),
 			is_array( $atts ) ? $atts : array(),
 			self::SHORTCODE
@@ -94,6 +96,7 @@ final class Frontend {
 				'anzahl'     => (int) $atts['anzahl'],
 				'ergebnisse' => ! in_array( strtolower( (string) $atts['ergebnisse'] ), array( '0', 'false', 'nein', 'no' ), true ),
 				'trainer'    => ! in_array( strtolower( (string) $atts['trainer'] ), array( '0', 'false', 'nein', 'no' ), true ),
+				'abo'        => ! in_array( strtolower( (string) $atts['abo'] ), array( '0', 'false', 'nein', 'no' ), true ),
 			)
 		);
 	}
@@ -102,7 +105,7 @@ final class Frontend {
 	 * Bereinigt die Attribute.
 	 *
 	 * @param array<string, mixed> $attribute Rohwerte.
-	 * @return array{ansicht:string, zeitraum:string, anzahl:int, ergebnisse:bool, trainer:bool}
+	 * @return array{ansicht:string, zeitraum:string, anzahl:int, ergebnisse:bool, trainer:bool, abo:bool}
 	 */
 	public static function attribute( array $attribute ): array {
 		$a = array_merge( self::STANDARD, $attribute );
@@ -112,6 +115,7 @@ final class Frontend {
 			'anzahl'     => max( 1, min( 100, (int) $a['anzahl'] ) ),
 			'ergebnisse' => (bool) $a['ergebnisse'],
 			'trainer'    => (bool) $a['trainer'],
+			'abo'        => (bool) $a['abo'],
 		);
 	}
 
@@ -125,7 +129,20 @@ final class Frontend {
 		$a = self::attribute( $attribute );
 		wp_enqueue_style( 'hbaes-fcsjudo-frontend' );
 		$inhalt = 'monat' === $a['ansicht'] ? $this->monat_html( $a ) : $this->liste_html( $a );
+		if ( $a['abo'] ) {
+			$inhalt .= self::abo_html();
+		}
 		return '<div class="hbaes-fcsjudo hbaes-fcsjudo-' . esc_attr( $a['ansicht'] ) . '">' . $inhalt . '</div>';
+	}
+
+	/**
+	 * Links zum Abonnieren und Herunterladen des iCal-Feeds (alle Turniere, unabhängig von der Ansicht).
+	 *
+	 * @return string
+	 */
+	private static function abo_html(): string {
+		return '<p class="hbaes-fcsjudo-abo"><a href="' . esc_url( Ical::url( true ) ) . '" rel="nofollow">' . esc_html__( 'Kalender abonnieren', 'hbaes-fcs-judo' ) . '</a> · '
+			. '<a href="' . esc_url( Ical::url() ) . '" rel="nofollow" download="fcs-judo-turniere.ics">' . esc_html__( 'Kalenderdatei (.ics)', 'hbaes-fcs-judo' ) . '</a></p>';
 	}
 
 	/**

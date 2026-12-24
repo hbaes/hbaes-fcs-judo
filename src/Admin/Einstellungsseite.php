@@ -9,6 +9,7 @@ namespace Hbaes\FcsJudo\Admin;
 
 use Hbaes\FcsJudo\Einstellungen;
 use Hbaes\FcsJudo\Frontend;
+use Hbaes\FcsJudo\Ical;
 use Hbaes\FcsJudo\Rechte;
 
 // Direkten Aufruf der Datei verhindern.
@@ -106,6 +107,11 @@ final class Einstellungsseite {
 									<option value="<?php echo esc_attr( $wert ); ?>" <?php selected( $e['namensformat'], $wert ); ?>><?php echo esc_html( $text ); ?></option>
 								<?php endforeach; ?>
 							</select></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="fcsjudo-ical"><?php esc_html_e( 'Kalender-Abo (iCal)', 'hbaes-fcs-judo' ); ?></label></th>
+							<td><input type="url" id="fcsjudo-ical" class="large-text code" readonly value="<?php echo esc_url( Ical::url() ); ?>">
+							<p class="description"><?php esc_html_e( 'Öffentliche Adresse für Kalender-Apps, z. B. in Google Kalender unter „Per URL“. Enthält nur Titel, Termin, Ort und Absagen, keine Namen.', 'hbaes-fcs-judo' ); ?></p></td>
 						</tr>
 					</table>
 					<p>

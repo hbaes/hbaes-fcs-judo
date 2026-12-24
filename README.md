@@ -12,6 +12,7 @@ Fotoeltern und Ergebnissen.
 - **Judoka-Export/-Import:** CSV, XLSX, JSON und XML, mit Probelauf; vorhandene Judoka werden abgeglichen statt doppelt angelegt
 - **Backend:** Monatskalender, Turnierliste mit Filter, Turnierhistorie je Judoka
 - **Website:** Block „FCS Judo Turnierkalender“ bzw. Shortcode `[fcs_judo_kalender]` als Liste oder Monatskalender
+- **Kalender-Abo:** öffentlicher iCal-Feed (`/?fcsjudo_ical=1`) mit Titel, Termin, Ort und Absagen, ohne Namen
 - **Rechte:** `hbaes_fcsjudo_bearbeiten` und `hbaes_fcsjudo_lesen`, vergeben mit dem Plugin Members
 
 ## Voraussetzungen

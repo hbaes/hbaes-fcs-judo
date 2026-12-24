@@ -15,6 +15,7 @@
 | `JudokaAustausch` | Export/Import der Judoka (CSV, XLSX, JSON, XML), Abgleich, Probelauf |
 | `Kalender` | Monatsraster (Montag zuerst, volle Wochen) für Backend und Frontend |
 | `Frontend` | Block `hbaes-fcs-judo/kalender` und Shortcode `[fcs_judo_kalender]` |
+| `Ical` | Öffentlicher iCal-Feed `/?fcsjudo_ical=1` (Hook `template_redirect`, keine Rewrite-Regeln) |
 | `Cli` | `wp fcs-judo liste | ergebnisse <id> | judoka` |
 | `Admin\Menue` | Menü „FCS Judo“, Assets nur auf eigenen Seiten |
 | `Admin\Uebersicht` | Monatskalender + Turnierliste (Leserecht) |
@@ -45,6 +46,14 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 - Ein Judoka mit Ergebnissen kann nicht gelöscht, nur deaktiviert werden. Inaktive Judoka bleiben in bestehenden
   Ergebnissen wählbar.
 - Löschen eines Turniers entfernt Trainerzuordnung, Fotoeltern und Teilnahmen (keine Fremdschlüssel, SQLite/MariaDB).
+
+## iCal-Feed
+
+- Inhalt: nur Titel, Termin, Ort und Absage, für alle Benutzer gleich. Keine Trainer, Fotoeltern, Ergebnisse, Adresse,
+  Notiz, Ausrichter oder Links.
+- Zeitraum: letzte 12 Monate und alle kommenden Turniere.
+- Eintägig mit Uhrzeit: Beginn in UTC, ohne Ende (wird nicht erfasst). Sonst ganztägig, `DTEND` = Folgetag.
+- Absagen: `STATUS:CANCELLED` und „Abgesagt: “ im Titel. `UID` = `turnier-<id>@<host>`, `DTSTAMP` aus `geaendert_am`.
 
 ## Export / Import der Judoka
 

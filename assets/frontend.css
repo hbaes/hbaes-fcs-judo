@@ -75,6 +75,11 @@
 .hbaes-fcsjudo-platz-2 td:first-child::after { content: " 🥈"; }
 .hbaes-fcsjudo-platz-3 td:first-child::after { content: " 🥉"; }
 
+.hbaes-fcsjudo-abo {
+	font-size: 0.9em;
+	margin: 1em 0 0;
+}
+
 /* Monatsansicht */
 .hbaes-fcsjudo-navigation {
 	align-items: center;

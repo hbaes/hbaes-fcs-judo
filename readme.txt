@@ -4,7 +4,7 @@ Tags: judo, turniere, kalender, verein, ergebnisse
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 * Backend mit Monatskalender und Liste
 * Block „FCS Judo Turnierkalender“ und Shortcode [fcs_judo_kalender] für die Website
 * Judoka-Stammliste als CSV, XLSX, JSON oder XML exportieren und importieren
+* Öffentlicher iCal-Feed zum Abonnieren (Titel, Termin, Ort, Absagen)
 * Eigene Rechte für das Plugin Members
 
 == Installation ==
@@ -28,6 +29,9 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 3. Rechte hbaes_fcsjudo_bearbeiten / hbaes_fcsjudo_lesen mit Members vergeben.
 
 == Changelog ==
+
+= 2.1.0 =
+* iCal-Feed der Turniere zum Abonnieren, Links unter dem Kalender (Block-Schalter bzw. Shortcode-Attribut abo).
 
 = 2.0.0 =
 * Umbenennung von „FCS Turnierkalender“ (hbaes-fcs-turnierkalender) in „FCS Judo“ (hbaes-fcs-judo): Textdomain, Namespace, Präfix hbaes_fcsjudo_ für Tabellen, Option und Rechte, Shortcode [fcs_judo_kalender], WP-CLI fcs-judo. Keine Datenübernahme aus 1.x.

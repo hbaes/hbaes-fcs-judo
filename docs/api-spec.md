@@ -28,12 +28,15 @@ POST-Aktionen nutzen die Nonce mit dem Namen der Aktion (`_wpnonce`).
 
 **Block** `hbaes-fcs-judo/kalender` (dynamisch, `render.php`). Attribute:
 `ansicht` (`liste|monat`), `zeitraum` (`kommende|vergangene|alle`, nur Liste), `anzahl` (1–100), `ergebnisse` (bool),
-`trainer` (bool).
+`trainer` (bool), `abo` (bool, Links zum iCal-Feed).
 
-**Shortcode** `[fcs_judo_kalender ansicht="liste" zeitraum="kommende" anzahl="10" ergebnisse="1" trainer="1"]`
+**Shortcode** `[fcs_judo_kalender ansicht="liste" zeitraum="kommende" anzahl="10" ergebnisse="1" trainer="1" abo="1"]`
 (`0|false|nein|no` schaltet aus).
 
 Monatsnavigation über GET-Parameter `fcsjudo_monat=JJJJ-MM`.
+
+**iCal-Feed** (GET, öffentlich): `/?fcsjudo_ical=1` → `text/calendar`, `Cache-Control: public, max-age=900`. Als Abo-Link
+mit `webcal://`.
 
 ## WP-CLI
 
@@ -65,6 +68,7 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
   `importieren( array $saetze, bool $probelauf ): array{neu, aktualisiert, unveraendert, fehler}`; statisch
   `lesen( string $inhalt, string $format ): array|WP_Error` (Zeilennummer => Datensatz), `format_erkennen()`.
 - `trainer`: `auswahl()`, `ist_trainer()`; statisch `vorname()`.
+- `ical`: `kalender(): string` (RFC 5545); statisch `url( bool $abo = false )`.
 - `frontend`: `html( array $attribute ): string` (escaped).
 
 Die Dienste prüfen **keine Rechte**, das machen die Aufrufer.

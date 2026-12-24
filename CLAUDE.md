@@ -48,7 +48,7 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
   (Filter `user_has_cap`).
 - Datenschutz, nicht aufweichen: Trainer nur mit Vornamen (`Trainer::vorname()`), Fotoeltern nur mit Leserecht und
   ohne Kontaktdaten im Frontend, Ergebnisse öffentlich nur mit `ergebnisse_oeffentlich` und im Namensformat der
-  Einstellung (Standard „Vorname N.“).
+  Einstellung (Standard „Vorname N.“). Der öffentliche iCal-Feed (`Ical`) enthält nur Titel, Termin, Ort und Absage.
 - Bereits zugeordnete Trainer bleiben beim Turnier, auch wenn sie die Trainerrolle verlieren (`trainer_setzen()`).
 - Admin-Formulare: Meldungen und Eingaben nach Fehlern laufen über `Admin\Meldungen` (Transient je Benutzer), nie als
   Text in der Adresse. Wiederholungszeilen (Fotoeltern, Teilnahmen) als `<template>` mit `__i__`, `assets/admin.js`

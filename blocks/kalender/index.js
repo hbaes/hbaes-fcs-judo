@@ -55,6 +55,11 @@
 							checked: !! attributes.trainer,
 							onChange: ( wert ) => setAttributes( { trainer: wert } ),
 						} ),
+						el( ToggleControl, {
+							label: __( 'Links zum Kalender-Abo anzeigen', 'hbaes-fcs-judo' ),
+							checked: !! attributes.abo,
+							onChange: ( wert ) => setAttributes( { abo: wert } ),
+						} ),
 						'liste' === attributes.ansicht &&
 							el( ToggleControl, {
 								label: __( 'Ergebnisse anzeigen', 'hbaes-fcs-judo' ),

@@ -81,6 +81,13 @@ final class Plugin {
 	public readonly Frontend $frontend;
 
 	/**
+	 * Öffentlicher iCal-Feed.
+	 *
+	 * @var Ical
+	 */
+	public readonly Ical $ical;
+
+	/**
 	 * Export und Import der Judoka.
 	 *
 	 * @var JudokaAustausch
@@ -99,6 +106,7 @@ final class Plugin {
 		$this->judoka           = new Judoka();
 		$this->ergebnisse       = new Ergebnisse( $this->judoka );
 		$this->frontend         = new Frontend( $this->einstellungen, $this->turniere, $this->ergebnisse );
+		$this->ical             = new Ical( $this->turniere );
 		$this->judoka_austausch = new JudokaAustausch( $this->judoka );
 	}
 
@@ -121,6 +129,7 @@ final class Plugin {
 		add_action( 'plugins_loaded', array( $this->schema, 'bei_bedarf' ) );
 		$this->rechte->registrieren();
 		$this->frontend->registrieren();
+		$this->ical->registrieren();
 
 		// Übersetzungen aus languages/ lädt WordPress ab 6.8 selbst über „Domain Path“ (Quellsprache ist Deutsch).
 
