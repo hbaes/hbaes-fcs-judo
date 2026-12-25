@@ -34,6 +34,9 @@ final class Veranstaltungen {
 	/** Kategorie, wenn keine ausgewählt ist. */
 	public const KATEGORIE = 'Judo';
 
+	/** Schlagwörter, die jede Veranstaltung bekommt. */
+	public const SCHLAGWOERTER = array( 'Judo', 'Turnier' );
+
 	/** Standardwerte. „kategorie“ = Term-ID, 0 = Kategorie „Judo“. */
 	public const STANDARD = array(
 		'aktiv'     => false,
@@ -69,6 +72,17 @@ final class Veranstaltungen {
 	 */
 	public static function verfuegbar(): bool {
 		return class_exists( 'EM_Event' ) && class_exists( 'EM_Location' ) && defined( 'EM_LOCATIONS_TABLE' );
+	}
+
+	/**
+	 * Blendet Events Manager abgesagte Veranstaltungen in Listen und Kalender aus?
+	 *
+	 * Nur lesen: Die Einstellung gilt für alle Veranstaltungen der Website, das Plugin ändert sie nie.
+	 *
+	 * @return bool
+	 */
+	public static function absagen_ausgeblendet(): bool {
+		return self::verfuegbar() && get_option( 'dbem_event_status_enabled' ) && ! get_option( 'dbem_events_include_status_cancelled' );
 	}
 
 	/**
@@ -376,6 +390,10 @@ final class Veranstaltungen {
 		$kategorie = $this->kategorie_id( true );
 		if ( $kategorie > 0 ) {
 			wp_set_object_terms( $post_id, array( $kategorie ), EM_TAXONOMY_CATEGORY );
+		}
+		// Nur ergänzen, eigene Schlagwörter bleiben. Schlagwörter sind in Events Manager abschaltbar.
+		if ( defined( 'EM_TAXONOMY_TAG' ) && taxonomy_exists( EM_TAXONOMY_TAG ) ) {
+			wp_set_object_terms( $post_id, self::SCHLAGWOERTER, EM_TAXONOMY_TAG, true );
 		}
 		if ( ! has_post_thumbnail( $post_id ) ) {
 			$bild = $this->bilder->zufaellig();

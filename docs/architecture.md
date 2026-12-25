@@ -19,7 +19,7 @@
 | `Erinnerung` | Tägliche E-Mail an Trainer bei fehlenden Ergebnissen (WP-Cron) |
 | `Tabellendatei` | Schreibt CSV und XLSX für beide Exporte |
 | `JudokaAustausch` | Export/Import der Judoka (CSV, XLSX, JSON, XML), Abgleich, Probelauf |
-| `Veranstaltungen` | Abgleich Turnier → Veranstaltung in Events Manager, Veranstaltungsorte, Kategorie |
+| `Veranstaltungen` | Abgleich Turnier → Veranstaltung in Events Manager, Veranstaltungsorte, Kategorie, Schlagwörter |
 | `Turnierbilder` | Beitragsbilder: Import in den FileBird-Ordner, zufällige Auswahl |
 | `Kalender` | Monatsraster (Montag zuerst, volle Wochen) für Backend und Frontend |
 | `Frontend` | Block `hbaes-fcs-judo/kalender` und Shortcode `[fcs_judo_kalender]` |
@@ -133,6 +133,9 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 - Zuordnung über das Metafeld `_hbaes_fcsjudo_turnier_id` am Beitrag, keine Schemaänderung.
 - Übertragen: Titel, Termin, Ort, Ausrichter, Ausschreibung, Absage („Abgesagt: “ im Titel, Hinweis im Text, Status von Events
   Manager). Keine Trainer, Eltern, Judoka, Ergebnisse und Notizen.
+- Events Manager zeigt Absagen in Listen und Kalender nur mit der Option `dbem_events_include_status_cancelled`. Sie gilt für die
+  ganze Website, deshalb nur ein Hinweis im Tab (`absagen_ausgeblendet()`), keine Änderung.
+- Schlagwörter „Judo“ und „Turnier“ (`SCHLAGWOERTER`) werden bei jedem Abgleich ergänzt, eigene bleiben.
 - Ohne Uhrzeit oder mehrtägig = ganztägig. Sonst Ende = Beginn, weil Turniere keine Endzeit haben.
 - `ohne_teilnahme` und gelöschte Turniere: Veranstaltung in den Papierkorb. Wird das Turnier wieder öffentlich, kommt
   dieselbe Veranstaltung zurück. Gelöscht wird auch bei ausgeschaltetem Abgleich.

@@ -69,6 +69,9 @@ tk_pruefen( 0 === $v->veranstaltung( $id ), 'Ausgeschaltet: keine Veranstaltung'
 
 $GLOBALS['tk_veranstaltungen'] = array( 'aktiv' => true );
 
+// Schlagwörter, die erst dieser Test anlegt, am Ende wieder löschen.
+$tags_neu = array_filter( Veranstaltungen::SCHLAGWOERTER, static fn( $name ) => ! get_term_by( 'name', $name, EM_TAXONOMY_TAG ) );
+
 // Ein Trainer ohne Rechte an Veranstaltungen löst den Abgleich aus.
 $trainer = tk_benutzer( 'trainer', 'Tina', 'Test' );
 $p->turniere->trainer_setzen( $id, array( $trainer ) );
@@ -99,6 +102,9 @@ tk_pruefen( str_contains( $inhalt, 'Testverein' ) && str_contains( $inhalt, 'htt
 tk_pruefen( ! preg_match( '/GEHEIM|Tina|Erika|0815/', $inhalt . wp_json_encode( get_post_meta( $post ) ) ), 'Keine Notiz, Trainer oder Eltern' );
 $terme = wp_get_object_terms( $post, EM_TAXONOMY_CATEGORY, array( 'fields' => 'names' ) );
 tk_pruefen( array( 'Judo' ) === $terme, 'Kategorie „Judo“', $terme );
+$tags = wp_get_object_terms( $post, EM_TAXONOMY_TAG, array( 'fields' => 'names' ) );
+tk_pruefen( array( 'Judo', 'Turnier' ) === $tags, 'Schlagwörter „Judo“ und „Turnier“', $tags );
+wp_set_object_terms( $post, 'tktest_eigen', EM_TAXONOMY_TAG, true );
 $bild = (int) get_post_thumbnail_id( $post );
 tk_pruefen( in_array( $bild, $bilder->bilder(), true ), 'Beitragsbild aus dem Ordner', $bild );
 
@@ -115,6 +121,8 @@ tk_pruefen( '2031-05-11' === $event->event_end_date && $event->event_all_day, 'M
 tk_pruefen( str_contains( get_post_field( 'post_content', $post ), '09:30' ), 'Uhrzeit bei mehrtägigen Turnieren im Text' );
 tk_pruefen( (int) $event->location_id === (int) $ort->location_id, '„Hauptstr.“ findet den Ort „Hauptstraße“' );
 tk_pruefen( (int) get_post_thumbnail_id( $post ) === $bild, 'Bild bleibt' );
+$tags = wp_get_object_terms( $post, EM_TAXONOMY_TAG, array( 'fields' => 'names' ) );
+tk_pruefen( 3 === count( $tags ) && ! array_diff( array( 'Judo', 'Turnier', 'tktest_eigen' ), $tags ), 'Eigenes Schlagwort bleibt, keine doppelten', $tags );
 
 // Text von Hand geändert.
 $wpdb->update( $wpdb->posts, array( 'post_content' => 'Eigener Text' ), array( 'ID' => $post ) );
@@ -237,5 +245,42 @@ $GLOBALS['tk_veranstaltungen'] = array(
 );
 tk_pruefen( $v->kategorie_id() === (int) get_term_by( 'name', 'Judo', EM_TAXONOMY_CATEGORY )->term_id, 'Gelöschte Kategorie: zurück auf „Judo“' );
 tk_pruefen( false === has_filter( 'em_object_can_manage', '__return_true' ), 'Rechteprüfung von Events Manager wieder aktiv' );
+
+// Hinweis, wenn Events Manager Absagen ausblendet (Optionen nur per Filter).
+$em_status  = '1';
+$em_absagen = '0';
+add_filter(
+	'pre_option_dbem_event_status_enabled',
+	static function () use ( &$em_status ) {
+		return $em_status;
+	}
+);
+add_filter(
+	'pre_option_dbem_events_include_status_cancelled',
+	static function () use ( &$em_absagen ) {
+		return $em_absagen;
+	}
+);
+$tab = static function (): string {
+	ob_start();
+	( new \Hbaes\FcsJudo\Admin\Veranstaltungsseite( Plugin::instanz()->veranstaltungen, Plugin::instanz()->turnierbilder ) )->inhalt();
+	return (string) ob_get_clean();
+};
+tk_pruefen( str_contains( $tab(), 'Abgesagte Veranstaltungen einbeziehen' ), 'Hinweis bei ausgeblendeten Absagen' );
+$GLOBALS['tk_veranstaltungen']['aktiv'] = false;
+tk_pruefen( ! str_contains( $tab(), 'Abgesagte Veranstaltungen einbeziehen' ), 'Kein Hinweis bei ausgeschaltetem Abgleich' );
+$GLOBALS['tk_veranstaltungen']['aktiv'] = true;
+$em_absagen                             = '1';
+tk_pruefen( ! str_contains( $tab(), 'Abgesagte Veranstaltungen einbeziehen' ), 'Kein Hinweis, wenn Absagen sichtbar sind' );
+$em_absagen = '0';
+$em_status  = '0';
+tk_pruefen( ! Veranstaltungen::absagen_ausgeblendet(), 'Ohne Status in Events Manager bleiben Absagen sichtbar' );
+
+foreach ( array_merge( $tags_neu, array( 'tktest_eigen' ) ) as $name ) {
+	$tag = get_term_by( 'name', $name, EM_TAXONOMY_TAG );
+	if ( $tag ) {
+		wp_delete_term( $tag->term_id, EM_TAXONOMY_TAG );
+	}
+}
 
 tk_ende();

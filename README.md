@@ -21,8 +21,8 @@ Eltern vor Ort (Fotos) und Ergebnissen.
 - **Backend:** Monatskalender, Turnierliste mit Filter, Turnierhistorie je Judoka
 - **Website:** Block „FCS Judo Turnierkalender“ bzw. Shortcode `[fcs_judo_kalender]` als Liste oder Monatskalender
 - **Kalender-Abo:** öffentlicher iCal-Feed (`/?fcsjudo_ical=1`) mit Titel, Termin, Ort und Absagen, ohne Namen
-- **Veranstaltungen:** auf Wunsch alle Turniere auch in Events Manager, mit Veranstaltungsort, Kategorie „Judo“ (wählbar) und
-  zufälligem Beitragsbild aus dem FileBird-Ordner „Abteilungen → Judo → Events“ (20 Illustrationen liegen bei)
+- **Veranstaltungen:** auf Wunsch alle Turniere auch in Events Manager, mit Veranstaltungsort, Kategorie „Judo“ (wählbar),
+  Schlagwörtern „Judo“ und „Turnier“ und zufälligem Beitragsbild aus dem FileBird-Ordner „Abteilungen → Judo → Events“ (20 Illustrationen liegen bei)
 - **Rollen:** „FCS Judo: Trainer“ (bearbeiten), „FCS Judo: Pressewart“ (lesen), „FCS Judo: Admin“ (bearbeiten und
   Einstellungen). Die Rechte `hbaes_fcsjudo_bearbeiten`, `_lesen` und `_verwalten` lassen sich auch mit Members vergeben
 

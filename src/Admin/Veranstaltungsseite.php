@@ -111,6 +111,14 @@ final class Veranstaltungsseite {
 			<?php if ( ! $filebird ) : ?>
 				<div class="notice notice-warning"><p><?php esc_html_e( 'Das Plugin FileBird ist nicht aktiv. Neue Veranstaltungen bekommen kein Beitragsbild.', 'hbaes-fcs-judo' ); ?></p></div>
 			<?php endif; ?>
+			<?php if ( $e['aktiv'] && Veranstaltungen::absagen_ausgeblendet() ) : ?>
+				<div class="notice notice-warning">
+					<p><?php esc_html_e( 'Events Manager blendet abgesagte Veranstaltungen aus. Besucher sehen dort nicht, dass ein Turnier abgesagt ist, es fehlt einfach. Abhilfe: in den Einstellungen von Events Manager im Tab „Seiten“ die Option „Abgesagte Veranstaltungen einbeziehen?“ einschalten. Sie gilt für alle Veranstaltungen der Website.', 'hbaes-fcs-judo' ); ?></p>
+					<?php if ( current_user_can( 'manage_options' ) ) : ?>
+						<p><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=event&page=events-manager-options#pages' ) ); ?>"><?php esc_html_e( 'Einstellungen von Events Manager öffnen', 'hbaes-fcs-judo' ); ?></a></p>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION ); ?>">
 				<?php wp_nonce_field( self::AKTION ); ?>
@@ -136,6 +144,7 @@ final class Veranstaltungsseite {
 										<option value="<?php echo (int) $id; ?>" <?php selected( $kategorie, (int) $id ); ?>><?php echo esc_html( $name ); ?></option>
 									<?php endforeach; ?>
 								</select>
+								<p class="description"><?php esc_html_e( 'Dazu bekommt jede Veranstaltung die Schlagwörter „Judo“ und „Turnier“. Eigene Schlagwörter bleiben erhalten.', 'hbaes-fcs-judo' ); ?></p>
 							</td>
 						</tr>
 					</table>

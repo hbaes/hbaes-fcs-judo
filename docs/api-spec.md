@@ -89,7 +89,7 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
   `lesen( string $inhalt, string $format ): array|WP_Error` (Zeilennummer => Datensatz), `format_erkennen()`.
 - `veranstaltungen`: `aktiv()`, `abgleichen( int $turnier_id ): int|WP_Error` (Beitrags-ID, -1 = entfernt, 0 = nichts zu tun),
   `alle_abgleichen(): array{abgeglichen, entfernt, fehler}`, `entfernen()`, `alle_entfernen(): int`, `veranstaltung(): int`,
-  `kategorie_id()`; statisch `verfuegbar()`, `kategorien()`, `adresse_zerlegen()`.
+  `kategorie_id()`; statisch `verfuegbar()`, `absagen_ausgeblendet()`, `kategorien()`, `adresse_zerlegen()`.
 - `turnierbilder`: `importieren(): array{neu, fehler}`, `bilder(): int[]`, `zufaellig(): int`, `ordner_id()`.
 - `trainer`: `auswahl()`, `ist_trainer()`; statisch `vorname()`.
 - `ical`: `kalender(): string` (RFC 5545); statisch `url( bool $abo = false )`.

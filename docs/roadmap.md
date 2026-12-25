@@ -68,6 +68,12 @@
 - Abgleich der Turniere mit Events Manager: Veranstaltungen, Orte, Kategorie, Beitragsbilder aus FileBird
 - Abhängigkeit von Events Manager, FileBird und Members
 
+## Erledigt (2.10.0, 2026-12-25)
+
+- Schlagwörter „Judo“ und „Turnier“ an übertragenen Veranstaltungen
+- Hinweis im Tab „Veranstaltungen“, solange Events Manager Absagen ausblendet
+- Update und Abgleich mit MariaDB 10.11 getestet
+
 ## Offen / Ideen
 
 - Zurzeit keine.
@@ -79,6 +85,7 @@
 - Teilnehmerliste ohne JavaScript: zwei bis drei leere Zusatzzeilen je Formular, danach speichern und erneut öffnen.
 - Abgleich mit Events Manager nur in eine Richtung. Ändert sich die Adresse eines Turniers, entsteht ein neuer
   Veranstaltungsort, der alte bleibt.
+- Events Manager blendet Absagen von sich aus in Listen und Kalender aus (Option „Abgesagte Veranstaltungen einbeziehen?“).
 - Höchstens 10 Eltern vor Ort (Fotos) je Turnier, Plätze bis 99.
 - Monatsansicht im Frontend nutzt einen gemeinsamen GET-Parameter, mehrere Monatsblöcke auf einer Seite blättern
   gemeinsam.
