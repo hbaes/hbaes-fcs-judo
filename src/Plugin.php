@@ -67,6 +67,13 @@ final class Plugin {
 	public readonly Turniere $turniere;
 
 	/**
+	 * Arten der Turniere.
+	 *
+	 * @var Arten
+	 */
+	public readonly Arten $arten;
+
+	/**
 	 * Judoka-Stammliste.
 	 *
 	 * @var Judoka
@@ -153,6 +160,7 @@ final class Plugin {
 		$this->rollen           = new Rollen();
 		$this->trainer          = new Trainer( $this->einstellungen );
 		$this->turniere         = new Turniere( $this->trainer );
+		$this->arten            = new Arten();
 		$this->judoka           = new Judoka();
 		$this->ergebnisse       = new Ergebnisse( $this->judoka );
 		$this->auswertung       = new Auswertung();
@@ -199,6 +207,7 @@ final class Plugin {
 				new Admin\Uebersicht( $this->turniere, $this->ergebnisse ),
 				new Admin\Turnierseite( $this->turniere, $this->trainer, $this->judoka, $this->ergebnisse, $this->pressemail ),
 				new Admin\Judokaseite( $this->judoka, $this->ergebnisse, $this->judoka_austausch, $auswertungsseite ),
+				new Admin\Artenseite( $this->arten ),
 				$auswertungsseite,
 				new Admin\Einstellungsseite( $this->einstellungen, new Admin\Veranstaltungsseite( $this->veranstaltungen, $this->turnierbilder ) ),
 				new Admin\Ueberseite()
@@ -243,6 +252,7 @@ final class Plugin {
 		$this->schema->loeschen();
 		delete_option( Einstellungen::OPTION );
 		delete_option( Veranstaltungen::OPTION );
+		delete_option( Arten::OPTION );
 		Rollen::entfernen();
 		Rechte::entfernen();
 		// Kurzlebige Meldungen je Benutzer (Admin\Meldungen).

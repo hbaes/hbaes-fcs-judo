@@ -11,6 +11,7 @@
 | `Rollen` | Rollen Trainer, Pressewart, Admin, einmalig angelegt (`VERSION`, nachgezogen bei `init`) |
 | `Trainer` | Wählbare Trainer aus den konfigurierten Rollen, `vorname()` (nie Nachname) |
 | `Turniere` | CRUD Turniere, Trainerzuordnung, Fotoeltern, `termin_text()` |
+| `Arten` | Pflegbare Turnierarten (Option), Verwendung zählen |
 | `Judoka` | Stammliste, `name()` mit Namensformat |
 | `Ergebnisse` | Teilnahmen/Platzierungen im Einzel, Mannschaften mit Kämpfern, Medaillenspiegel |
 | `Auswertung` | Medaillen und Kampfbilanz je Judoka und Saison |
@@ -30,6 +31,7 @@
 | `Admin\Uebersicht` | Monatskalender + Turnierliste (Leserecht) |
 | `Admin\Turnierseite` | Tab 1 Turnier (Stammdaten, Trainer, Fotoeltern), Tab 2 Teilnehmer & Ergebnisse |
 | `Admin\Judokaseite` | Stammliste der Judoka mit Turnierhistorie |
+| `Admin\Artenseite` | Turnierarten anlegen, umbenennen, sortieren, löschen (Bearbeitungsrecht) |
 | `Admin\Auswertungsseite` | Auswertung mit Saisonauswahl (Leserecht), Saisontabelle für die Judoka-Seite |
 | `Admin\Ueberseite` | Seite „Über“: Ablauf, Eckdaten, Leistungen, Rollen, eigene Rechte, Neuigkeiten aus `readme.txt` |
 | `Admin\Download` | Sendet Exportdateien |
@@ -179,7 +181,7 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 
 ## DB-Schema (Präfix `{wp}hbaes_fcsjudo_`, INT, kein UNSIGNED)
 
-**turniere**: `id`, `titel`, `art` (`meisterschaft|pokal|liga|freundschaft|randori|sonstiges|''`, ab Schema 4), `veranstalter`, `beginn` DATE, `ende` DATE NULL, `uhrzeit` VARCHAR(5), `ort`, `adresse`,
+**turniere**: `id`, `titel`, `art` (Kürzel aus `hbaes_fcsjudo_arten` oder `''`, ab Schema 4), `veranstalter`, `beginn` DATE, `ende` DATE NULL, `uhrzeit` VARCHAR(5), `ort`, `adresse`,
 `link`, `status` (`geplant|abgeschlossen|abgesagt|ohne_teilnahme`), `notiz` TEXT, `vorab_fuer` DATE NULL (ab Schema 3), `erstellt_von`, `erstellt_am` (UTC),
 `geaendert_am` (UTC). Index `beginn`.
 
@@ -205,6 +207,8 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 - `hbaes_fcsjudo_einstellungen`: `trainer_rollen` (string[]), `namensformat` (`vorname_initial|vorname|voll`),
   `mail_ergebnisse`, `mail_erinnerung`, `mail_vorab` (bool), `vorab_tage` (1–14),
   `ergebnisse_oeffentlich` (bool).
+- `hbaes_fcsjudo_arten`: Turnierarten Kürzel => Bezeichnung in ihrer Reihenfolge. Fehlt die Option, gelten sechs mitgelieferte. Kürzel
+  ändern sich nie, verwendete Arten lassen sich nicht löschen.
 - `hbaes_fcsjudo_veranstaltungen`: `aktiv` (bool), `kategorie` (Term-ID, 0 = „Judo“), `ortsdaten` (bool).
 - `hbaes_fcsjudo_schema_version`, `hbaes_fcsjudo_rollen_version`.
 - Transient `hbaes_fcsjudo_meldung_<user_id>`.

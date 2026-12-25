@@ -75,7 +75,7 @@ $art = static fn( string $wert ) => Turniere::bereinigen(
 	)
 )['art'];
 tk_pruefen( 'pokal' === $art( 'pokal' ) && '' === $art( 'quatsch' ), 'Art: nur bekannte Werte' );
-tk_pruefen( ! array_filter( Turniere::ARTEN, static fn( $a ) => '' === Turniere::art_text( $a ) ), 'Jede Art hat eine Bezeichnung' );
+tk_pruefen( 'Pokalturnier' === Turniere::art_text( 'pokal' ) && '' === Turniere::art_text( 'quatsch' ), 'Bezeichnung der Art' );
 tk_pruefen( ! is_wp_error( $b ) && '' === $b['link'], 'javascript:-Link wird verworfen', $b['link'] ?? null );
 
 // Anlegen und Lesen.

@@ -235,7 +235,7 @@ final class Cli {
 				'beginn'     => $t['beginn'],
 				'ende'       => (string) $t['ende'],
 				'titel'      => $t['titel'],
-				'art'        => $t['art'],
+				'art'        => Turniere::art_text( $t['art'] ),
 				'ort'        => $t['ort'],
 				'trainer'    => Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ),
 				'status'     => $t['status'],

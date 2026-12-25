@@ -7,6 +7,7 @@
 | `hbaes-fcsjudo` | `hbaes_fcsjudo_lesen` | Übersicht: Monatskalender (`&monat=JJJJ-MM`), Liste (`&zeitraum=kommende|vergangene|alle`, `&s=`) |
 | `hbaes-fcsjudo-turnier` | `hbaes_fcsjudo_bearbeiten` | `&id=` bearbeiten, ohne id neu (`&datum=JJJJ-MM-TT` vorbelegt), `&tab=ergebnisse` |
 | `hbaes-fcsjudo-judoka` | `hbaes_fcsjudo_bearbeiten` | Stammliste, `&id=` bearbeiten |
+| `hbaes-fcsjudo-arten` | `hbaes_fcsjudo_bearbeiten` | Turnierarten |
 | `hbaes-fcsjudo-auswertung` | `hbaes_fcsjudo_lesen` | `&saison=JJJJ` (0 = alle, Standard: neueste Saison mit Ergebnissen) |
 | `hbaes-fcsjudo-einstellungen` | `hbaes_fcsjudo_verwalten` | Einstellungen, `&tab=mails` E-Mails, `&tab=veranstaltungen` Abgleich mit Events Manager |
 | `hbaes-fcsjudo-ueber` | `hbaes_fcsjudo_lesen` | Über das Plugin |
@@ -21,6 +22,7 @@
 | `hbaes_fcsjudo_turnier_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_turnier_loeschen_<id>` |
 | `hbaes_fcsjudo_judoka_speichern` | POST | `id`, `judoka[vorname|nachname|jahrgang|geschlecht|aktiv|notiz]` |
 | `hbaes_fcsjudo_judoka_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_judoka_loeschen_<id>` |
+| `hbaes_fcsjudo_arten_speichern` | POST | `arten[<kürzel>][name|platz|loeschen]`, `neue[i][name|platz]` |
 | `hbaes_fcsjudo_judoka_export` | POST | `format` (`csv|xlsx|json|xml`), `nur_aktive` → Datei-Download |
 | `hbaes_fcsjudo_judoka_import` | POST (multipart) | `datei`, `probelauf` → Meldung mit Zählung und bis zu 20 Fehlerzeilen |
 | `hbaes_fcsjudo_ergebnisse_export` | POST | `saison` (0 = alle), `format` (`xlsx|csv`) → Datei-Download |
@@ -75,6 +77,8 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
   (`von`, `bis`, `status[]`, `suche`, `absteigend`, `anzahl`), `loeschen()`, `trainer_setzen()`, `trainer()`,
   `trainer_fuer()`, `fotoeltern_setzen()`, `fotoeltern()`, `fotoeltern_fuer()`; statisch `bereinigen()`,
   `termin_text()`, `trainer_namen()`, `status_text()`, `art_text()`, `datum_gueltig()`.
+- `arten`: `verwendung(): array` (Kürzel => Anzahl), `speichern( array $vorhandene, array $neue ): true|WP_Error`; statisch
+  `alle()` (Kürzel => Bezeichnung), `standard()`, `text()`.
 - `judoka`: `liste( bool $nur_aktive )`, `holen()`, `speichern()`, `loeschen(): true|WP_Error`; statisch `name()`.
 - `ergebnisse`: `teilnahmen( $turnier_id )`, `fuer_judoka()`, `setzen()`, `mannschaften( $turnier_id )`,
   `mannschaften_setzen(): int`, `medaillen( int[] )`, `hat_ergebnis( $turnier_id ): bool`; statisch `medaillen_text()`, `platz_text()`, `teilnahme_text()`, `medaille()`,
@@ -106,5 +110,5 @@ Die Dienste prüfen **keine Rechte**, das machen die Aufrufer.
 ## Fehlermeldungen (WP_Error-Codes)
 
 `titel`, `beginn`, `ende`, `uhrzeit`, `unbekannt`, `db` (Turniere); `name`, `jahrgang`, `unbekannt`, `db`,
-`ergebnisse` (Judoka); `events_manager`, `ort`, `veranstaltung` (Abgleich); `format`, `xlsx`, `groesse`, `leer`, `zeilen`, `kopf`, `json`, `xml` (Datei) sowie je Zeile
+`ergebnisse` (Judoka); `name`, `doppelt`, `verwendet` (Turnierarten); `events_manager`, `ort`, `veranstaltung` (Abgleich); `format`, `xlsx`, `groesse`, `leer`, `zeilen`, `kopf`, `json`, `xml` (Datei) sowie je Zeile
 `name`, `jahrgang`, `geschlecht`, `aktiv` (Import, als „Zeile n: …“). Die Texte sind übersetzbar und werden über `Admin\Meldungen` angezeigt.

@@ -27,9 +27,6 @@ final class Turniere {
 	/** Status, die auf der Website und im iCal-Feed erscheinen (ohne Teilnahme: nur im Backend). */
 	public const OEFFENTLICH = array( 'geplant', 'abgeschlossen', 'abgesagt' );
 
-	/** Arten eines Turniers ('' = keine Angabe). */
-	public const ARTEN = array( 'meisterschaft', 'pokal', 'liga', 'freundschaft', 'randori', 'sonstiges' );
-
 	/** Höchstzahl Fotoeltern je Turnier. */
 	public const MAX_FOTOELTERN = 10;
 
@@ -59,19 +56,11 @@ final class Turniere {
 	/**
 	 * Lesbare Bezeichnung der Art.
 	 *
-	 * @param string $art Art aus ARTEN.
+	 * @param string $art Kürzel aus Arten::alle().
 	 * @return string Leer ohne Angabe.
 	 */
 	public static function art_text( string $art ): string {
-		return match ( $art ) {
-			'meisterschaft' => __( 'Meisterschaft', 'hbaes-fcs-judo' ),
-			'pokal'         => __( 'Pokalturnier', 'hbaes-fcs-judo' ),
-			'liga'          => __( 'Ligakampf', 'hbaes-fcs-judo' ),
-			'freundschaft'  => __( 'Freundschaftsturnier', 'hbaes-fcs-judo' ),
-			'randori'       => __( 'Randori', 'hbaes-fcs-judo' ),
-			'sonstiges'     => __( 'Sonstiges', 'hbaes-fcs-judo' ),
-			default         => '',
-		};
+		return Arten::text( $art );
 	}
 
 	/**
@@ -116,7 +105,7 @@ final class Turniere {
 
 		return array(
 			'titel'        => mb_substr( $titel, 0, 200 ),
-			'art'          => in_array( $art, self::ARTEN, true ) ? $art : '',
+			'art'          => '' !== Arten::text( $art ) ? $art : '',
 			'veranstalter' => mb_substr( sanitize_text_field( (string) ( $eingabe['veranstalter'] ?? '' ) ), 0, 200 ),
 			'beginn'       => $beginn,
 			'ende'         => ( '' === $ende || $ende === $beginn ) ? null : $ende,

@@ -340,3 +340,16 @@
 	margin-top: 6px;
 	width: 100%;
 }
+
+/* Turnierarten */
+.hbaes-fcsjudo-arten {
+	max-width: 760px;
+}
+
+.hbaes-fcsjudo-arten td {
+	vertical-align: middle;
+}
+
+.hbaes-fcsjudo-arten .regular-text {
+	max-width: 100%;
+}

@@ -22,6 +22,7 @@ final class Menue {
 	public const SEITE_UEBERSICHT    = 'hbaes-fcsjudo';
 	public const SEITE_TURNIER       = 'hbaes-fcsjudo-turnier';
 	public const SEITE_JUDOKA        = 'hbaes-fcsjudo-judoka';
+	public const SEITE_ARTEN         = 'hbaes-fcsjudo-arten';
 	public const SEITE_AUSWERTUNG    = 'hbaes-fcsjudo-auswertung';
 	public const SEITE_EINSTELLUNGEN = 'hbaes-fcsjudo-einstellungen';
 	public const SEITE_UEBER         = 'hbaes-fcsjudo-ueber';
@@ -32,6 +33,7 @@ final class Menue {
 	 * @param Uebersicht        $uebersicht         Übersicht.
 	 * @param Turnierseite      $turnierseite       Turnier bearbeiten.
 	 * @param Judokaseite       $judokaseite        Judoka-Stammliste.
+	 * @param Artenseite        $artenseite         Turnierarten.
 	 * @param Auswertungsseite  $auswertungsseite   Auswertung je Saison.
 	 * @param Einstellungsseite $einstellungsseite  Einstellungen.
 	 * @param Ueberseite        $ueberseite         Über das Plugin.
@@ -40,6 +42,7 @@ final class Menue {
 		private readonly Uebersicht $uebersicht,
 		private readonly Turnierseite $turnierseite,
 		private readonly Judokaseite $judokaseite,
+		private readonly Artenseite $artenseite,
 		private readonly Auswertungsseite $auswertungsseite,
 		private readonly Einstellungsseite $einstellungsseite,
 		private readonly Ueberseite $ueberseite
@@ -56,6 +59,7 @@ final class Menue {
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
 		$this->turnierseite->registrieren();
 		$this->judokaseite->registrieren();
+		$this->artenseite->registrieren();
 		$this->auswertungsseite->registrieren();
 		$this->einstellungsseite->registrieren();
 	}
@@ -89,6 +93,7 @@ final class Menue {
 		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Turnierkalender', 'hbaes-fcs-judo' ), __( 'Turnierkalender', 'hbaes-fcs-judo' ), Rechte::LESEN, self::SEITE_UEBERSICHT, array( $this->uebersicht, 'anzeigen' ) );
 		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Turnier bearbeiten', 'hbaes-fcs-judo' ), __( 'Neues Turnier', 'hbaes-fcs-judo' ), Rechte::BEARBEITEN, self::SEITE_TURNIER, array( $this->turnierseite, 'anzeigen' ) );
 		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Judoka', 'hbaes-fcs-judo' ), __( 'Judoka', 'hbaes-fcs-judo' ), Rechte::BEARBEITEN, self::SEITE_JUDOKA, array( $this->judokaseite, 'anzeigen' ) );
+		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Turnierarten', 'hbaes-fcs-judo' ), __( 'Turnierarten', 'hbaes-fcs-judo' ), Rechte::BEARBEITEN, self::SEITE_ARTEN, array( $this->artenseite, 'anzeigen' ) );
 		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Auswertung', 'hbaes-fcs-judo' ), __( 'Auswertung', 'hbaes-fcs-judo' ), Rechte::LESEN, self::SEITE_AUSWERTUNG, array( $this->auswertungsseite, 'anzeigen' ) );
 		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Einstellungen', 'hbaes-fcs-judo' ), __( 'Einstellungen', 'hbaes-fcs-judo' ), Rechte::VERWALTEN, self::SEITE_EINSTELLUNGEN, array( $this->einstellungsseite, 'anzeigen' ) );
 		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Über FCS Judo', 'hbaes-fcs-judo' ), __( 'Über', 'hbaes-fcs-judo' ), Rechte::LESEN, self::SEITE_UEBER, array( $this->ueberseite, 'anzeigen' ) );

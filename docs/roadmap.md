@@ -80,6 +80,10 @@
 - Veranstaltungsorte auch an der Adresse erkennen, öffentliche Daten aus OpenStreetMap und Wikipedia ergänzen
 - Adresssuche mit Google Maps im Turnierformular
 
+## Erledigt (2.12.0, 2026-12-25)
+
+- Turnierarten im Backend pflegbar (eigener Menüpunkt)
+
 ## Offen / Ideen
 
 - Zurzeit keine.

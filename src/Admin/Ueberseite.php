@@ -148,6 +148,7 @@ final class Ueberseite {
 				'titel'  => __( 'Turniere planen', 'hbaes-fcs-judo' ),
 				'punkte' => array(
 					__( 'Termin (auch mehrtägig), Ort, Ausrichter, Ausschreibung und Status', 'hbaes-fcs-judo' ),
+					__( 'Turnierarten selbst pflegen', 'hbaes-fcs-judo' ),
 					__( 'Trainer aus den eingestellten Rollen wählen', 'hbaes-fcs-judo' ),
 					__( 'Monatskalender und Liste mit Suche', 'hbaes-fcs-judo' ),
 				),

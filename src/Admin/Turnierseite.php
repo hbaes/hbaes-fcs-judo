@@ -7,6 +7,7 @@
 
 namespace Hbaes\FcsJudo\Admin;
 
+use Hbaes\FcsJudo\Arten;
 use Hbaes\FcsJudo\Ergebnisse;
 use Hbaes\FcsJudo\Judoka;
 use Hbaes\FcsJudo\Pressemail;
@@ -392,8 +393,8 @@ final class Turnierseite {
 						<td>
 							<select id="fcsjudo-art" name="turnier[art]">
 								<option value=""><?php esc_html_e( '— keine Angabe —', 'hbaes-fcs-judo' ); ?></option>
-								<?php foreach ( Turniere::ARTEN as $art ) : ?>
-									<option value="<?php echo esc_attr( $art ); ?>" <?php selected( $t['art'], $art ); ?>><?php echo esc_html( Turniere::art_text( $art ) ); ?></option>
+								<?php foreach ( Arten::alle() as $art => $name ) : ?>
+									<option value="<?php echo esc_attr( $art ); ?>" <?php selected( $t['art'], $art ); ?>><?php echo esc_html( $name ); ?></option>
 								<?php endforeach; ?>
 							</select>
 						</td>

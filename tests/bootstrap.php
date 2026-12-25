@@ -109,6 +109,19 @@ add_filter( 'pre_option_' . Einstellungen::OPTION, static fn() => $GLOBALS['tk_e
 $GLOBALS['tk_veranstaltungen'] = array( 'aktiv' => false );
 add_filter( 'pre_option_' . \Hbaes\FcsJudo\Veranstaltungen::OPTION, static fn() => $GLOBALS['tk_veranstaltungen'] + array( 'ortsdaten' => false ) );
 
+// Turnierarten: lesen und schreiben nur in $GLOBALS['tk_arten'] (false = nichts gespeichert).
+$GLOBALS['tk_arten'] = false;
+add_filter( 'pre_option_' . \Hbaes\FcsJudo\Arten::OPTION, static fn() => $GLOBALS['tk_arten'] ? $GLOBALS['tk_arten'] : \Hbaes\FcsJudo\Arten::standard() );
+add_filter(
+	'pre_update_option_' . \Hbaes\FcsJudo\Arten::OPTION,
+	static function ( $neu, $alt ) {
+		$GLOBALS['tk_arten'] = $neu;
+		return $alt;
+	},
+	10,
+	2
+);
+
 add_role( TK_ROLLE, 'Testtrainer', array( 'read' => true ) );
 
 // Tests verschicken nie echte E-Mails: wp_mail() endet hier und merkt sich die Nachricht. $GLOBALS['tk_mail_ok']
