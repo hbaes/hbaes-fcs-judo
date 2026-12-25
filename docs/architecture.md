@@ -14,16 +14,19 @@
 | `Judoka` | Stammliste, `name()` mit Namensformat |
 | `Ergebnisse` | Teilnahmen/Platzierungen, Medaillenspiegel |
 | `Auswertung` | Medaillen und Kampfbilanz je Judoka und Saison |
+| `ErgebnisExport` | Export der Ergebnisse (XLSX, CSV), eine Zeile je Teilnahme |
+| `Tabellendatei` | Schreibt CSV und XLSX für beide Exporte |
 | `JudokaAustausch` | Export/Import der Judoka (CSV, XLSX, JSON, XML), Abgleich, Probelauf |
 | `Kalender` | Monatsraster (Montag zuerst, volle Wochen) für Backend und Frontend |
 | `Frontend` | Block `hbaes-fcs-judo/kalender` und Shortcode `[fcs_judo_kalender]` |
 | `Ical` | Öffentlicher iCal-Feed `/?fcsjudo_ical=1` (Hook `template_redirect`, keine Rewrite-Regeln) |
-| `Cli` | `wp fcs-judo liste | ergebnisse <id> | auswertung [<jahr>] | judoka` |
+| `Cli` | `wp fcs-judo liste | ergebnisse <id> | auswertung [<jahr>] | ergebnisse-export [<jahr>] | judoka` |
 | `Admin\Menue` | Menü „FCS Judo“, Assets nur auf eigenen Seiten |
 | `Admin\Uebersicht` | Monatskalender + Turnierliste (Leserecht) |
 | `Admin\Turnierseite` | Tab 1 Turnier (Stammdaten, Trainer, Fotoeltern), Tab 2 Teilnehmer & Ergebnisse |
 | `Admin\Judokaseite` | Stammliste der Judoka mit Turnierhistorie |
 | `Admin\Auswertungsseite` | Auswertung mit Saisonauswahl (Leserecht), Saisontabelle für die Judoka-Seite |
+| `Admin\Download` | Sendet Exportdateien |
 | `Admin\Einstellungsseite` | Trainerrollen, Namensformat, Ergebnisse öffentlich (Recht `hbaes_fcsjudo_verwalten`) |
 | `Admin\Meldungen` | Meldung + Formulareingaben über die admin-post-Weiterleitung (Transient je Benutzer, 5 min) |
 
@@ -57,6 +60,13 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 - Medaillen = Plätze 1 bis 3. Siegquote = Siege / (Siege + Niederlagen), ohne erfasste Kämpfe leer.
 - Sortierung: Gold, Silber, Bronze, Siege, wenige Niederlagen, Name.
 - Volle Namen, deshalb nur mit `hbaes_fcsjudo_lesen` und nicht im Frontend. Links zur Stammliste nur mit Bearbeitungsrecht.
+
+## Export der Ergebnisse
+
+- Eine Zeile je Teilnahme, gewertet wie die Auswertung: Saison, Beginn, Ende, Turnier, Ort, Nachname, Vorname, Jahrgang,
+  Altersklasse, Gewichtsklasse, Platz, Siege, Niederlagen. Ohne Platzierung ist Platz leer.
+- Keine Trainer, Fotoeltern, Notizen und Bemerkungen (die Dateien werden weitergegeben).
+- XLSX mit echten Datumswerten und Filtern, CSV mit Datum JJJJ-MM-TT. Nur mit `hbaes_fcsjudo_bearbeiten` und Nonce.
 
 ## iCal-Feed
 

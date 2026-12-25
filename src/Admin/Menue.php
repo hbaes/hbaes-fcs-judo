@@ -53,6 +53,7 @@ final class Menue {
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
 		$this->turnierseite->registrieren();
 		$this->judokaseite->registrieren();
+		$this->auswertungsseite->registrieren();
 		$this->einstellungsseite->registrieren();
 	}
 

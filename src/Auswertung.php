@@ -163,13 +163,13 @@ final class Auswertung {
 	}
 
 	/**
-	 * Gewertete Teilnahmen (nicht abgesagt, Beginn spätestens heute).
+	 * Gewertete Teilnahmen (nicht abgesagt, Beginn spätestens heute), nach Termin, Turnier, Platz und Name.
 	 *
 	 * @param int $saison    Kalenderjahr, 0 = alle.
 	 * @param int $judoka_id Judoka, 0 = alle.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function teilnahmen( int $saison = 0, int $judoka_id = 0 ): array {
+	public function teilnahmen( int $saison = 0, int $judoka_id = 0 ): array {
 		global $wpdb;
 		$heute = wp_date( 'Y-m-d' );
 		$von   = $saison > 0 ? sprintf( '%04d-01-01', $saison ) : '1000-01-01';
@@ -177,9 +177,11 @@ final class Auswertung {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return (array) $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT t.judoka_id, t.platz, t.siege, t.niederlagen, u.beginn, j.vorname, j.nachname, j.jahrgang
+				'SELECT t.judoka_id, t.platz, t.siege, t.niederlagen, t.altersklasse, t.gewichtsklasse,
+				u.titel, u.beginn, u.ende, u.ort, j.vorname, j.nachname, j.jahrgang
 				FROM %i t INNER JOIN %i u ON u.id = t.turnier_id INNER JOIN %i j ON j.id = t.judoka_id
-				WHERE u.status <> %s AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR t.judoka_id = %d )',
+				WHERE u.status <> %s AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR t.judoka_id = %d )
+				ORDER BY u.beginn, u.id, CASE WHEN t.platz = 0 THEN 1 ELSE 0 END, t.platz, j.nachname, j.vorname',
 				Schema::tabelle( 'teilnahmen' ),
 				Schema::tabelle( 'turniere' ),
 				Schema::tabelle( 'judoka' ),

@@ -27,13 +27,15 @@ final class Cli {
 	 * @param Judoka          $judoka     Judoka.
 	 * @param JudokaAustausch $austausch  Export und Import.
 	 * @param Auswertung      $auswertung Auswertung je Saison.
+	 * @param ErgebnisExport  $export     Export der Ergebnisse.
 	 */
 	public function __construct(
 		private readonly Turniere $turniere,
 		private readonly Ergebnisse $ergebnisse,
 		private readonly Judoka $judoka,
 		private readonly JudokaAustausch $austausch,
-		private readonly Auswertung $auswertung
+		private readonly Auswertung $auswertung,
+		private readonly ErgebnisExport $export
 	) {
 	}
 
@@ -65,11 +67,66 @@ final class Cli {
 	 */
 	public function judoka_export( array $args, array $assoc ): void {
 		$format = (string) ( $assoc['format'] ?? 'csv' );
-		$datei  = $this->austausch->exportieren( $format, ! empty( $assoc['aktiv'] ) );
+		self::ausgeben( $this->austausch->exportieren( $format, ! empty( $assoc['aktiv'] ) ), $format, (string) ( $assoc['datei'] ?? '' ) );
+	}
+
+	/**
+	 * Exportiert die Ergebnisse, eine Zeile je Teilnahme.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<jahr>]
+	 * : Kalenderjahr. Ohne Angabe alle Saisons.
+	 *
+	 * [--format=<format>]
+	 * : csv oder xlsx.
+	 * ---
+	 * default: csv
+	 * ---
+	 *
+	 * [--datei=<pfad>]
+	 * : Zieldatei. Ohne Angabe Ausgabe auf stdout (nicht bei xlsx).
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     studio wp fcs-judo ergebnisse-export 2026 --format=xlsx --datei=ergebnisse.xlsx
+	 *
+	 * @subcommand ergebnisse-export
+	 * @param string[]              $args  Positionsargumente.
+	 * @param array<string, string> $assoc Optionen.
+	 * @return void
+	 */
+	public function ergebnisse_export( array $args, array $assoc ): void {
+		$format = (string) ( $assoc['format'] ?? 'csv' );
+		self::ausgeben( $this->export->exportieren( $format, self::jahr( $args ) ), $format, (string) ( $assoc['datei'] ?? '' ) );
+	}
+
+	/**
+	 * Optionales Kalenderjahr aus dem ersten Argument.
+	 *
+	 * @param string[] $args Positionsargumente.
+	 * @return int 0 ohne Angabe.
+	 */
+	private static function jahr( array $args ): int {
+		$jahr = (string) ( $args[0] ?? '' );
+		if ( '' !== $jahr && ! preg_match( '/^[1-9]\d{3}$/', $jahr ) ) {
+			WP_CLI::error( 'Bitte das Jahr vierstellig angeben, z. B. 2026.' );
+		}
+		return (int) $jahr;
+	}
+
+	/**
+	 * Schreibt eine Exportdatei bzw. gibt sie auf stdout aus.
+	 *
+	 * @param array{inhalt:string, mime:string, dateiname:string}|\WP_Error $datei  Export.
+	 * @param string                                                        $format Format.
+	 * @param string                                                        $ziel   Zieldatei, '' = stdout.
+	 * @return void
+	 */
+	private static function ausgeben( array|\WP_Error $datei, string $format, string $ziel ): void {
 		if ( is_wp_error( $datei ) ) {
 			WP_CLI::error( $datei->get_error_message() );
 		}
-		$ziel = (string) ( $assoc['datei'] ?? '' );
 		if ( '' === $ziel ) {
 			if ( 'xlsx' === $format ) {
 				WP_CLI::error( 'Für xlsx bitte --datei angeben.' );
@@ -245,12 +302,9 @@ final class Cli {
 	 * @return void
 	 */
 	public function auswertung( array $args, array $assoc ): void {
-		$jahr = (string) ( $args[0] ?? '' );
-		if ( '' !== $jahr && ! preg_match( '/^[1-9]\d{3}$/', $jahr ) ) {
-			WP_CLI::error( 'Bitte das Jahr vierstellig angeben, z. B. 2026.' );
-		}
+		$jahr   = self::jahr( $args );
 		$zeilen = array();
-		foreach ( $this->auswertung->je_judoka( (int) $jahr ) as $z ) {
+		foreach ( $this->auswertung->je_judoka( $jahr ) as $z ) {
 			$z['jahrgang']  = $z['jahrgang'] > 0 ? $z['jahrgang'] : '';
 			$z['siegquote'] = Auswertung::siegquote( $z ) ?? '';
 			$zeilen[]       = $z;

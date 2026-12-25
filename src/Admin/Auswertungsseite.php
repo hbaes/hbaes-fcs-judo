@@ -8,6 +8,7 @@
 namespace Hbaes\FcsJudo\Admin;
 
 use Hbaes\FcsJudo\Auswertung;
+use Hbaes\FcsJudo\ErgebnisExport;
 use Hbaes\FcsJudo\Rechte;
 
 // Direkten Aufruf der Datei verhindern.
@@ -17,16 +18,50 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Medaillen und Kampfbilanz je Judoka und Saison. Zeigt volle Namen, deshalb nur mit Leserecht (z. B. Pressewart).
- * Links zur Stammliste nur mit Bearbeitungsrecht.
+ * Links zur Stammliste und Export nur mit Bearbeitungsrecht.
  */
 final class Auswertungsseite {
+
+	public const AKTION_EXPORT = 'hbaes_fcsjudo_ergebnisse_export';
 
 	/**
 	 * Konstruktor.
 	 *
-	 * @param Auswertung $auswertung Auswertung.
+	 * @param Auswertung     $auswertung Auswertung.
+	 * @param ErgebnisExport $export     Export der Ergebnisse.
 	 */
-	public function __construct( private readonly Auswertung $auswertung ) {
+	public function __construct(
+		private readonly Auswertung $auswertung,
+		private readonly ErgebnisExport $export
+	) {
+	}
+
+	/**
+	 * Hooks registrieren.
+	 *
+	 * @return void
+	 */
+	public function registrieren(): void {
+		add_action( 'admin_post_' . self::AKTION_EXPORT, array( $this, 'exportieren' ) );
+	}
+
+	/**
+	 * Liefert die Ergebnisse zum Herunterladen (admin-post, POST).
+	 *
+	 * @return never
+	 */
+	public function exportieren(): never {
+		if ( ! Rechte::darf_bearbeiten() ) {
+			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-fcs-judo' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( self::AKTION_EXPORT );
+		$saison = isset( $_POST['saison'] ) ? absint( $_POST['saison'] ) : 0;
+		$format = isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : 'xlsx';
+		$datei  = $this->export->exportieren( $format, $saison );
+		if ( is_wp_error( $datei ) ) {
+			Meldungen::weiterleiten( Menue::url( Menue::SEITE_AUSWERTUNG, array( 'saison' => $saison ) ), $datei->get_error_message(), false );
+		}
+		Download::senden( $datei );
 	}
 
 	/**
@@ -50,6 +85,7 @@ final class Auswertungsseite {
 		?>
 		<div class="wrap hbaes-fcsjudo-admin">
 			<h1><?php esc_html_e( 'Auswertung', 'hbaes-fcs-judo' ); ?></h1>
+			<?php Meldungen::anzeigen(); ?>
 			<form method="get" class="hbaes-fcsjudo-filter">
 				<input type="hidden" name="page" value="<?php echo esc_attr( Menue::SEITE_AUSWERTUNG ); ?>">
 				<select name="saison" aria-label="<?php esc_attr_e( 'Saison', 'hbaes-fcs-judo' ); ?>">
@@ -102,7 +138,41 @@ final class Auswertungsseite {
 				<?php endif; ?>
 			</table>
 			<p class="description"><?php esc_html_e( 'Eine Saison ist das Kalenderjahr, in dem das Turnier beginnt. Abgesagte und künftige Turniere zählen nicht. Die Siegquote berücksichtigt nur eingetragene Siege und Niederlagen.', 'hbaes-fcs-judo' ); ?></p>
+			<?php
+			if ( $darf_bearbeiten && $zeilen ) {
+				self::export_formular( $saison );
+			}
+			?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Formular für den Export der angezeigten Saison.
+	 *
+	 * @param int $saison Kalenderjahr, 0 = alle Saisons.
+	 * @return void
+	 */
+	private static function export_formular( int $saison ): void {
+		?>
+		<h2><?php esc_html_e( 'Ergebnisse exportieren', 'hbaes-fcs-judo' ); ?></h2>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hbaes-fcsjudo-austausch">
+			<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION_EXPORT ); ?>">
+			<input type="hidden" name="saison" value="<?php echo (int) $saison; ?>">
+			<?php wp_nonce_field( self::AKTION_EXPORT ); ?>
+			<span>
+				<?php
+				/* translators: %d: Kalenderjahr */
+				echo esc_html( $saison > 0 ? sprintf( __( 'Saison %d', 'hbaes-fcs-judo' ), $saison ) : __( 'Alle Saisons', 'hbaes-fcs-judo' ) );
+				?>
+			</span>
+			<select name="format" aria-label="<?php esc_attr_e( 'Format', 'hbaes-fcs-judo' ); ?>">
+				<option value="xlsx"><?php esc_html_e( 'Excel (XLSX)', 'hbaes-fcs-judo' ); ?></option>
+				<option value="csv"><?php esc_html_e( 'CSV (Excel, Semikolon)', 'hbaes-fcs-judo' ); ?></option>
+			</select>
+			<?php submit_button( __( 'Herunterladen', 'hbaes-fcs-judo' ), 'secondary', 'submit', false ); ?>
+		</form>
+		<p class="description"><?php esc_html_e( 'Eine Zeile je Teilnahme mit Turnier, Termin, Judoka, Klassen, Platz, Siegen und Niederlagen. Die Datei enthält volle Namen, bitte nur vereinsintern weitergeben.', 'hbaes-fcs-judo' ); ?></p>
 		<?php
 	}
 

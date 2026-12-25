@@ -4,7 +4,7 @@ Tags: judo, turniere, kalender, verein, ergebnisse
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,6 +17,7 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 * Eltern, die sich um Fotos kümmern, als Ansprechpartner für den Pressewart
 * Ergebnisse: Judoka-Stammliste, Alters- und Gewichtsklasse, Platzierung, Siege und Niederlagen, Medaillenspiegel
 * Auswertung je Judoka und Saison: Medaillen, Siege, Niederlagen, Siegquote
+* Ergebnisse als XLSX oder CSV exportieren, eine Zeile je Teilnahme
 * Backend mit Monatskalender und Liste
 * Block „FCS Judo Turnierkalender“ und Shortcode [fcs_judo_kalender] für die Website
 * Judoka-Stammliste als CSV, XLSX, JSON oder XML exportieren und importieren
@@ -30,6 +31,11 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 3. Benutzern die Rollen „FCS Judo: Trainer“, „FCS Judo: Pressewart“ oder „FCS Judo: Admin“ geben.
 
 == Changelog ==
+
+= 2.4.0 =
+* Export der Ergebnisse (XLSX, CSV) je Saison oder für alle Saisons, auch per WP-CLI fcs-judo ergebnisse-export.
+* Judoka-Formular: Das Feld Jahrgang verdeckt die Beschriftung nicht mehr.
+* XLSX-Dateien haben Filter in der Kopfzeile, Gewichtsklassen wie „-40 kg“ bleiben im CSV unverändert.
 
 = 2.3.0 =
 * Eigene Rollen „FCS Judo: Trainer“, „FCS Judo: Pressewart“ und „FCS Judo: Admin“, neues Recht hbaes_fcsjudo_verwalten für die Einstellungen.

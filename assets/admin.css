@@ -104,6 +104,11 @@
 }
 
 /* Formulare */
+/* WordPress zieht schmale Zahlenfelder um 4px nach oben, sie verdecken sonst die Beschriftung darüber. */
+.hbaes-fcsjudo-admin input[type="number"].small-text {
+	margin-top: 0;
+}
+
 .hbaes-fcsjudo-trainer {
 	display: flex;
 	flex-wrap: wrap;

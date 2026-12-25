@@ -87,7 +87,7 @@ tk_pruefen( 67 === Auswertung::siegquote( $soll ) && '67 %' === Auswertung::sieg
 tk_pruefen( '–' === Auswertung::siegquote_text( Auswertung::summe( array() ) ), 'Siegquote ohne Kämpfe' );
 
 // Backend-Seite.
-$seite = new Auswertungsseite( $a );
+$seite = new Auswertungsseite( $a, $p->ergebnis_export );
 $bearb = tk_benutzer( 'bearb', 'Bea', 'Bearbeiterin', 'subscriber' );
 ( new WP_User( $bearb ) )->add_cap( Rechte::BEARBEITEN );
 wp_set_current_user( $bearb );
@@ -96,6 +96,7 @@ ob_start();
 $seite->anzeigen();
 $html = ob_get_clean();
 tk_pruefen( str_contains( $html, 'page=hbaes-fcsjudo-judoka' ), 'Links zur Stammliste mit Bearbeitungsrecht' );
+tk_pruefen( str_contains( $html, Auswertungsseite::AKTION_EXPORT ), 'Exportformular mit Bearbeitungsrecht' );
 tk_pruefen( str_contains( $html, 'Beta, Max' ) && str_contains( $html, 'Gesamt (3 Judoka)' ), 'Seite zeigt Saison mit Summe' );
 tk_pruefen( str_contains( $html, 'Alpha &amp; &quot;X&quot;, Lea' ) && ! str_contains( $html, '"X"' ), 'Namen sind escaped' );
 tk_pruefen( (bool) preg_match( '/value="2001"\s+selected/', $html ), 'Saison ist ausgewählt' );
@@ -126,6 +127,7 @@ $seite->anzeigen();
 $html = ob_get_clean();
 unset( $_GET['saison'] );
 tk_pruefen( str_contains( $html, 'Beta, Max' ) && ! str_contains( $html, 'page=hbaes-fcsjudo-judoka' ), 'Leserecht: volle Namen ohne Links' );
+tk_pruefen( ! str_contains( $html, Auswertungsseite::AKTION_EXPORT ), 'Leserecht: kein Exportformular' );
 
 // Ohne Leserecht gesperrt.
 wp_set_current_user( tk_benutzer( 'fremd', 'Fritz', 'Fremd', 'subscriber' ) );

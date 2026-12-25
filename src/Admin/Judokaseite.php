@@ -72,13 +72,7 @@ final class Judokaseite {
 		if ( is_wp_error( $datei ) ) {
 			Meldungen::weiterleiten( Menue::url( Menue::SEITE_JUDOKA ), $datei->get_error_message(), false );
 		}
-		nocache_headers();
-		header( 'Content-Type: ' . $datei['mime'] );
-		header( 'Content-Disposition: attachment; filename="' . $datei['dateiname'] . '"' );
-		header( 'Content-Length: ' . strlen( $datei['inhalt'] ) );
-		header( 'X-Content-Type-Options: nosniff' );
-		echo $datei['inhalt']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dateiinhalt zum Herunterladen.
-		exit;
+		Download::senden( $datei );
 	}
 
 	/**

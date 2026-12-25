@@ -21,6 +21,7 @@
 | `hbaes_fcsjudo_judoka_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_judoka_loeschen_<id>` |
 | `hbaes_fcsjudo_judoka_export` | POST | `format` (`csv|xlsx|json|xml`), `nur_aktive` → Datei-Download |
 | `hbaes_fcsjudo_judoka_import` | POST (multipart) | `datei`, `probelauf` → Meldung mit Zählung und bis zu 20 Fehlerzeilen |
+| `hbaes_fcsjudo_ergebnisse_export` | POST | `saison` (0 = alle), `format` (`xlsx|csv`) → Datei-Download |
 | `hbaes_fcsjudo_einstellungen_speichern` | POST | `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich` |
 
 POST-Aktionen nutzen die Nonce mit dem Namen der Aktion (`_wpnonce`).
@@ -45,6 +46,7 @@ mit `webcal://`.
 studio wp fcs-judo liste [--von=JJJJ-MM-TT] [--bis=JJJJ-MM-TT] [--format=table|csv|json]
 studio wp fcs-judo ergebnisse <id> [--format=…]
 studio wp fcs-judo auswertung [<jahr>] [--format=…]   # ohne Jahr alle Saisons
+studio wp fcs-judo ergebnisse-export [<jahr>] [--format=csv|xlsx] [--datei=<pfad>]   # xlsx nur mit --datei
 studio wp fcs-judo judoka [--aktiv] [--format=…]
 studio wp fcs-judo judoka-export [--format=csv|xlsx|json|xml] [--datei=<pfad>] [--aktiv]   # xlsx nur mit --datei
 studio wp fcs-judo judoka-import <datei> [--probelauf]
@@ -66,8 +68,11 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
 - `judoka`: `liste( bool $nur_aktive )`, `holen()`, `speichern()`, `loeschen(): true|WP_Error`; statisch `name()`.
 - `ergebnisse`: `teilnahmen( $turnier_id )`, `fuer_judoka()`, `setzen()`, `medaillen( int[] )`; statisch
   `medaillen_text()`, `platz_text()`.
-- `auswertung`: `saisons(): int[]`, `je_judoka( int $saison = 0 )`, `je_saison( int $judoka_id )` (Jahr => Zählung); statisch
+- `auswertung`: `saisons(): int[]`, `je_judoka( int $saison = 0 )`, `je_saison( int $judoka_id )` (Jahr => Zählung),
+  `teilnahmen( int $saison = 0, int $judoka_id = 0 )`; statisch
   `summe()`, `siegquote(): ?int`, `siegquote_text()`.
+- `ergebnis_export`: `exportieren( string $format, int $saison = 0 ): array{inhalt, mime, dateiname}|WP_Error`
+  (Fehler `format`, `leer`, `xlsx`).
 - `judoka_austausch`: `exportieren( string $format, bool $nur_aktive ): array{inhalt, mime, dateiname}|WP_Error`,
   `importieren( array $saetze, bool $probelauf ): array{neu, aktualisiert, unveraendert, fehler}`; statisch
   `lesen( string $inhalt, string $format ): array|WP_Error` (Zeilennummer => Datensatz), `format_erkennen()`.

@@ -26,6 +26,7 @@ studio wp eval-file wp-content\plugins\hbaes-fcs-judo\tests\test_turniere.php   
 studio wp fcs-judo liste [--von=JJJJ-MM-TT] [--bis=…] [--format=table|csv|json]
 studio wp fcs-judo ergebnisse <id>
 studio wp fcs-judo auswertung [<jahr>] [--format=table|csv|json]
+studio wp fcs-judo ergebnisse-export [<jahr>] [--format=csv|xlsx] [--datei=…]
 studio wp fcs-judo judoka [--aktiv]
 studio wp fcs-judo judoka-export --format=xlsx --datei=judoka.xlsx
 studio wp fcs-judo judoka-import judoka.csv [--probelauf]
@@ -60,6 +61,8 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
 - Block `blocks/kalender` ohne Build-Schritt (kein JSX, `index.asset.php` von Hand pflegen), Stylesheet-Handle
   `hbaes-fcsjudo-frontend` wird in `Frontend::block_registrieren()` vor dem Block registriert. Block und Shortcode
   rendern beide über `Frontend::html()`.
+- CSV und XLSX schreibt nur `Tabellendatei` (für `JudokaAustausch` und `ErgebnisExport`). Der Ergebnis-Export enthält
+  bewusst keine Trainer, Fotoeltern, Notizen oder Bemerkungen.
 - Judoka-Export/-Import (`JudokaAustausch`): ohne Bibliotheken (XLSX über `ZipArchive`). Import löscht nie, leere
   Zellen ändern nichts, Abgleich über Vorname + Nachname + Jahrgang. Ein neues Judoka-Feld braucht Einträge in
   `JudokaAustausch::SPALTEN`, `KOPF`, `normalisieren()` und `gleich()`. Prüfungen, die auch der Probelauf braucht,

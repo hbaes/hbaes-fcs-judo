@@ -31,10 +31,13 @@
 
 - Eigene Rollen für Trainer, Pressewart und Admin, Recht `hbaes_fcsjudo_verwalten`, Auswertung mit Leserecht
 
+## Erledigt (2.4.0, 2026-12-25)
+
+- Export der Ergebnisse je Saison (XLSX, CSV), eine Zeile je Teilnahme, auch per WP-CLI
+
 ## Offen / Ideen
 
 - E-Mail an Pressewart/Fotoeltern nach Speichern bzw. vor dem Turnier (über `hbaes-entra-graphmail` / `wp_mail()`)
-- Export von Turnieren und Ergebnissen
 - Mannschaftsturniere (Team statt Einzelstarter)
 - Übersetzung en_GB/en_US (`languages/`)
 
