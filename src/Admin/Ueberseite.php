@@ -158,7 +158,7 @@ final class Ueberseite {
 				'titel'  => __( 'Eltern vor Ort (Fotos)', 'hbaes-fcs-judo' ),
 				'punkte' => array(
 					__( 'Ansprechpartner für Fotos je Turnier', 'hbaes-fcs-judo' ),
-					__( 'Telefon und E-Mail für den Pressewart, nie auf der Website', 'hbaes-fcs-judo' ),
+					__( 'Nur für Trainer und Pressewart im Backend, nie auf der Website', 'hbaes-fcs-judo' ),
 				),
 			),
 			array(

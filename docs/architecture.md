@@ -62,7 +62,8 @@ API gesperrt, nutzt die Suche die ältere Places API wie Events Manager (Probean
   Anzeigenamens).
 - `Turniere::trainer_setzen()` nimmt nur Benutzer der Trainerrollen an, **bereits zugeordnete** Trainer bleiben auch
   ohne Rolle erhalten (Historie vergangener Turniere).
-- Fotoeltern sieht nur, wer `hbaes_fcsjudo_lesen` hat (Backend und Frontend). Telefon/E-Mail erscheinen nie im Frontend.
+- Fotoeltern sieht nur, wer `hbaes_fcsjudo_lesen` hat und nur im Backend. Auf der Website erscheinen sie nie, auch nicht für
+  angemeldete Benutzer.
 - Ergebnisse im Frontend nur mit `ergebnisse_oeffentlich` oder Leserecht, Namen im Format der Einstellung
   (Standard „Vorname N.“).
 - Ein Judoka mit Ergebnissen (Einzel oder Mannschaft) kann nicht gelöscht, nur deaktiviert werden. Inaktive Judoka bleiben in bestehenden

@@ -5,7 +5,7 @@ Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
 Requires Plugins: events-manager, filebird, members
-Stable tag: 2.13.1
+Stable tag: 2.13.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,9 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 4. Auf Wunsch unter FCS Judo → Einstellungen → Veranstaltungen den Abgleich mit Events Manager einschalten.
 
 == Changelog ==
+
+= 2.13.2 =
+* Eltern vor Ort (Fotos) erscheinen nicht mehr auf der Website, auch nicht für angemeldete Benutzer. Trainer und Pressewarte sehen sie im Backend.
 
 = 2.13.1 =
 * Adresssuche mit Google Maps funktioniert auch, wenn im Google-Projekt nur die ältere „Places API“ aktiv ist (wie bei Events Manager).

@@ -64,7 +64,7 @@ $presse = tk_benutzer( 'presse', 'Paula', 'Presse', 'subscriber' );
 ( new WP_User( $presse ) )->add_cap( Rechte::LESEN );
 wp_set_current_user( $presse );
 $html = $p->frontend->html( array( 'anzahl' => 100 ) );
-tk_pruefen( str_contains( $html, 'Fotomama Fiona' ), 'Fotoeltern mit Leserecht sichtbar' );
+tk_pruefen( ! str_contains( $html, 'Fotomama' ), 'Fotoeltern auch mit Leserecht nicht auf der Website' );
 tk_pruefen( str_contains( $html, 'hbaes-fcsjudo-ergebnisse' ), 'Ergebnisse mit Leserecht sichtbar' );
 tk_pruefen( ! str_contains( $html, '0170' ), 'Telefon erscheint nicht auf der Website' );
 

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Rendert Liste oder Monatsansicht.
  *
  * Öffentlich: Turnier, Termin, Ort, Veranstalter, Link, Trainer (nur Vorname). Ergebnisse nur mit der Einstellung
- * „ergebnisse_oeffentlich“ oder für Benutzer mit Leserecht. Fotoeltern nur für Benutzer mit Leserecht.
+ * „ergebnisse_oeffentlich“ oder für Benutzer mit Leserecht. Fotoeltern nie, auch nicht für angemeldete Benutzer (nur Backend).
  */
 final class Frontend {
 
@@ -302,10 +302,9 @@ final class Frontend {
 		if ( ! $turniere ) {
 			return self::leerhinweis();
 		}
-		$ids        = array_column( $turniere, 'id' );
-		$trainer    = $a['trainer'] ? $this->turniere->trainer_fuer( $ids ) : array();
-		$medaillen  = $this->ergebnisse_sichtbar( $a ) ? $this->ergebnisse->medaillen( $ids ) : array();
-		$fotoeltern = Rechte::darf_lesen() ? $this->turniere->fotoeltern_fuer( $ids ) : array();
+		$ids       = array_column( $turniere, 'id' );
+		$trainer   = $a['trainer'] ? $this->turniere->trainer_fuer( $ids ) : array();
+		$medaillen = $this->ergebnisse_sichtbar( $a ) ? $this->ergebnisse->medaillen( $ids ) : array();
 
 		$html = '<ul class="hbaes-fcsjudo-liste">';
 		foreach ( $turniere as $t ) {
@@ -335,10 +334,6 @@ final class Frontend {
 			}
 			if ( $angaben ) {
 				$html .= '<div class="hbaes-fcsjudo-angaben">' . implode( ' · ', $angaben ) . '</div>';
-			}
-			if ( isset( $fotoeltern[ $t['id'] ] ) ) {
-				$html .= '<div class="hbaes-fcsjudo-fotoeltern">' . esc_html__( 'Eltern vor Ort (Fotos):', 'hbaes-fcs-judo' ) . ' '
-					. esc_html( implode( ', ', array_column( $fotoeltern[ $t['id'] ], 'name' ) ) ) . '</div>';
 			}
 			$text = Ergebnisse::medaillen_text( $medaillen[ $t['id'] ] ?? null );
 			if ( '' !== $text ) {

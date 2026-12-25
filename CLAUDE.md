@@ -50,7 +50,7 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
   und Frontend. Rechte nur über `Rechte::darf_bearbeiten()` / `darf_lesen()`, Bearbeiten schließt Lesen ein,
   `manage_options` das Verwalten (Filter `user_has_cap`).
 - Datenschutz, nicht aufweichen: Trainer nur mit Vornamen (`Trainer::vorname()`), Fotoeltern nur mit Leserecht und
-  ohne Kontaktdaten im Frontend, Ergebnisse öffentlich nur mit `ergebnisse_oeffentlich` und im Namensformat der
+  nur im Backend, nie auf der Website, Ergebnisse öffentlich nur mit `ergebnisse_oeffentlich` und im Namensformat der
   Einstellung (Standard „Vorname N.“). Der öffentliche iCal-Feed (`Ical`) enthält nur Titel, Termin, Ort und Absage.
   Die `Auswertung` zeigt volle Namen und bleibt im Backend, mindestens mit Leserecht.
 - Rollen (`Rollen`: Trainer, Pressewart, Admin) werden einmalig angelegt und danach nie geändert. Neue Rollen oder Rechte

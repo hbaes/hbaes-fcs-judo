@@ -94,6 +94,10 @@
 
 - Adresssuche weicht auf die ältere Places API aus, wenn die neue gesperrt ist
 
+## Erledigt (2.13.2, 2026-12-25)
+
+- Eltern vor Ort (Fotos) nur noch im Backend, nicht mehr auf der Website
+
 ## Offen / Ideen
 
 - Zurzeit keine.
