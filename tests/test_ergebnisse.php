@@ -136,6 +136,7 @@ tk_pruefen(
 );
 tk_pruefen( '4 Teilnehmer · 1× Gold · 2× Bronze' === Ergebnisse::medaillen_text( $m ), 'Medaillentext', Ergebnisse::medaillen_text( $m ) );
 tk_pruefen( '' === Ergebnisse::medaillen_text( null ), 'Kein Text ohne Teilnehmer' );
+tk_pruefen( 'gemeldet' === Ergebnisse::teilnahme_text( 0, '2999-01-01' ) && 'teilgenommen' === Ergebnisse::teilnahme_text( 0, wp_date( 'Y-m-d' ) ) && '1. Platz' === Ergebnisse::teilnahme_text( 1, '2999-01-01' ), 'Vor dem Turnier gemeldet' );
 tk_pruefen( '1. Platz' === Ergebnisse::platz_text( 1 ) && 'teilgenommen' === Ergebnisse::platz_text( 0 ), 'Platztext' );
 
 $historie = $p->ergebnisse->fuer_judoka( $lea );

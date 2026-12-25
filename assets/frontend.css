@@ -35,12 +35,15 @@
 }
 
 .hbaes-fcsjudo-status-abgesagt .hbaes-fcsjudo-titel,
+.hbaes-fcsjudo-monatsliste .hbaes-fcsjudo-status-abgesagt strong,
 .hbaes-fcsjudo-eintrag.hbaes-fcsjudo-status-abgesagt {
 	text-decoration: line-through;
 	opacity: 0.6;
 }
 
+/* inline-block: der Hinweis selbst wird nicht durchgestrichen. */
 .hbaes-fcsjudo-abgesagt {
+	display: inline-block;
 	font-size: 0.75em;
 	font-weight: 600;
 	text-transform: uppercase;

@@ -383,6 +383,17 @@ final class Ergebnisse {
 	}
 
 	/**
+	 * Platz einer Teilnahme als Text, vor dem Turnier „gemeldet“.
+	 *
+	 * @param int    $platz  Platz.
+	 * @param string $beginn Beginn des Turniers (JJJJ-MM-TT).
+	 * @return string
+	 */
+	public static function teilnahme_text( int $platz, string $beginn ): string {
+		return 0 === $platz && $beginn > wp_date( 'Y-m-d' ) ? __( 'gemeldet', 'hbaes-fcs-judo' ) : self::platz_text( $platz );
+	}
+
+	/**
 	 * Ganzzahl zwischen 0 und $max.
 	 *
 	 * @param mixed $wert Rohwert.

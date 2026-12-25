@@ -58,6 +58,11 @@
 - E-Mail an die Pressewarte vor dem Turnier mit gemeldeten Judoka und Kontaktdaten der Eltern vor Ort (Fotos)
 - E-Mails in den Einstellungen einzeln abschaltbar
 
+## Erledigt (2.8.1, 2026-12-25)
+
+- Absagen auch in der Liste unter dem Monatskalender der Website erkennbar, „gemeldet“ statt „teilgenommen“ vor dem Turnier
+- Handbuch als PDF
+
 ## Offen / Ideen
 
 - Zurzeit keine.

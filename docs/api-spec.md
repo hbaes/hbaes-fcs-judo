@@ -70,7 +70,7 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
   `termin_text()`, `trainer_namen()`, `status_text()`, `datum_gueltig()`.
 - `judoka`: `liste( bool $nur_aktive )`, `holen()`, `speichern()`, `loeschen(): true|WP_Error`; statisch `name()`.
 - `ergebnisse`: `teilnahmen( $turnier_id )`, `fuer_judoka()`, `setzen()`, `mannschaften( $turnier_id )`,
-  `mannschaften_setzen(): int`, `medaillen( int[] )`, `hat_ergebnis( $turnier_id ): bool`; statisch `medaillen_text()`, `platz_text()`, `medaille()`,
+  `mannschaften_setzen(): int`, `medaillen( int[] )`, `hat_ergebnis( $turnier_id ): bool`; statisch `medaillen_text()`, `platz_text()`, `teilnahme_text()`, `medaille()`,
   `mannschaften_loeschen()`.
 - `auswertung`: `saisons(): int[]`, `je_judoka( int $saison = 0 )`, `je_saison( int $judoka_id )` (Jahr => Zählung),
   `teilnahmen( int $saison = 0, int $judoka_id = 0 )`; statisch

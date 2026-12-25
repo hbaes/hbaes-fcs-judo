@@ -4,7 +4,7 @@ Tags: judo, turniere, kalender, verein, ergebnisse
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 2.8.0
+Stable tag: 2.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,11 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 3. Benutzern die Rollen „FCS Judo: Trainer“, „FCS Judo: Pressewart“ oder „FCS Judo: Admin“ geben.
 
 == Changelog ==
+
+= 2.8.1 =
+* Website: Abgesagte Turniere sind auch in der Liste unter dem Monatskalender als abgesagt erkennbar.
+* Judoka: Bei künftigen Turnieren steht „gemeldet“ statt „teilgenommen“.
+* Handbuch mit Bildschirmfotos (docs/handbuch.pdf).
 
 = 2.8.0 =
 * Neuer Status „Ohne Teilnahme“: Solche Turniere stehen nur im Backend, nicht auf der Website und nicht im Kalender-Abo.

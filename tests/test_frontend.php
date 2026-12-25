@@ -116,6 +116,14 @@ $html = render_block(
 );
 tk_pruefen( str_contains( $html, 'wp-block-hbaes-fcs-judo-kalender' ) && str_contains( $html, TK_PRAEFIX . 'Sichtbar' ), 'Block rendert' );
 
+// Absage auch in der Liste unter dem Monatskalender.
+tk_turnier( 'Ausfall', '2031-03-08', array( 'status' => 'abgesagt' ) );
+$_GET['fcsjudo_monat'] = '2031-03';
+
+$html = $p->frontend->html( array( 'ansicht' => 'monat' ) );
+unset( $_GET['fcsjudo_monat'] );
+tk_pruefen( str_contains( $html, 'Ausfall</strong> <span class="hbaes-fcsjudo-abgesagt">abgesagt' ), 'Monatsliste zeigt Absage', $html );
+
 // Einstellungen bereinigen.
 $e = Einstellungen::bereinigen(
 	array(

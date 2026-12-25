@@ -194,7 +194,7 @@ final class Frontend {
 			}
 			$html .= '<div class="hbaes-fcsjudo-titel">' . $titel;
 			if ( 'abgesagt' === $t['status'] ) {
-				$html .= ' <span class="hbaes-fcsjudo-abgesagt">' . esc_html__( 'abgesagt', 'hbaes-fcs-judo' ) . '</span>';
+				$html .= self::absagehinweis();
 			}
 			$html   .= '</div>';
 			$angaben = array();
@@ -352,11 +352,20 @@ final class Frontend {
 			foreach ( $im_monat as $t ) {
 				$info  = array_filter( array( $t['ort'], Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ) ) );
 				$html .= '<li class="hbaes-fcsjudo-status-' . esc_attr( $t['status'] ) . '"><span class="hbaes-fcsjudo-termin">' . esc_html( Turniere::termin_text( $t ) ) . '</span> '
-					. '<strong>' . esc_html( $t['titel'] ) . '</strong>'
+					. '<strong>' . esc_html( $t['titel'] ) . '</strong>' . ( 'abgesagt' === $t['status'] ? self::absagehinweis() : '' )
 					. ( $info ? ' <span class="hbaes-fcsjudo-angaben">' . esc_html( implode( ' · ', $info ) ) . '</span>' : '' ) . '</li>';
 			}
 			$html .= '</ul>';
 		}
 		return $html;
+	}
+
+	/**
+	 * Hinweis „abgesagt“ hinter dem Titel.
+	 *
+	 * @return string
+	 */
+	private static function absagehinweis(): string {
+		return ' <span class="hbaes-fcsjudo-abgesagt">' . esc_html__( 'abgesagt', 'hbaes-fcs-judo' ) . '</span>';
 	}
 }
