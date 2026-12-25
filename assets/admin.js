@@ -122,28 +122,90 @@
 		status.textContent = texte.mapsFertig;
 	}
 
+	// Suchfeld der „Places API (New)“.
+	function neuesFeld( { PlaceAutocompleteElement } ) {
+		const suche = new PlaceAutocompleteElement( {
+			includedRegionCodes: [ 'de', 'at', 'ch' ],
+			requestedLanguage: 'de',
+			placeholder: texte.mapsSuche,
+		} );
+		suche.addEventListener( 'gmp-select', async ( { placePrediction } ) => {
+			try {
+				const place = placePrediction.toPlace();
+				await place.fetchFields( { fields: [ 'displayName', 'addressComponents', 'formattedAddress' ] } );
+				uebernehmen( place );
+			} catch ( e ) {
+				fehler();
+			}
+		} );
+		suche.addEventListener( 'gmp-error', fehler );
+		return suche;
+	}
+
+	// Suchfeld der älteren „Places API“, die auch Events Manager nutzt.
+	function altesFeld( { Autocomplete } ) {
+		const suche = document.createElement( 'input' );
+		suche.type = 'text';
+		suche.className = 'regular-text';
+		suche.placeholder = texte.mapsSuche;
+		// Enter wählt einen Vorschlag und darf das Turnier nicht speichern.
+		suche.addEventListener( 'keydown', ( e ) => {
+			if ( 'Enter' === e.key ) {
+				e.preventDefault();
+			}
+		} );
+		const auswahl = new Autocomplete( suche, {
+			componentRestrictions: { country: [ 'de', 'at', 'ch' ] },
+			fields: [ 'name', 'address_components', 'formatted_address' ],
+		} );
+		auswahl.addListener( 'place_changed', () => {
+			const place = auswahl.getPlace();
+			// Enter ohne gewählten Vorschlag liefert nur den eingetippten Text.
+			if ( ! place || ! place.address_components ) {
+				return;
+			}
+			uebernehmen( {
+				displayName: place.name,
+				formattedAddress: place.formatted_address,
+				addressComponents: place.address_components.map( ( k ) => ( { types: k.types, longText: k.long_name } ) ),
+			} );
+		} );
+		return suche;
+	}
+
+	// Welche der beiden APIs erlaubt das Google-Projekt? Eine Probeanfrage, weil die Suchfelder das erst beim Tippen merken.
+	async function neueApiErlaubt( { AutocompleteSuggestion } ) {
+		try {
+			await AutocompleteSuggestion.fetchAutocompleteSuggestions( { input: 'Sporthalle' } );
+			return true;
+		} catch ( e ) {
+			return false;
+		}
+	}
+
+	function alteApiErlaubt( { AutocompleteService } ) {
+		return new Promise( ( fertig ) => {
+			new AutocompleteService().getPlacePredictions( { input: 'Sporthalle' }, ( treffer, antwort ) =>
+				fertig( 'OK' === antwort || 'ZERO_RESULTS' === antwort )
+			);
+		} );
+	}
+
 	async function suchen() {
 		knopf.disabled = true;
 		status.textContent = '';
 		try {
 			await laden();
-			const { PlaceAutocompleteElement } = await window.google.maps.importLibrary( 'places' );
-			const suche = new PlaceAutocompleteElement( {
-				includedRegionCodes: [ 'de', 'at', 'ch' ],
-				requestedLanguage: 'de',
-				placeholder: texte.mapsSuche,
-			} );
+			const places = await window.google.maps.importLibrary( 'places' );
+			let suche;
+			if ( await neueApiErlaubt( places ) ) {
+				suche = neuesFeld( places );
+			} else if ( await alteApiErlaubt( places ) ) {
+				suche = altesFeld( places );
+			} else {
+				throw new Error( 'Places API' );
+			}
 			suche.setAttribute( 'aria-label', texte.mapsSuche );
-			suche.addEventListener( 'gmp-select', async ( { placePrediction } ) => {
-				try {
-					const place = placePrediction.toPlace();
-					await place.fetchFields( { fields: [ 'displayName', 'addressComponents', 'formattedAddress' ] } );
-					uebernehmen( place );
-				} catch ( e ) {
-					fehler();
-				}
-			} );
-			suche.addEventListener( 'gmp-error', fehler );
 			feld.replaceChildren( suche );
 			suche.focus();
 		} catch ( e ) {

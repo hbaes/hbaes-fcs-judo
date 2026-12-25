@@ -53,7 +53,8 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 Adresssuche mit Google Maps im Formular (`assets/admin.js`, `PlaceAutocompleteElement`): Google wird erst nach dem Klick auf den
 Knopf geladen, übernommen werden Name und Adresse. Schlüssel aus der Einstellung
 `maps_schluessel`, sonst aus Events Manager (`dbem_google_maps_browser_key`), ohne beide bleibt
-nur der Link „In Google Maps ansehen“. Im Google-Projekt müssen Maps JavaScript API und Places API (New) aktiv sein.
+nur der Link „In Google Maps ansehen“. Im Google-Projekt müssen Maps JavaScript API und Places API (New) aktiv sein. Ist die neue
+API gesperrt, nutzt die Suche die ältere Places API wie Events Manager (Probeanfrage nach dem Klick).
 
 ## Schutzregeln
 

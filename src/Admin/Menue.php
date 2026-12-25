@@ -120,7 +120,7 @@ final class Menue {
 				'mapsSchluessel' => self::maps_schluessel(),
 				'mapsSuche'      => __( 'Halle oder Adresse suchen', 'hbaes-fcs-judo' ),
 				'mapsFertig'     => __( 'Ort und Adresse übernommen. Bitte prüfen und speichern.', 'hbaes-fcs-judo' ),
-				'mapsFehler'     => __( 'Google Maps ist nicht verfügbar. Bitte die Adresse von Hand eintragen.', 'hbaes-fcs-judo' ),
+				'mapsFehler'     => __( 'Google Maps ist nicht verfügbar. Bitte die Adresse von Hand eintragen. Für Admins: Schlüssel und „Places API“ im Google-Projekt prüfen.', 'hbaes-fcs-judo' ),
 			)
 		);
 	}

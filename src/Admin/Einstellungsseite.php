@@ -227,7 +227,7 @@ final class Einstellungsseite {
 								}
 								?>
 							</p>
-							<p class="description"><?php esc_html_e( 'Für die Adresssuche beim Turnier. Im Google-Projekt müssen „Maps JavaScript API“ und „Places API (New)“ aktiv sein. Der Schlüssel ist im Browser sichtbar, bitte bei Google auf die Adresse dieser Website beschränken.', 'hbaes-fcs-judo' ); ?></p></td>
+							<p class="description"><?php esc_html_e( 'Für die Adresssuche beim Turnier. Im Google-Projekt müssen „Maps JavaScript API“ und „Places API (New)“ oder die ältere „Places API“ aktiv sein. Der Schlüssel ist im Browser sichtbar, bitte bei Google auf die Adresse dieser Website beschränken.', 'hbaes-fcs-judo' ); ?></p></td>
 						</tr>
 					</table>
 				</div>

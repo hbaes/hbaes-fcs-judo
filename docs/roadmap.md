@@ -90,6 +90,10 @@
 - Art im Kalenderblock, im Ergebnis-Export und im Veranstaltungskalender
 - Einstellung für den Google-Maps-Schlüssel, sonst automatisch aus Events Manager
 
+## Erledigt (2.13.1, 2026-12-25)
+
+- Adresssuche weicht auf die ältere Places API aus, wenn die neue gesperrt ist
+
 ## Offen / Ideen
 
 - Zurzeit keine.
