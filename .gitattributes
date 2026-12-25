@@ -6,6 +6,7 @@
 *.jpg  binary
 *.mo   binary
 *.xlsx binary
+*.pdf  binary
 
 # Nicht in Pakete für den Server (git archive)
 /tests export-ignore

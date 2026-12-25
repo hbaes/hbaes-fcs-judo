@@ -60,7 +60,7 @@
 
 ## Offen / Ideen
 
-- Übersetzung en_GB/en_US (`languages/`)
+- Zurzeit keine.
 
 ## Bekannte Einschränkungen
 

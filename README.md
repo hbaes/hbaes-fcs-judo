@@ -43,7 +43,9 @@ WordPress 6.8+, PHP 8.2+. Läuft mit MariaDB/MySQL und lokal in WordPress Studio
 studio wp fcs-judo liste
 ```
 
-Dokumentation: [docs/architecture.md](docs/architecture.md), [docs/api-spec.md](docs/api-spec.md),
+Handbuch für Anwender mit Bildschirmfotos: [docs/handbuch.pdf](docs/handbuch.pdf).
+
+Technische Dokumentation: [docs/architecture.md](docs/architecture.md), [docs/api-spec.md](docs/api-spec.md),
 [docs/roadmap.md](docs/roadmap.md).
 
 Lizenz: GPL-2.0-or-later · Autor: Harald Bäs-Fischlmair
