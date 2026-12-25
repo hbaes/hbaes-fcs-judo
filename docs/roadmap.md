@@ -27,6 +27,10 @@
 
 - Auswertung je Judoka und Saison (Kalenderjahr): Medaillen, Kampfbilanz, Siegquote, auch per WP-CLI (CSV/JSON)
 
+## Erledigt (2.3.0, 2026-12-25)
+
+- Eigene Rollen für Trainer, Pressewart und Admin, Recht `hbaes_fcsjudo_verwalten`, Auswertung mit Leserecht
+
 ## Offen / Ideen
 
 - E-Mail an Pressewart/Fotoeltern nach Speichern bzw. vor dem Turnier (über `hbaes-entra-graphmail` / `wp_mail()`)

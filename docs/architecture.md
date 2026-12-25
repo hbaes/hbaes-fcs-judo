@@ -7,7 +7,8 @@
 | `Plugin` | Singleton, erzeugt alle Dienste im Konstruktor (keine Hooks, keine DB), `starten()` registriert Hooks, `aktivieren()`, `deinstallieren()` |
 | `Schema` | Tabellen per `dbDelta()`, `VERSION` + Option `hbaes_fcsjudo_schema_version`, nachgezogen bei `plugins_loaded` |
 | `Einstellungen` | Option `hbaes_fcsjudo_einstellungen` (ohne Autoload), `STANDARD`, `bereinigen()` |
-| `Rechte` | Capabilities `hbaes_fcsjudo_bearbeiten` / `hbaes_fcsjudo_lesen`, Members-Gruppe, Filter `user_has_cap` (Bearbeiten ⇒ Lesen) |
+| `Rechte` | Capabilities `hbaes_fcsjudo_bearbeiten` / `_lesen` / `_verwalten`, Members-Gruppe, Filter `user_has_cap` (Bearbeiten ⇒ Lesen, `manage_options` ⇒ Verwalten) |
+| `Rollen` | Rollen Trainer, Pressewart, Admin, einmalig angelegt (`VERSION`, nachgezogen bei `init`) |
 | `Trainer` | Wählbare Trainer aus den konfigurierten Rollen, `vorname()` (nie Nachname) |
 | `Turniere` | CRUD Turniere, Trainerzuordnung, Fotoeltern, `termin_text()` |
 | `Judoka` | Stammliste, `name()` mit Namensformat |
@@ -22,8 +23,8 @@
 | `Admin\Uebersicht` | Monatskalender + Turnierliste (Leserecht) |
 | `Admin\Turnierseite` | Tab 1 Turnier (Stammdaten, Trainer, Fotoeltern), Tab 2 Teilnehmer & Ergebnisse |
 | `Admin\Judokaseite` | Stammliste der Judoka mit Turnierhistorie |
-| `Admin\Auswertungsseite` | Auswertung mit Saisonauswahl (Bearbeitungsrecht), Saisontabelle für die Judoka-Seite |
-| `Admin\Einstellungsseite` | Trainerrollen, Namensformat, Ergebnisse öffentlich (nur `manage_options`) |
+| `Admin\Auswertungsseite` | Auswertung mit Saisonauswahl (Leserecht), Saisontabelle für die Judoka-Seite |
+| `Admin\Einstellungsseite` | Trainerrollen, Namensformat, Ergebnisse öffentlich (Recht `hbaes_fcsjudo_verwalten`) |
 | `Admin\Meldungen` | Meldung + Formulareingaben über die admin-post-Weiterleitung (Transient je Benutzer, 5 min) |
 
 ## Ablauf
@@ -55,7 +56,7 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 - Gewertet werden Teilnahmen an Turnieren, die nicht abgesagt sind und spätestens heute beginnen (sonst zählten Meldungen).
 - Medaillen = Plätze 1 bis 3. Siegquote = Siege / (Siege + Niederlagen), ohne erfasste Kämpfe leer.
 - Sortierung: Gold, Silber, Bronze, Siege, wenige Niederlagen, Name.
-- Volle Namen, deshalb nur mit `hbaes_fcsjudo_bearbeiten` und nicht im Frontend.
+- Volle Namen, deshalb nur mit `hbaes_fcsjudo_lesen` und nicht im Frontend. Links zur Stammliste nur mit Bearbeitungsrecht.
 
 ## iCal-Feed
 
@@ -102,8 +103,17 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 
 - `hbaes_fcsjudo_einstellungen`: `trainer_rollen` (string[]), `namensformat` (`vorname_initial|vorname|voll`),
   `ergebnisse_oeffentlich` (bool).
-- `hbaes_fcsjudo_schema_version`.
+- `hbaes_fcsjudo_schema_version`, `hbaes_fcsjudo_rollen_version`.
 - Transient `hbaes_fcsjudo_meldung_<user_id>`.
-- Capabilities `hbaes_fcsjudo_bearbeiten`, `hbaes_fcsjudo_lesen` (Administratoren bei Aktivierung).
+- Capabilities `hbaes_fcsjudo_bearbeiten`, `hbaes_fcsjudo_lesen`, `hbaes_fcsjudo_verwalten` (Administratoren: alle).
 
-Die Deinstallation löscht Tabellen, Optionen, Transients und die Capabilities aus allen Rollen.
+| Rolle | Name | Rechte (dazu `read`) |
+|---|---|---|
+| `hbaes_fcsjudo_trainer` | FCS Judo: Trainer | bearbeiten, lesen |
+| `hbaes_fcsjudo_pressewart` | FCS Judo: Pressewart | lesen |
+| `hbaes_fcsjudo_admin` | FCS Judo: Admin | bearbeiten, lesen, verwalten |
+
+Vorhandene Rollen werden nie geändert, gelöschte erst bei Aktivierung oder höherer `Rollen::VERSION` neu angelegt. Die
+Trainerrolle ist Standard für `trainer_rollen`, eine gespeicherte Auswahl bleibt.
+
+Die Deinstallation löscht Tabellen, Optionen, Transients, die drei Rollen und die Capabilities aus allen Rollen.

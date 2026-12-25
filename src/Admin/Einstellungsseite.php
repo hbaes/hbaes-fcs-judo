@@ -127,14 +127,21 @@ final class Einstellungsseite {
 				</div>
 
 				<div class="hbaes-fcsjudo-karte">
-					<h2><?php esc_html_e( 'Rechte', 'hbaes-fcs-judo' ); ?></h2>
+					<h2><?php esc_html_e( 'Rollen und Rechte', 'hbaes-fcs-judo' ); ?></h2>
+					<p><?php esc_html_e( 'Das Plugin bringt drei Rollen mit, die du Benutzern geben kannst, auch zusätzlich zu anderen Rollen:', 'hbaes-fcs-judo' ); ?></p>
+					<ul class="hbaes-fcsjudo-details">
+						<li><?php esc_html_e( 'FCS Judo: Trainer – Turniere, Judoka und Ergebnisse bearbeiten', 'hbaes-fcs-judo' ); ?></li>
+						<li><?php esc_html_e( 'FCS Judo: Pressewart – Turnierkalender, Fotoeltern und Auswertung sehen', 'hbaes-fcs-judo' ); ?></li>
+						<li><?php esc_html_e( 'FCS Judo: Admin – wie Trainer, dazu diese Einstellungen', 'hbaes-fcs-judo' ); ?></li>
+					</ul>
 					<p>
 						<?php
 						printf(
-							/* translators: 1: Recht bearbeiten, 2: Recht lesen */
-							esc_html__( 'Vergib die Rechte %1$s (Turniere, Judoka, Ergebnisse bearbeiten) und %2$s (Backend-Übersicht inkl. Fotoeltern, z. B. für den Pressewart) mit dem Plugin Members an Rollen. Administratoren haben beide.', 'hbaes-fcs-judo' ),
+							/* translators: 1: Recht bearbeiten, 2: Recht lesen, 3: Recht verwalten */
+							esc_html__( 'Für andere Rollen lassen sich die Rechte %1$s, %2$s und %3$s mit dem Plugin Members vergeben. Administratoren haben alle.', 'hbaes-fcs-judo' ),
 							'<code>' . esc_html( Rechte::BEARBEITEN ) . '</code>',
-							'<code>' . esc_html( Rechte::LESEN ) . '</code>'
+							'<code>' . esc_html( Rechte::LESEN ) . '</code>',
+							'<code>' . esc_html( Rechte::VERWALTEN ) . '</code>'
 						);
 						?>
 					</p>

@@ -24,7 +24,7 @@ final class Einstellungen {
 
 	/** Standardwerte. Eine neue Einstellung braucht einen Eintrag hier und in bereinigen(). */
 	public const STANDARD = array(
-		'trainer_rollen'         => array(),
+		'trainer_rollen'         => array( Rollen::TRAINER ),
 		'namensformat'           => 'vorname_initial',
 		'ergebnisse_oeffentlich' => false,
 	);

@@ -95,6 +95,7 @@ $_GET['saison'] = '2001';
 ob_start();
 $seite->anzeigen();
 $html = ob_get_clean();
+tk_pruefen( str_contains( $html, 'page=hbaes-fcsjudo-judoka' ), 'Links zur Stammliste mit Bearbeitungsrecht' );
 tk_pruefen( str_contains( $html, 'Beta, Max' ) && str_contains( $html, 'Gesamt (3 Judoka)' ), 'Seite zeigt Saison mit Summe' );
 tk_pruefen( str_contains( $html, 'Alpha &amp; &quot;X&quot;, Lea' ) && ! str_contains( $html, '"X"' ), 'Namen sind escaped' );
 tk_pruefen( (bool) preg_match( '/value="2001"\s+selected/', $html ), 'Saison ist ausgewählt' );
@@ -115,10 +116,19 @@ $html = ob_get_clean();
 unset( $_GET['id'] );
 tk_pruefen( str_contains( $html, 'hbaes-fcsjudo-auswertung' ) && str_contains( $html, TK_PRAEFIX . 'Folgejahr' ), 'Judoka-Seite zeigt Saisons und Turniere' );
 
-// Leserecht allein reicht nicht (volle Namen der Kinder).
+// Pressewart (Leserecht): volle Namen, aber keine Links zur Stammliste.
 $presse = tk_benutzer( 'presse', 'Paula', 'Presse', 'subscriber' );
 ( new WP_User( $presse ) )->add_cap( Rechte::LESEN );
 wp_set_current_user( $presse );
+$_GET['saison'] = '2001';
+ob_start();
+$seite->anzeigen();
+$html = ob_get_clean();
+unset( $_GET['saison'] );
+tk_pruefen( str_contains( $html, 'Beta, Max' ) && ! str_contains( $html, 'page=hbaes-fcsjudo-judoka' ), 'Leserecht: volle Namen ohne Links' );
+
+// Ohne Leserecht gesperrt.
+wp_set_current_user( tk_benutzer( 'fremd', 'Fritz', 'Fremd', 'subscriber' ) );
 $abbruch = static function (): never {
 	throw new RuntimeException( 'wp_die' );
 };
@@ -130,7 +140,7 @@ try {
 } catch ( RuntimeException $e ) {
 	$gesperrt = 'wp_die' === $e->getMessage();
 }
-tk_pruefen( '' === ob_get_clean() && $gesperrt, 'Seite ohne Bearbeitungsrecht gesperrt' );
+tk_pruefen( '' === ob_get_clean() && $gesperrt, 'Seite ohne Leserecht gesperrt' );
 wp_set_current_user( 0 );
 
 tk_ende();

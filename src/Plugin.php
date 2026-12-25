@@ -46,6 +46,13 @@ final class Plugin {
 	public readonly Rechte $rechte;
 
 	/**
+	 * Eigene Rollen.
+	 *
+	 * @var Rollen
+	 */
+	public readonly Rollen $rollen;
+
+	/**
 	 * Trainerauswahl.
 	 *
 	 * @var Trainer
@@ -108,6 +115,7 @@ final class Plugin {
 		$this->schema           = new Schema();
 		$this->einstellungen    = new Einstellungen();
 		$this->rechte           = new Rechte();
+		$this->rollen           = new Rollen();
 		$this->trainer          = new Trainer( $this->einstellungen );
 		$this->turniere         = new Turniere( $this->trainer );
 		$this->judoka           = new Judoka();
@@ -136,6 +144,7 @@ final class Plugin {
 		// Der Aktivierungs-Hook läuft bei Updates nicht, deshalb das Schema hier nachziehen.
 		add_action( 'plugins_loaded', array( $this->schema, 'bei_bedarf' ) );
 		$this->rechte->registrieren();
+		$this->rollen->registrieren();
 		$this->frontend->registrieren();
 		$this->ical->registrieren();
 
@@ -158,14 +167,14 @@ final class Plugin {
 	}
 
 	/**
-	 * Aktivierung: Tabellen anlegen, Option ohne Autoload, Rechte für Administratoren.
+	 * Aktivierung: Tabellen anlegen, Option ohne Autoload, Rollen und Rechte.
 	 *
 	 * @return void
 	 */
 	public function aktivieren(): void {
 		$this->schema->anlegen();
 		add_option( Einstellungen::OPTION, array(), '', false );
-		Rechte::administratoren_berechtigen();
+		$this->rollen->anlegen();
 	}
 
 	/**
@@ -177,6 +186,7 @@ final class Plugin {
 		global $wpdb;
 		$this->schema->loeschen();
 		delete_option( Einstellungen::OPTION );
+		Rollen::entfernen();
 		Rechte::entfernen();
 		// Kurzlebige Meldungen je Benutzer (Admin\Meldungen).
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

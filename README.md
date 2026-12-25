@@ -14,7 +14,8 @@ Fotoeltern und Ergebnissen.
 - **Backend:** Monatskalender, Turnierliste mit Filter, Turnierhistorie je Judoka
 - **Website:** Block „FCS Judo Turnierkalender“ bzw. Shortcode `[fcs_judo_kalender]` als Liste oder Monatskalender
 - **Kalender-Abo:** öffentlicher iCal-Feed (`/?fcsjudo_ical=1`) mit Titel, Termin, Ort und Absagen, ohne Namen
-- **Rechte:** `hbaes_fcsjudo_bearbeiten` und `hbaes_fcsjudo_lesen`, vergeben mit dem Plugin Members
+- **Rollen:** „FCS Judo: Trainer“ (bearbeiten), „FCS Judo: Pressewart“ (lesen), „FCS Judo: Admin“ (bearbeiten und
+  Einstellungen). Die Rechte `hbaes_fcsjudo_bearbeiten`, `_lesen` und `_verwalten` lassen sich auch mit Members vergeben
 
 ## Voraussetzungen
 
@@ -24,7 +25,7 @@ WordPress 6.8+, PHP 8.2+. Läuft mit MariaDB/MySQL und lokal in WordPress Studio
 
 1. Plugin aktivieren
 2. Unter *FCS Judo → Einstellungen* die Trainerrolle(n) wählen, z. B. „Entra: Judo“
-3. Mit Members die Rechte an Rollen vergeben (z. B. Bearbeiten für die Judo-Verwaltung, Lesen für den Pressewart)
+3. Benutzern die Rollen geben, von Hand oder über die Rollenzuordnung von `hbaes-entrasync` (Entra-Gruppe → Rolle)
 4. Judoka unter *FCS Judo → Judoka* anlegen
 5. Den Block oder Shortcode auf einer Seite einfügen
 

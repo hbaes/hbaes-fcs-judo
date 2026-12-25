@@ -4,7 +4,7 @@ Tags: judo, turniere, kalender, verein, ergebnisse
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,15 +21,19 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 * Block „FCS Judo Turnierkalender“ und Shortcode [fcs_judo_kalender] für die Website
 * Judoka-Stammliste als CSV, XLSX, JSON oder XML exportieren und importieren
 * Öffentlicher iCal-Feed zum Abonnieren (Titel, Termin, Ort, Absagen)
-* Eigene Rechte für das Plugin Members
+* Eigene Rollen für Trainer, Pressewart und Admin, Rechte auch über das Plugin Members
 
 == Installation ==
 
 1. Plugin hochladen und aktivieren.
 2. Unter FCS Judo → Einstellungen die Trainerrolle(n) festlegen.
-3. Rechte hbaes_fcsjudo_bearbeiten / hbaes_fcsjudo_lesen mit Members vergeben.
+3. Benutzern die Rollen „FCS Judo: Trainer“, „FCS Judo: Pressewart“ oder „FCS Judo: Admin“ geben.
 
 == Changelog ==
+
+= 2.3.0 =
+* Eigene Rollen „FCS Judo: Trainer“, „FCS Judo: Pressewart“ und „FCS Judo: Admin“, neues Recht hbaes_fcsjudo_verwalten für die Einstellungen.
+* Die Auswertung ist jetzt mit Leserecht sichtbar.
 
 = 2.2.0 =
 * Auswertung je Judoka und Saison (Kalenderjahr) im Backend, Saisonübersicht beim Judoka, WP-CLI fcs-judo auswertung.

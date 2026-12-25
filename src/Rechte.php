@@ -15,18 +15,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Rechte anlegen, beim Plugin Members als Gruppe registrieren und prüfen.
  *
- * Bearbeiten schließt Lesen ein. Administratoren bekommen beide Rechte bei der Aktivierung.
+ * Bearbeiten schließt Lesen ein, manage_options das Verwalten. Administratoren bekommen alle Rechte in Rollen::anlegen().
  */
 final class Rechte {
 
 	/** Turniere, Judoka und Ergebnisse anlegen, ändern, löschen. */
 	public const BEARBEITEN = 'hbaes_fcsjudo_bearbeiten';
 
-	/** Backend-Übersicht und Fotoeltern (Kontaktdaten) sehen. */
+	/** Backend-Übersicht, Fotoeltern (Kontaktdaten) und Auswertung (volle Namen) sehen. */
 	public const LESEN = 'hbaes_fcsjudo_lesen';
 
-	/** Einstellungen ändern. */
-	public const VERWALTEN = 'manage_options';
+	/** Einstellungen von FCS Judo ändern. */
+	public const VERWALTEN = 'hbaes_fcsjudo_verwalten';
+
+	/** Alle Rechte des Plugins. */
+	public const ALLE = array( self::BEARBEITEN, self::LESEN, self::VERWALTEN );
 
 	/** Gruppe in Members. */
 	private const GRUPPE = 'hbaes-fcsjudo';
@@ -39,32 +42,35 @@ final class Rechte {
 	public function registrieren(): void {
 		add_action( 'members_register_cap_groups', array( $this, 'members_gruppe' ) );
 		add_action( 'members_register_caps', array( $this, 'members_rechte' ) );
-		add_filter( 'user_has_cap', array( self::class, 'bearbeiten_schliesst_lesen_ein' ) );
+		add_filter( 'user_has_cap', array( self::class, 'ableiten' ) );
 	}
 
 	/**
-	 * Wer bearbeiten darf, darf auch lesen (Menü und Übersicht verlangen das Leserecht).
+	 * Wer bearbeiten darf, darf auch lesen (Menü und Übersicht verlangen das Leserecht). Wer WordPress verwalten darf,
+	 * darf auch die Einstellungen ändern, außer das Recht ist ausdrücklich verweigert.
 	 *
 	 * @param array<string, bool> $rechte Rechte des Benutzers.
 	 * @return array<string, bool>
 	 */
-	public static function bearbeiten_schliesst_lesen_ein( array $rechte ): array {
+	public static function ableiten( array $rechte ): array {
 		if ( ! empty( $rechte[ self::BEARBEITEN ] ) ) {
 			$rechte[ self::LESEN ] = true;
+		}
+		if ( ! empty( $rechte['manage_options'] ) && ! isset( $rechte[ self::VERWALTEN ] ) ) {
+			$rechte[ self::VERWALTEN ] = true;
 		}
 		return $rechte;
 	}
 
 	/**
-	 * Gibt Administratoren beide Rechte (Aktivierung).
+	 * Gibt Administratoren alle Rechte.
 	 *
 	 * @return void
 	 */
 	public static function administratoren_berechtigen(): void {
 		$rolle = get_role( 'administrator' );
 		if ( $rolle ) {
-			$rolle->add_cap( self::BEARBEITEN );
-			$rolle->add_cap( self::LESEN );
+			array_map( array( $rolle, 'add_cap' ), self::ALLE );
 		}
 	}
 
@@ -75,8 +81,7 @@ final class Rechte {
 	 */
 	public static function entfernen(): void {
 		foreach ( wp_roles()->role_objects as $rolle ) {
-			$rolle->remove_cap( self::BEARBEITEN );
-			$rolle->remove_cap( self::LESEN );
+			array_map( array( $rolle, 'remove_cap' ), self::ALLE );
 		}
 	}
 
@@ -137,7 +142,14 @@ final class Rechte {
 		members_register_cap(
 			self::LESEN,
 			array(
-				'label' => __( 'Turnierkalender im Backend und Fotoeltern sehen', 'hbaes-fcs-judo' ),
+				'label' => __( 'Turnierkalender, Fotoeltern und Auswertung im Backend sehen', 'hbaes-fcs-judo' ),
+				'group' => self::GRUPPE,
+			)
+		);
+		members_register_cap(
+			self::VERWALTEN,
+			array(
+				'label' => __( 'Einstellungen von FCS Judo ändern', 'hbaes-fcs-judo' ),
 				'group' => self::GRUPPE,
 			)
 		);

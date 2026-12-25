@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Medaillen und Kampfbilanz je Judoka und Saison. Zeigt volle Namen, deshalb nur mit Bearbeitungsrecht.
+ * Medaillen und Kampfbilanz je Judoka und Saison. Zeigt volle Namen, deshalb nur mit Leserecht (z. B. Pressewart).
+ * Links zur Stammliste nur mit Bearbeitungsrecht.
  */
 final class Auswertungsseite {
 
@@ -34,7 +35,7 @@ final class Auswertungsseite {
 	 * @return void
 	 */
 	public function anzeigen(): void {
-		if ( ! Rechte::darf_bearbeiten() ) {
+		if ( ! Rechte::darf_lesen() ) {
 			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-fcs-judo' ), '', array( 'response' => 403 ) );
 		}
 		$saisons = $this->auswertung->saisons();
@@ -44,7 +45,8 @@ final class Auswertungsseite {
 		if ( 0 !== $saison && ! in_array( $saison, $saisons, true ) ) {
 			$saison = $saisons[0] ?? 0;
 		}
-		$zeilen = $this->auswertung->je_judoka( $saison );
+		$zeilen          = $this->auswertung->je_judoka( $saison );
+		$darf_bearbeiten = Rechte::darf_bearbeiten();
 		?>
 		<div class="wrap hbaes-fcsjudo-admin">
 			<h1><?php esc_html_e( 'Auswertung', 'hbaes-fcs-judo' ); ?></h1>
@@ -75,7 +77,13 @@ final class Auswertungsseite {
 				<?php endif; ?>
 				<?php foreach ( $zeilen as $z ) : ?>
 					<tr>
-						<td><strong><a href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA, array( 'id' => $z['judoka_id'] ) ) ); ?>"><?php echo esc_html( $z['nachname'] . ', ' . $z['vorname'] ); ?></a></strong></td>
+						<td><strong>
+						<?php if ( $darf_bearbeiten ) : ?>
+							<a href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA, array( 'id' => $z['judoka_id'] ) ) ); ?>"><?php echo esc_html( $z['nachname'] . ', ' . $z['vorname'] ); ?></a>
+						<?php else : ?>
+							<?php echo esc_html( $z['nachname'] . ', ' . $z['vorname'] ); ?>
+						<?php endif; ?>
+						</strong></td>
 						<td><?php echo $z['jahrgang'] > 0 ? (int) $z['jahrgang'] : ''; ?></td>
 						<?php self::wertzellen( $z ); ?>
 					</tr>

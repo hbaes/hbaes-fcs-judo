@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Medaillen und Kampfbilanz. Eine Saison ist das Kalenderjahr, in dem das Turnier beginnt.
  *
  * Abgesagte und künftige Turniere zählen nicht (dort sind Judoka oft nur gemeldet). Prüft keine Rechte, das machen
- * die Aufrufer: Die Zeilen enthalten volle Namen.
+ * die Aufrufer: Die Zeilen enthalten volle Namen (mindestens Leserecht).
  */
 final class Auswertung {
 

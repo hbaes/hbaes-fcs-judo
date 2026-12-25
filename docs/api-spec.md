@@ -7,8 +7,8 @@
 | `hbaes-fcsjudo` | `hbaes_fcsjudo_lesen` | Übersicht: Monatskalender (`&monat=JJJJ-MM`), Liste (`&zeitraum=kommende|vergangene|alle`, `&s=`) |
 | `hbaes-fcsjudo-turnier` | `hbaes_fcsjudo_bearbeiten` | `&id=` bearbeiten, ohne id neu (`&datum=JJJJ-MM-TT` vorbelegt), `&tab=ergebnisse` |
 | `hbaes-fcsjudo-judoka` | `hbaes_fcsjudo_bearbeiten` | Stammliste, `&id=` bearbeiten |
-| `hbaes-fcsjudo-auswertung` | `hbaes_fcsjudo_bearbeiten` | `&saison=JJJJ` (0 = alle, Standard: neueste Saison mit Ergebnissen) |
-| `hbaes-fcsjudo-einstellungen` | `manage_options` | Einstellungen |
+| `hbaes-fcsjudo-auswertung` | `hbaes_fcsjudo_lesen` | `&saison=JJJJ` (0 = alle, Standard: neueste Saison mit Ergebnissen) |
+| `hbaes-fcsjudo-einstellungen` | `hbaes_fcsjudo_verwalten` | Einstellungen |
 
 ## admin-post-Aktionen
 

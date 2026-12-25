@@ -45,12 +45,14 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
   erhöhen** (wird bei `plugins_loaded` nachgezogen). Keine Fremdschlüssel: `Turniere::loeschen()` entfernt Trainer,
   Fotoeltern und Teilnahmen selbst. Kein `RENAME TABLE` (SQLite-Integration).
 - Dienste (`Turniere`, `Judoka`, `Ergebnisse`, `Auswertung`) prüfen **keine Rechte**, das machen Admin-Seiten (admin-post mit Nonce)
-  und Frontend. Rechte nur über `Rechte::darf_bearbeiten()` / `darf_lesen()`, Bearbeiten schließt Lesen ein
-  (Filter `user_has_cap`).
+  und Frontend. Rechte nur über `Rechte::darf_bearbeiten()` / `darf_lesen()`, Bearbeiten schließt Lesen ein,
+  `manage_options` das Verwalten (Filter `user_has_cap`).
 - Datenschutz, nicht aufweichen: Trainer nur mit Vornamen (`Trainer::vorname()`), Fotoeltern nur mit Leserecht und
   ohne Kontaktdaten im Frontend, Ergebnisse öffentlich nur mit `ergebnisse_oeffentlich` und im Namensformat der
   Einstellung (Standard „Vorname N.“). Der öffentliche iCal-Feed (`Ical`) enthält nur Titel, Termin, Ort und Absage.
-  Die `Auswertung` zeigt volle Namen und bleibt im Backend mit Bearbeitungsrecht.
+  Die `Auswertung` zeigt volle Namen und bleibt im Backend, mindestens mit Leserecht.
+- Rollen (`Rollen`: Trainer, Pressewart, Admin) werden einmalig angelegt und danach nie geändert. Neue Rollen oder Rechte
+  brauchen ein höheres `Rollen::VERSION`. Einstellungen verlangen `hbaes_fcsjudo_verwalten`, nicht `manage_options`.
 - Bereits zugeordnete Trainer bleiben beim Turnier, auch wenn sie die Trainerrolle verlieren (`trainer_setzen()`).
 - Admin-Formulare: Meldungen und Eingaben nach Fehlern laufen über `Admin\Meldungen` (Transient je Benutzer), nie als
   Text in der Adresse. Wiederholungszeilen (Fotoeltern, Teilnahmen) als `<template>` mit `__i__`, `assets/admin.js`
