@@ -238,4 +238,15 @@ $rest = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE tur
 	+ (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE turnier_id = %d', \Hbaes\FcsJudo\Schema::tabelle( 'turnier_trainer' ), $t1 ) );
 tk_pruefen( 0 === $rest, 'Trainer und Fotoeltern mitgelöscht', $rest );
 
+// Filter nach Art.
+$pokal = tk_turnier( 'Artfilter', '2031-07-01', array( 'art' => 'pokal' ) );
+tk_turnier( 'Artfilter 2', '2031-07-02', array( 'art' => 'liga' ) );
+$gefunden = $p->turniere->liste(
+	array(
+		'art'   => 'pokal',
+		'suche' => TK_PRAEFIX . 'Artfilter',
+	)
+);
+tk_pruefen( array( $pokal ) === array_column( $gefunden, 'id' ), 'Liste nach Art gefiltert', $gefunden );
+
 tk_ende();

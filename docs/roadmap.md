@@ -84,6 +84,12 @@
 
 - Turnierarten im Backend pflegbar (eigener Menüpunkt)
 
+## Erledigt (2.13.0, 2026-12-25)
+
+- Filter nach Turnierart in Turnierliste, Auswertung, Export, Blöcken, Shortcode und WP-CLI
+- Art im Kalenderblock, im Ergebnis-Export und im Veranstaltungskalender
+- Einstellung für den Google-Maps-Schlüssel, sonst automatisch aus Events Manager
+
 ## Offen / Ideen
 
 - Zurzeit keine.

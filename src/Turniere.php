@@ -191,6 +191,11 @@ final class Turniere {
 			$sql  .= ' AND status IN (' . implode( ',', array_fill( 0, count( $status ), '%s' ) ) . ')';
 			$werte = array_merge( $werte, $status );
 		}
+		$art = (string) ( $filter['art'] ?? '' );
+		if ( '' !== $art ) {
+			$sql    .= ' AND art = %s';
+			$werte[] = $art;
+		}
 		$suche = trim( (string) ( $filter['suche'] ?? '' ) );
 		if ( '' !== $suche ) {
 			$muster  = '%' . $wpdb->esc_like( $suche ) . '%';

@@ -66,6 +66,7 @@ final class Veranstaltungen {
 	public function registrieren(): void {
 		add_action( 'hbaes_fcsjudo_turnier_gespeichert', array( $this, 'bei_speichern' ) );
 		add_action( 'hbaes_fcsjudo_turnier_geloescht', array( $this, 'bei_loeschen' ) );
+		add_action( 'hbaes_fcsjudo_arten_umbenannt', array( $this, 'bei_umbenennung' ) );
 		add_action( Ortsdaten::HOOK, array( $this, 'orte_ergaenzen' ) );
 	}
 
@@ -165,6 +166,23 @@ final class Veranstaltungen {
 	public function bei_speichern( int $turnier_id ): void {
 		if ( $this->aktiv() ) {
 			$this->abgleichen( $turnier_id );
+		}
+	}
+
+	/**
+	 * Umbenannte Turnierarten auch in die Texte der Veranstaltungen übernehmen.
+	 *
+	 * @param string[] $arten Kürzel.
+	 * @return void
+	 */
+	public function bei_umbenennung( array $arten ): void {
+		if ( ! $this->aktiv() ) {
+			return;
+		}
+		foreach ( $arten as $art ) {
+			foreach ( $this->turniere->liste( array( 'art' => $art ) ) as $turnier ) {
+				$this->abgleichen( (int) $turnier['id'] );
+			}
 		}
 	}
 
@@ -448,6 +466,11 @@ final class Veranstaltungen {
 		if ( $t['ende'] && '' !== $t['uhrzeit'] ) {
 			/* translators: %s: Uhrzeit */
 			$absaetze[] = esc_html( sprintf( __( 'Beginn am ersten Tag: %s Uhr', 'hbaes-fcs-judo' ), $t['uhrzeit'] ) );
+		}
+		$art = Turniere::art_text( $t['art'] );
+		if ( '' !== $art ) {
+			/* translators: %s: Art des Turniers */
+			$absaetze[] = esc_html( sprintf( __( 'Art: %s', 'hbaes-fcs-judo' ), $art ) );
 		}
 		if ( '' !== $t['veranstalter'] ) {
 			/* translators: %s: Ausrichter */

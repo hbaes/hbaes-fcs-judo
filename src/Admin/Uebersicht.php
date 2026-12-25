@@ -51,6 +51,7 @@ final class Uebersicht {
 		if ( ! in_array( $zeitraum, array( 'kommende', 'vergangene', 'alle' ), true ) ) {
 			$zeitraum = 'kommende';
 		}
+		$art             = Artenseite::gewaehlt();
 		$darf_bearbeiten = Rechte::darf_bearbeiten();
 		?>
 		<div class="wrap hbaes-fcsjudo-admin">
@@ -71,10 +72,11 @@ final class Uebersicht {
 					<option value="vergangene" <?php selected( $zeitraum, 'vergangene' ); ?>><?php esc_html_e( 'Vergangene', 'hbaes-fcs-judo' ); ?></option>
 					<option value="alle" <?php selected( $zeitraum, 'alle' ); ?>><?php esc_html_e( 'Alle', 'hbaes-fcs-judo' ); ?></option>
 				</select>
+				<?php Artenseite::auswahlfeld( $art ); ?>
 				<input type="search" name="s" value="<?php echo esc_attr( $suche ); ?>" placeholder="<?php esc_attr_e( 'Turnier, Ort, Ausrichter', 'hbaes-fcs-judo' ); ?>">
 				<?php submit_button( __( 'Filtern', 'hbaes-fcs-judo' ), 'secondary', '', false ); ?>
 			</form>
-			<?php $this->tabelle( $zeitraum, $suche, $darf_bearbeiten ); ?>
+			<?php $this->tabelle( $zeitraum, $art, $suche, $darf_bearbeiten ); ?>
 		</div>
 		<?php
 	}
@@ -131,7 +133,7 @@ final class Uebersicht {
 							</span>
 							<?php
 							foreach ( $tag['turniere'] as $t ) :
-								$info = array_filter( array( $t['uhrzeit'], $t['ort'], Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ) ) );
+								$info = array_filter( array( Turniere::art_text( $t['art'] ), $t['uhrzeit'], $t['ort'], Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ) ) );
 								?>
 								<div class="eintrag status-<?php echo esc_attr( $t['status'] ); ?>" title="<?php echo esc_attr( implode( ' · ', $info ) ); ?>">
 									<?php if ( $darf_bearbeiten ) : ?>
@@ -155,12 +157,14 @@ final class Uebersicht {
 	 * Tabelle der Turniere.
 	 *
 	 * @param string $zeitraum        kommende, vergangene, alle.
+	 * @param string $art             Kürzel der Art, leer = alle.
 	 * @param string $suche           Suchtext.
 	 * @param bool   $darf_bearbeiten Aktionen anzeigen.
 	 * @return void
 	 */
-	private function tabelle( string $zeitraum, string $suche, bool $darf_bearbeiten ): void {
+	private function tabelle( string $zeitraum, string $art, string $suche, bool $darf_bearbeiten ): void {
 		$filter = array(
+			'art'    => $art,
 			'suche'  => $suche,
 			'anzahl' => 200,
 		);

@@ -85,7 +85,8 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
   einhalten (höchstens 1 Anfrage je Sekunde, jeder Ort nur einmal, Quellenangabe). In Tests alle HTTP-Anfragen abfangen.
 - Turnierarten (`Arten`, eigene Option): nie fest im Code abfragen, Turniere speichern nur das Kürzel. In Tests per
   `$GLOBALS['tk_arten']`.
-- Google Maps im Turnierformular lädt erst nach einem Klick. Schlüssel aus Events Manager, kein eigener.
+- Google Maps im Turnierformular lädt erst nach einem Klick. Schlüssel nur über `Einstellungen::maps_schluessel()`
+  (eigene Einstellung, sonst Events Manager).
 - Seite „Über“ (`Admin\Ueberseite`): neue Funktionen in `leistungen()` ergänzen. „Neu in Version …“ liest den obersten
   Changelog-Eintrag der `readme.txt`, er muss zur Version passen (`test_ueber.php`).
 - Eine neue Einstellung braucht einen Eintrag in `Einstellungen::STANDARD` und `bereinigen()`. Jeder Tab

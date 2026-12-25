@@ -26,6 +26,7 @@ $t1  = tk_turnier(
 	'Pokal; "Nord" & Süd',
 	'2001-03-14',
 	array(
+		'art'   => 'pokal',
 		'ende'  => '2001-03-15',
 		'ort'   => 'Pfaffenhofen',
 		'notiz' => 'Interne Notiz',
@@ -67,6 +68,7 @@ $soll = array(
 	'Beginn'         => '2001-03-14',
 	'Ende'           => '2001-03-15',
 	'Turnier'        => TK_PRAEFIX . 'Pokal; "Nord" & Süd',
+	'Art'            => 'Pokalturnier',
 	'Ort'            => 'Pfaffenhofen',
 	'Nachname'       => TK_PRAEFIX . 'Alpha',
 	'Vorname'        => 'Lea',
@@ -109,11 +111,17 @@ $mappe = $zip->getFromName( 'xl/workbook.xml' );
 $zip->close();
 wp_delete_file( $pfad );
 tk_pruefen( $gueltig, 'Alle Teile sind gültiges XML' );
-tk_pruefen( str_contains( $mappe, 'name="Ergebnisse"' ) && str_contains( $blatt, '<autoFilter ref="A1:O3"/>' ), 'Blattname und Filter' );
+tk_pruefen( str_contains( $mappe, 'name="Ergebnisse"' ) && str_contains( $blatt, '<autoFilter ref="A1:P3"/>' ), 'Blattname und Filter' );
 // 14.03.2001 ist in Excel der Tag 36964.
 tk_pruefen( str_contains( $blatt, '<c r="B2" s="2"><v>36964</v></c>' ) && str_contains( $blatt, '<c r="C2" s="2"><v>36965</v></c>' ), 'Datum als Datumswert' );
-tk_pruefen( str_contains( $blatt, '<c r="K2"><v>1</v></c>' ) && ! str_contains( $blatt, 'r="K3"' ), 'Platz als Zahl, sonst leer' );
+tk_pruefen( str_contains( $blatt, '<c r="L2"><v>1</v></c>' ) && ! str_contains( $blatt, 'r="L3"' ), 'Platz als Zahl, sonst leer' );
 tk_pruefen( str_contains( $blatt, '&quot;Nord&quot; &amp; Süd' ) && ! str_contains( $blatt, '&amp;amp;' ), 'Sonderzeichen einmal maskiert' );
+
+// Nach Art.
+$datei = $x->exportieren( 'csv', 0, 'pokal' );
+$namen = array_column( tk_csv( $datei['inhalt'] ), 'Turnier' );
+tk_pruefen( 'judo-ergebnisse-alle-pokal.csv' === $datei['dateiname'] && in_array( TK_PRAEFIX . 'Pokal; "Nord" & Süd', $namen, true ) && ! in_array( TK_PRAEFIX . 'Folgejahr', $namen, true ), 'Export nur einer Art', $namen );
+tk_pruefen( 'leer' === $x->exportieren( 'csv', 2001, 'liga' )->get_error_code(), 'Art ohne Ergebnisse' );
 
 // Fehler.
 tk_pruefen( 'leer' === $x->exportieren( 'csv', 1999 )->get_error_code(), 'Saison ohne Ergebnisse' );

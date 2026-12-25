@@ -30,6 +30,7 @@ final class Einstellungen {
 		'trainer_rollen'         => array( Rollen::TRAINER ),
 		'namensformat'           => 'vorname_initial',
 		'ergebnisse_oeffentlich' => false,
+		'maps_schluessel'        => '',
 		'mail_ergebnisse'        => true,
 		'mail_erinnerung'        => true,
 		'mail_vorab'             => true,
@@ -67,6 +68,25 @@ final class Einstellungen {
 	}
 
 	/**
+	 * Google-Maps-Schlüssel: der eigene, sonst der aus Events Manager.
+	 *
+	 * @return string Leer, wenn keiner hinterlegt ist.
+	 */
+	public function maps_schluessel(): string {
+		$eigener = (string) $this->wert( 'maps_schluessel' );
+		return '' !== $eigener ? $eigener : self::maps_schluessel_events_manager();
+	}
+
+	/**
+	 * Browser-Schlüssel für Google Maps aus den Einstellungen von Events Manager.
+	 *
+	 * @return string
+	 */
+	public static function maps_schluessel_events_manager(): string {
+		return trim( (string) get_option( 'dbem_google_maps_browser_key' ) );
+	}
+
+	/**
 	 * Bereinigt Eingaben aus dem Formular.
 	 *
 	 * @param array<string, mixed> $eingabe Rohwerte (bereits ohne Slashes).
@@ -85,6 +105,7 @@ final class Einstellungen {
 			'trainer_rollen'         => array_values( array_unique( $rollen ) ),
 			'namensformat'           => in_array( $format, self::NAMENSFORMATE, true ) ? $format : self::STANDARD['namensformat'],
 			'ergebnisse_oeffentlich' => ! empty( $eingabe['ergebnisse_oeffentlich'] ),
+			'maps_schluessel'        => substr( (string) preg_replace( '/[^A-Za-z0-9_-]/', '', (string) ( $eingabe['maps_schluessel'] ?? '' ) ), 0, 100 ),
 			'mail_ergebnisse'        => ! empty( $eingabe['mail_ergebnisse'] ),
 			'mail_erinnerung'        => ! empty( $eingabe['mail_erinnerung'] ),
 			'mail_vorab'             => ! empty( $eingabe['mail_vorab'] ),

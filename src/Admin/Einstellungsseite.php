@@ -154,6 +154,7 @@ final class Einstellungsseite {
 		$e      = $this->einstellungen->alle();
 		$rollen = wp_roles()->get_names();
 		asort( $rollen, SORT_NATURAL | SORT_FLAG_CASE );
+		$maps_em = Einstellungen::maps_schluessel_events_manager();
 		$formate = array(
 			'vorname_initial' => __( 'Vorname und Initial des Nachnamens (Anna M.)', 'hbaes-fcs-judo' ),
 			'vorname'         => __( 'Nur Vorname (Anna)', 'hbaes-fcs-judo' ),
@@ -202,10 +203,33 @@ final class Einstellungsseite {
 							/* translators: 1: Blockname, 2: Shortcode */
 							esc_html__( 'Einbinden über den Block „%1$s“ oder den Shortcode %2$s.', 'hbaes-fcs-judo' ),
 							esc_html__( 'FCS Judo Turnierkalender', 'hbaes-fcs-judo' ),
-							'<code>[' . esc_html( Frontend::SHORTCODE ) . ' ansicht="liste|monat" zeitraum="kommende|vergangene|alle" anzahl="10"]</code>'
+							'<code>[' . esc_html( Frontend::SHORTCODE ) . ' ansicht="liste|monat" zeitraum="kommende|vergangene|alle" anzahl="10" art="…"]</code>'
 						);
 						?>
 					</p>
+				</div>
+
+				<div class="hbaes-fcsjudo-karte">
+					<h2><?php esc_html_e( 'Google Maps', 'hbaes-fcs-judo' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<tr>
+							<th scope="row"><label for="fcsjudo-maps"><?php esc_html_e( 'API-Schlüssel', 'hbaes-fcs-judo' ); ?></label></th>
+							<td><input type="text" id="fcsjudo-maps" name="einstellungen[maps_schluessel]" value="<?php echo esc_attr( (string) $e['maps_schluessel'] ); ?>" maxlength="100" class="regular-text code" autocomplete="off" spellcheck="false">
+							<p class="description">
+								<?php
+								if ( '' !== $e['maps_schluessel'] ) {
+									esc_html_e( 'Der eigene Schlüssel wird verwendet. Leer lassen, um den Schlüssel aus Events Manager zu übernehmen.', 'hbaes-fcs-judo' );
+								} elseif ( '' !== $maps_em ) {
+									/* translators: %s: letzte vier Zeichen des Schlüssels */
+									echo esc_html( sprintf( __( 'Leer: Der Schlüssel aus Events Manager wird automatisch übernommen (endet auf „%s“).', 'hbaes-fcs-judo' ), substr( $maps_em, -4 ) ) );
+								} else {
+									esc_html_e( 'Kein Schlüssel vorhanden, auch nicht in Events Manager. Die Adresssuche beim Turnier ist deshalb ausgeblendet.', 'hbaes-fcs-judo' );
+								}
+								?>
+							</p>
+							<p class="description"><?php esc_html_e( 'Für die Adresssuche beim Turnier. Im Google-Projekt müssen „Maps JavaScript API“ und „Places API (New)“ aktiv sein. Der Schlüssel ist im Browser sichtbar, bitte bei Google auf die Adresse dieser Website beschränken.', 'hbaes-fcs-judo' ); ?></p></td>
+						</tr>
+					</table>
 				</div>
 
 				<div class="hbaes-fcsjudo-karte">

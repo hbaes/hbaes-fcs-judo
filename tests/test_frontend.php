@@ -165,6 +165,26 @@ tk_pruefen(
 	),
 	'Zeitraum wirkt'
 );
+// Filter nach Art: Block, Kalender (Liste und Monat) und Shortcode.
+$alle = array( 'anzahl' => 100 );
+tk_pruefen( str_contains( $block( $alle + array( 'art' => 'pokal' ) ), 'Halle Nord' ) && ! str_contains( $block( $alle + array( 'art' => 'liga' ) ), 'Halle Nord' ), 'Block „Judo-Turniere“ filtert nach Art' );
+tk_pruefen( str_contains( $p->frontend->html( $alle ), '<span class="hbaes-fcsjudo-art">Pokalturnier</span>' ), 'Kalenderliste zeigt die Art' );
+tk_pruefen( ! str_contains( $p->frontend->html( $alle + array( 'art' => 'liga' ) ), 'Halle Nord' ), 'Kalenderliste filtert nach Art' );
+$_GET['fcsjudo_monat'] = substr( $morgen, 0, 7 );
+$monat                 = $p->frontend->html( array( 'ansicht' => 'monat' ) );
+$monat_liga            = $p->frontend->html(
+	array(
+		'ansicht' => 'monat',
+		'art'     => 'liga',
+	)
+);
+unset( $_GET['fcsjudo_monat'] );
+tk_pruefen( str_contains( $monat, 'Pokalturnier · Halle Nord' ) && ! str_contains( $monat_liga, 'Halle Nord' ), 'Monatsansicht zeigt und filtert die Art' );
+tk_pruefen( str_contains( do_shortcode( '[fcs_judo_kalender anzahl="100" art="POKALturnier"]' ), 'Halle Nord' ) && ! str_contains( do_shortcode( '[fcs_judo_kalender anzahl="100" art="Quatsch"]' ), 'Halle Nord' ), 'Shortcode nimmt die Bezeichnung, Unbekanntes findet nichts' );
+do_action( 'enqueue_block_editor_assets' );
+$skript = implode( '', (array) wp_scripts()->get_data( 'hbaes-fcs-judo-turniere-editor-script', 'before' ) );
+tk_pruefen( str_contains( $skript, 'hbaesFcsjudoArten' ) && str_contains( $skript, 'Pokalturnier' ), 'Arten im Editor verfügbar', $skript );
+
 $kategorien = apply_filters( 'block_categories_all', array(), null );
 $kategorien = Frontend::kategorie_registrieren( $kategorien );
 tk_pruefen( 1 === count( array_keys( array_column( $kategorien, 'title' ), 'FC Schweitenkirchen', true ) ), 'Kategorie „FC Schweitenkirchen“ genau einmal', $kategorien );

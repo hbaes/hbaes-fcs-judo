@@ -74,6 +74,16 @@ tk_pruefen( ! str_contains( $ziel, 'tab=' ), 'Zurück zum Tab „Allgemein“', 
 tk_pruefen( 'vorname' === $gemerkt['namensformat'] && false === $gemerkt['ergebnisse_oeffentlich'] && array() === $gemerkt['trainer_rollen'], 'Allgemeine Felder gespeichert', $gemerkt );
 tk_pruefen( true === $gemerkt['mail_ergebnisse'] && false === $gemerkt['mail_erinnerung'] && true === $gemerkt['mail_vorab'] && 7 === $gemerkt['vorab_tage'], 'E-Mail-Felder unverändert', $gemerkt );
 
+// Google-Maps-Schlüssel: eigener, sonst aus Events Manager.
+add_filter( 'pre_option_dbem_google_maps_browser_key', static fn() => 'tktest-em-wxyz' );
+$absenden( array( 'einstellungen' => array( 'maps_schluessel' => ' AIza_Test-1"> ' ) ) );
+tk_pruefen( 'AIza_Test-1' === $gemerkt['maps_schluessel'], 'Schlüssel bereinigt gespeichert', $gemerkt['maps_schluessel'] );
+$GLOBALS['tk_einstellungen']['maps_schluessel'] = 'eigener';
+$absenden( array( 'tab' => 'mails' ) );
+tk_pruefen( 'eigener' === $gemerkt['maps_schluessel'] && 'eigener' === $p->einstellungen->maps_schluessel(), 'Eigener Schlüssel gilt, Tab „E-Mails“ ändert ihn nicht' );
+unset( $GLOBALS['tk_einstellungen']['maps_schluessel'] );
+tk_pruefen( 'tktest-em-wxyz' === $p->einstellungen->maps_schluessel(), 'Ohne eigenen der aus Events Manager' );
+
 $html      = static function ( string $tab ) use ( $seite ): string {
 	$_GET['tab'] = $tab;
 	ob_start();
@@ -84,5 +94,6 @@ $mails     = $html( 'mails' );
 $allgemein = $html( '' );
 tk_pruefen( str_contains( $mails, 'einstellungen[mail_vorab]' ) && ! str_contains( $mails, 'einstellungen[namensformat]' ), 'Tab „E-Mails“ zeigt nur E-Mail-Felder' );
 tk_pruefen( str_contains( $allgemein, 'einstellungen[namensformat]' ) && ! str_contains( $allgemein, 'einstellungen[mail_vorab]' ), 'Tab „Allgemein“ ohne E-Mail-Felder' );
+tk_pruefen( str_contains( $allgemein, 'endet auf „wxyz“' ) && ! str_contains( $allgemein, 'tktest-em' ), 'Übernommener Schlüssel nur mit den letzten Zeichen' );
 
 tk_ende();

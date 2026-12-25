@@ -51,7 +51,8 @@
 Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weiterleitung mit Meldung.
 
 Adresssuche mit Google Maps im Formular (`assets/admin.js`, `PlaceAutocompleteElement`): Google wird erst nach dem Klick auf den
-Knopf geladen, übernommen werden Name und Adresse. Schlüssel aus Events Manager (`dbem_google_maps_browser_key`), ohne ihn bleibt
+Knopf geladen, übernommen werden Name und Adresse. Schlüssel aus der Einstellung
+`maps_schluessel`, sonst aus Events Manager (`dbem_google_maps_browser_key`), ohne beide bleibt
 nur der Link „In Google Maps ansehen“. Im Google-Projekt müssen Maps JavaScript API und Places API (New) aktiv sein.
 
 ## Schutzregeln
@@ -79,7 +80,7 @@ nur der Link „In Google Maps ansehen“. Im Google-Projekt müssen Maps JavaSc
 
 ## Export der Ergebnisse
 
-- Eine Zeile je Teilnahme, gewertet wie die Auswertung: Saison, Beginn, Ende, Turnier, Ort, Nachname, Vorname, Jahrgang,
+- Eine Zeile je Teilnahme, gewertet wie die Auswertung: Saison, Beginn, Ende, Turnier, Art, Ort, Nachname, Vorname, Jahrgang,
   Altersklasse, Gewichtsklasse, Platz, Siege, Niederlagen, Wettbewerb (Einzel/Mannschaft), Mannschaft.
   Bei Mannschaften eine Zeile je Kämpfer, Platz = Platz der Mannschaft. Ohne Platzierung ist Platz leer.
 - Keine Trainer, Fotoeltern, Notizen und Bemerkungen (die Dateien werden weitergegeben).
@@ -138,7 +139,7 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 - Nur Turnier → Veranstaltung, anfangs ausgeschaltet. Auslöser: Speichern oder Schließen eines Turniers im Backend (Hook
   `hbaes_fcsjudo_turnier_gespeichert`), Löschen (`hbaes_fcsjudo_turnier_geloescht`), „Speichern und abgleichen“ und WP-CLI.
 - Zuordnung über das Metafeld `_hbaes_fcsjudo_turnier_id` am Beitrag, keine Schemaänderung.
-- Übertragen: Titel, Termin, Ort, Ausrichter, Ausschreibung, Absage („Abgesagt: “ im Titel, Hinweis im Text, Status von Events
+- Übertragen: Titel, Termin, Ort, Art (im Text, nach einer Umbenennung aktualisiert), Ausrichter, Ausschreibung, Absage („Abgesagt: “ im Titel, Hinweis im Text, Status von Events
   Manager). Keine Trainer, Eltern, Judoka, Ergebnisse und Notizen.
 - Events Manager zeigt Absagen in Listen und Kalender nur mit der Option `dbem_events_include_status_cancelled`. Sie gilt für die
   ganze Website, deshalb nur ein Hinweis im Tab (`absagen_ausgeblendet()`), keine Änderung.
@@ -206,7 +207,7 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 
 - `hbaes_fcsjudo_einstellungen`: `trainer_rollen` (string[]), `namensformat` (`vorname_initial|vorname|voll`),
   `mail_ergebnisse`, `mail_erinnerung`, `mail_vorab` (bool), `vorab_tage` (1–14),
-  `ergebnisse_oeffentlich` (bool).
+  `ergebnisse_oeffentlich` (bool), `maps_schluessel` (leer = aus Events Manager).
 - `hbaes_fcsjudo_arten`: Turnierarten Kürzel => Bezeichnung in ihrer Reihenfolge. Fehlt die Option, gelten sechs mitgelieferte. Kürzel
   ändern sich nie, verwendete Arten lassen sich nicht löschen.
 - `hbaes_fcsjudo_veranstaltungen`: `aktiv` (bool), `kategorie` (Term-ID, 0 = „Judo“), `ortsdaten` (bool).

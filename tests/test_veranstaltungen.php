@@ -51,11 +51,15 @@ rmdir( $quelle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_
 
 $v = new Veranstaltungen( $p->turniere, $bilder );
 
+// Eigene Testart, damit eine Umbenennung nur Testturniere trifft.
+$GLOBALS['tk_arten'] = array( 'tktestart' => 'Testart' );
+
 // Ausgeschaltet passiert nichts.
 $id = tk_turnier(
 	'pokal',
 	'2031-05-10',
 	array(
+		'art'          => 'tktestart',
 		'uhrzeit'      => '09:30',
 		'ort'          => 'tktest_Halle',
 		'adresse'      => 'Hauptstraße 1, 85301 Schweitenkirchen',
@@ -100,6 +104,10 @@ tk_pruefen( 'tktest_Halle' === $ort->location_name && 'Schweitenkirchen' === $or
 $inhalt = get_post_field( 'post_content', $post );
 tk_pruefen( str_contains( $inhalt, 'Testverein' ) && str_contains( $inhalt, 'https://example.test/info' ), 'Ausrichter und Ausschreibung im Text', $inhalt );
 tk_pruefen( ! preg_match( '/GEHEIM|Tina|Erika|0815/', $inhalt . wp_json_encode( get_post_meta( $post ) ) ), 'Keine Notiz, Trainer oder Eltern' );
+tk_pruefen( str_contains( $inhalt, '<p>Art: Testart</p>' ), 'Art im Text', $inhalt );
+$p->arten->speichern( array( 'tktestart' => array( 'name' => 'Umbenannt' ) ) );
+clean_post_cache( $post );
+tk_pruefen( str_contains( get_post_field( 'post_content', $post ), '<p>Art: Umbenannt</p>' ), 'Umbenannte Art kommt in der Veranstaltung an', get_post_field( 'post_content', $post ) );
 $terme = wp_get_object_terms( $post, EM_TAXONOMY_CATEGORY, array( 'fields' => 'names' ) );
 tk_pruefen( array( 'Judo' ) === $terme, 'Kategorie „Judo“', $terme );
 $tags = wp_get_object_terms( $post, EM_TAXONOMY_TAG, array( 'fields' => 'names' ) );

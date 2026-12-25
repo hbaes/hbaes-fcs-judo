@@ -7,6 +7,7 @@
 
 namespace Hbaes\FcsJudo\Admin;
 
+use Hbaes\FcsJudo\Einstellungen;
 use Hbaes\FcsJudo\Rechte;
 
 // Direkten Aufruf der Datei verhindern.
@@ -125,13 +126,13 @@ final class Menue {
 	}
 
 	/**
-	 * Browser-Schlüssel für Google Maps aus den Einstellungen von Events Manager.
+	 * Browser-Schlüssel für Google Maps (eigene Einstellung, sonst aus Events Manager).
 	 *
 	 * Nur für Benutzer, die Turniere bearbeiten.
 	 *
 	 * @return string Leer, wenn keiner hinterlegt ist.
 	 */
 	public static function maps_schluessel(): string {
-		return Rechte::darf_bearbeiten() ? trim( (string) get_option( 'dbem_google_maps_browser_key' ) ) : '';
+		return Rechte::darf_bearbeiten() ? ( new Einstellungen() )->maps_schluessel() : '';
 	}
 }

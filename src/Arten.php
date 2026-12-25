@@ -67,6 +67,27 @@ final class Arten {
 	}
 
 	/**
+	 * Kürzel zu einem Kürzel oder einer Bezeichnung (Filter in Block, Shortcode und WP-CLI).
+	 *
+	 * @param string $text Kürzel oder Bezeichnung, Groß-/Kleinschreibung der Bezeichnung egal.
+	 * @return string Leer ohne Angabe. Unbekanntes bleibt unverändert, der Filter findet dann nichts.
+	 */
+	public static function kuerzel( string $text ): string {
+		$text  = trim( $text );
+		$arten = self::alle();
+		if ( '' === $text || isset( $arten[ $text ] ) ) {
+			return $text;
+		}
+		$klein = mb_strtolower( $text );
+		foreach ( $arten as $kuerzel => $name ) {
+			if ( mb_strtolower( $name ) === $klein ) {
+				return (string) $kuerzel;
+			}
+		}
+		return $text;
+	}
+
+	/**
 	 * Zahl der Turniere je Art.
 	 *
 	 * @return array<string, int> Kürzel => Anzahl, nur benutzte Arten.
@@ -138,7 +159,16 @@ final class Arten {
 			$klein[ $vergleich ] = true;
 			$arten[ $z[1] ]      = $z[2];
 		}
+		$umbenannt = array_keys( array_diff_assoc( array_intersect_key( $arten, self::alle() ), self::alle() ) );
 		update_option( self::OPTION, $arten );
+		if ( $umbenannt ) {
+			/**
+			 * Arten wurden umbenannt.
+			 *
+			 * @param string[] $umbenannt Kürzel der umbenannten Arten.
+			 */
+			do_action( 'hbaes_fcsjudo_arten_umbenannt', $umbenannt );
+		}
 		return true;
 	}
 

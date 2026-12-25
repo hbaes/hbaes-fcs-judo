@@ -4,11 +4,11 @@
 
 | Slug | Recht | Inhalt |
 |---|---|---|
-| `hbaes-fcsjudo` | `hbaes_fcsjudo_lesen` | Übersicht: Monatskalender (`&monat=JJJJ-MM`), Liste (`&zeitraum=kommende|vergangene|alle`, `&s=`) |
+| `hbaes-fcsjudo` | `hbaes_fcsjudo_lesen` | Übersicht: Monatskalender (`&monat=JJJJ-MM`), Liste (`&zeitraum=kommende|vergangene|alle`, `&art=<kürzel>`, `&s=`) |
 | `hbaes-fcsjudo-turnier` | `hbaes_fcsjudo_bearbeiten` | `&id=` bearbeiten, ohne id neu (`&datum=JJJJ-MM-TT` vorbelegt), `&tab=ergebnisse` |
 | `hbaes-fcsjudo-judoka` | `hbaes_fcsjudo_bearbeiten` | Stammliste, `&id=` bearbeiten |
 | `hbaes-fcsjudo-arten` | `hbaes_fcsjudo_bearbeiten` | Turnierarten |
-| `hbaes-fcsjudo-auswertung` | `hbaes_fcsjudo_lesen` | `&saison=JJJJ` (0 = alle, Standard: neueste Saison mit Ergebnissen) |
+| `hbaes-fcsjudo-auswertung` | `hbaes_fcsjudo_lesen` | `&saison=JJJJ` (0 = alle, Standard: neueste Saison mit Ergebnissen), `&art=<kürzel>` |
 | `hbaes-fcsjudo-einstellungen` | `hbaes_fcsjudo_verwalten` | Einstellungen, `&tab=mails` E-Mails, `&tab=veranstaltungen` Abgleich mit Events Manager |
 | `hbaes-fcsjudo-ueber` | `hbaes_fcsjudo_lesen` | Über das Plugin |
 
@@ -25,8 +25,8 @@
 | `hbaes_fcsjudo_arten_speichern` | POST | `arten[<kürzel>][name|platz|loeschen]`, `neue[i][name|platz]` |
 | `hbaes_fcsjudo_judoka_export` | POST | `format` (`csv|xlsx|json|xml`), `nur_aktive` → Datei-Download |
 | `hbaes_fcsjudo_judoka_import` | POST (multipart) | `datei`, `probelauf` → Meldung mit Zählung und bis zu 20 Fehlerzeilen |
-| `hbaes_fcsjudo_ergebnisse_export` | POST | `saison` (0 = alle), `format` (`xlsx|csv`) → Datei-Download |
-| `hbaes_fcsjudo_einstellungen_speichern` | POST | `tab` (`mails` oder leer, nur Felder dieses Tabs werden geändert), `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich|mail_ergebnisse|mail_erinnerung|mail_vorab|vorab_tage` |
+| `hbaes_fcsjudo_ergebnisse_export` | POST | `saison` (0 = alle), `art` (Kürzel, leer = alle), `format` (`xlsx|csv`) → Datei-Download |
+| `hbaes_fcsjudo_einstellungen_speichern` | POST | `tab` (`mails` oder leer, nur Felder dieses Tabs werden geändert), `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich|maps_schluessel|mail_ergebnisse|mail_erinnerung|mail_vorab|vorab_tage` |
 | `hbaes_fcsjudo_veranstaltungen` | POST | `schritt` (`speichern|bilder|entfernen`), `veranstaltungen[aktiv|kategorie|ortsdaten]` |
 
 POST-Aktionen nutzen die Nonce mit dem Namen der Aktion (`_wpnonce`).
@@ -34,14 +34,14 @@ POST-Aktionen nutzen die Nonce mit dem Namen der Aktion (`_wpnonce`).
 ## Frontend
 
 **Block** `hbaes-fcs-judo/kalender` (dynamisch, `render.php`). Attribute:
-`ansicht` (`liste|monat`), `zeitraum` (`kommende|vergangene|alle`, nur Liste), `anzahl` (1–100), `ergebnisse` (bool),
+`ansicht` (`liste|monat`), `zeitraum` (`kommende|vergangene|alle`, nur Liste), `anzahl` (1–100), `art` (Kürzel, leer = alle), `ergebnisse` (bool),
 `trainer` (bool), `abo` (bool, Links zum iCal-Feed).
 
 **Block** `hbaes-fcs-judo/turniere` („Judo-Turniere“, dynamisch): Tabelle Datum/Uhrzeit, Turnier, Art, Ort, Trainer.
-Attribute `zeitraum`, `anzahl` wie oben. Beide Blöcke stehen in der Kategorie `fc-schweitenkirchen`.
+Attribute `zeitraum`, `anzahl`, `art` wie oben. Beide Blöcke stehen in der Kategorie `fc-schweitenkirchen`.
 
 **Shortcode** `[fcs_judo_kalender ansicht="liste" zeitraum="kommende" anzahl="10" ergebnisse="1" trainer="1" abo="1"]`
-(`0|false|nein|no` schaltet aus).
+(`0|false|nein|no` schaltet aus). `art="Pokalturnier"` filtert nach Bezeichnung oder Kürzel.
 
 Monatsnavigation über GET-Parameter `fcsjudo_monat=JJJJ-MM`.
 
@@ -51,10 +51,10 @@ mit `webcal://`.
 ## WP-CLI
 
 ```powershell
-studio wp fcs-judo liste [--von=JJJJ-MM-TT] [--bis=JJJJ-MM-TT] [--format=table|csv|json]
+studio wp fcs-judo liste [--von=JJJJ-MM-TT] [--bis=JJJJ-MM-TT] [--art=<art>] [--format=table|csv|json]
 studio wp fcs-judo ergebnisse <id> [--format=…]
-studio wp fcs-judo auswertung [<jahr>] [--format=…]   # ohne Jahr alle Saisons
-studio wp fcs-judo ergebnisse-export [<jahr>] [--format=csv|xlsx] [--datei=<pfad>]   # xlsx nur mit --datei
+studio wp fcs-judo auswertung [<jahr>] [--art=<art>] [--format=…]   # ohne Jahr alle Saisons
+studio wp fcs-judo ergebnisse-export [<jahr>] [--art=<art>] [--format=csv|xlsx] [--datei=<pfad>]   # xlsx nur mit --datei
 studio wp fcs-judo veranstaltungen   # alle Turniere nach Events Manager übertragen
 studio wp fcs-judo judoka [--aktiv] [--format=…]
 studio wp fcs-judo judoka-export [--format=csv|xlsx|json|xml] [--datei=<pfad>] [--aktiv]   # xlsx nur mit --datei
@@ -69,24 +69,25 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
 | `hbaes_fcsjudo_ortsdaten` | Cron (einmalig, bei Bedarf) | – |
 | `hbaes_fcsjudo_turnier_gespeichert` | Action | `int $turnier_id`, `bool $neu` |
 | `hbaes_fcsjudo_turnier_geloescht` | Action | `int $turnier_id` |
+| `hbaes_fcsjudo_arten_umbenannt` | Action | `string[] $kuerzel` |
 | `hbaes_fcsjudo_ergebnisse_gespeichert` | Action | `int $turnier_id`, `int $anzahl` (Einzel), `int $mannschaften` |
 
 ## PHP-Dienste (`Plugin::instanz()->…`)
 
 - `turniere`: `speichern( int $id, array $eingabe ): int|WP_Error`, `holen()`, `liste( array $filter )`
-  (`von`, `bis`, `status[]`, `suche`, `absteigend`, `anzahl`), `loeschen()`, `trainer_setzen()`, `trainer()`,
+  (`von`, `bis`, `status[]`, `art`, `suche`, `absteigend`, `anzahl`), `loeschen()`, `trainer_setzen()`, `trainer()`,
   `trainer_fuer()`, `fotoeltern_setzen()`, `fotoeltern()`, `fotoeltern_fuer()`; statisch `bereinigen()`,
   `termin_text()`, `trainer_namen()`, `status_text()`, `art_text()`, `datum_gueltig()`.
 - `arten`: `verwendung(): array` (Kürzel => Anzahl), `speichern( array $vorhandene, array $neue ): true|WP_Error`; statisch
-  `alle()` (Kürzel => Bezeichnung), `standard()`, `text()`.
+  `alle()` (Kürzel => Bezeichnung), `standard()`, `text()`, `kuerzel()` (aus Kürzel oder Bezeichnung).
 - `judoka`: `liste( bool $nur_aktive )`, `holen()`, `speichern()`, `loeschen(): true|WP_Error`; statisch `name()`.
 - `ergebnisse`: `teilnahmen( $turnier_id )`, `fuer_judoka()`, `setzen()`, `mannschaften( $turnier_id )`,
   `mannschaften_setzen(): int`, `medaillen( int[] )`, `hat_ergebnis( $turnier_id ): bool`; statisch `medaillen_text()`, `platz_text()`, `teilnahme_text()`, `medaille()`,
   `mannschaften_loeschen()`.
-- `auswertung`: `saisons(): int[]`, `je_judoka( int $saison = 0 )`, `je_saison( int $judoka_id )` (Jahr => Zählung),
-  `teilnahmen( int $saison = 0, int $judoka_id = 0 )`; statisch
+- `auswertung`: `saisons(): int[]`, `je_judoka( int $saison = 0, string $art = '' )`, `je_saison( int $judoka_id )` (Jahr => Zählung),
+  `teilnahmen( int $saison = 0, int $judoka_id = 0, string $art = '' )`; statisch
   `summe()`, `siegquote(): ?int`, `siegquote_text()`.
-- `ergebnis_export`: `exportieren( string $format, int $saison = 0 ): array{inhalt, mime, dateiname}|WP_Error`
+- `ergebnis_export`: `exportieren( string $format, int $saison = 0, string $art = '' ): array{inhalt, mime, dateiname}|WP_Error`
   (Fehler `format`, `leer`, `xlsx`).
 - `pressemail`: `empfaenger(): string[]`, `meldereif( int $turnier_id ): bool`,
   `senden( int $turnier_id ): array{gesendet, fehler}`, `ergebnisse_aktiv(): bool`, `vorab_faellige()`,

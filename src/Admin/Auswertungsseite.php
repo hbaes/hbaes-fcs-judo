@@ -7,6 +7,7 @@
 
 namespace Hbaes\FcsJudo\Admin;
 
+use Hbaes\FcsJudo\Arten;
 use Hbaes\FcsJudo\Auswertung;
 use Hbaes\FcsJudo\ErgebnisExport;
 use Hbaes\FcsJudo\Rechte;
@@ -57,9 +58,11 @@ final class Auswertungsseite {
 		check_admin_referer( self::AKTION_EXPORT );
 		$saison = isset( $_POST['saison'] ) ? absint( $_POST['saison'] ) : 0;
 		$format = isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : 'xlsx';
-		$datei  = $this->export->exportieren( $format, $saison );
+		$art    = isset( $_POST['art'] ) ? sanitize_text_field( wp_unslash( $_POST['art'] ) ) : '';
+		$datei  = $this->export->exportieren( $format, $saison, $art );
 		if ( is_wp_error( $datei ) ) {
-			Meldungen::weiterleiten( Menue::url( Menue::SEITE_AUSWERTUNG, array( 'saison' => $saison ) ), $datei->get_error_message(), false );
+			$param = array_filter( array( 'art' => rawurlencode( $art ) ) ) + array( 'saison' => $saison );
+			Meldungen::weiterleiten( Menue::url( Menue::SEITE_AUSWERTUNG, $param ), $datei->get_error_message(), false );
 		}
 		Download::senden( $datei );
 	}
@@ -80,7 +83,8 @@ final class Auswertungsseite {
 		if ( 0 !== $saison && ! in_array( $saison, $saisons, true ) ) {
 			$saison = $saisons[0] ?? 0;
 		}
-		$zeilen          = $this->auswertung->je_judoka( $saison );
+		$art             = Artenseite::gewaehlt();
+		$zeilen          = $this->auswertung->je_judoka( $saison, $art );
 		$darf_bearbeiten = Rechte::darf_bearbeiten();
 		?>
 		<div class="wrap hbaes-fcsjudo-admin">
@@ -99,6 +103,7 @@ final class Auswertungsseite {
 					<?php endforeach; ?>
 					<option value="0" <?php selected( $saison, 0 ); ?>><?php esc_html_e( 'Alle Saisons', 'hbaes-fcs-judo' ); ?></option>
 				</select>
+				<?php Artenseite::auswahlfeld( $art ); ?>
 				<?php submit_button( __( 'Anzeigen', 'hbaes-fcs-judo' ), 'secondary', '', false ); ?>
 			</form>
 			<table class="widefat striped hbaes-fcsjudo-auswertung">
@@ -109,7 +114,7 @@ final class Auswertungsseite {
 				</tr></thead>
 				<tbody>
 				<?php if ( ! $zeilen ) : ?>
-					<tr><td colspan="10"><?php esc_html_e( 'Noch keine Ergebnisse erfasst.', 'hbaes-fcs-judo' ); ?></td></tr>
+					<tr><td colspan="10"><?php echo '' !== $art ? esc_html__( 'Keine Ergebnisse für diese Auswahl.', 'hbaes-fcs-judo' ) : esc_html__( 'Noch keine Ergebnisse erfasst.', 'hbaes-fcs-judo' ); ?></td></tr>
 				<?php endif; ?>
 				<?php foreach ( $zeilen as $z ) : ?>
 					<tr>
@@ -140,7 +145,7 @@ final class Auswertungsseite {
 			<p class="description"><?php esc_html_e( 'Eine Saison ist das Kalenderjahr, in dem das Turnier beginnt. Abgesagte und künftige Turniere zählen nicht. Gold, Silber und Bronze stehen für Einzelstarts, Medaillen mit einer Mannschaft zählen als Team-Medaillen. Wer im Einzel und in der Mannschaft startet, hat zwei Teilnahmen. Die Siegquote berücksichtigt nur eingetragene Siege und Niederlagen.', 'hbaes-fcs-judo' ); ?></p>
 			<?php
 			if ( $darf_bearbeiten && $zeilen ) {
-				self::export_formular( $saison );
+				self::export_formular( $saison, $art );
 			}
 			?>
 		</div>
@@ -148,22 +153,25 @@ final class Auswertungsseite {
 	}
 
 	/**
-	 * Formular für den Export der angezeigten Saison.
+	 * Formular für den Export der angezeigten Auswahl.
 	 *
-	 * @param int $saison Kalenderjahr, 0 = alle Saisons.
+	 * @param int    $saison Kalenderjahr, 0 = alle Saisons.
+	 * @param string $art    Kürzel der Turnierart, leer = alle.
 	 * @return void
 	 */
-	private static function export_formular( int $saison ): void {
+	private static function export_formular( int $saison, string $art ): void {
 		?>
 		<h2><?php esc_html_e( 'Ergebnisse exportieren', 'hbaes-fcs-judo' ); ?></h2>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hbaes-fcsjudo-austausch">
 			<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION_EXPORT ); ?>">
 			<input type="hidden" name="saison" value="<?php echo (int) $saison; ?>">
+			<input type="hidden" name="art" value="<?php echo esc_attr( $art ); ?>">
 			<?php wp_nonce_field( self::AKTION_EXPORT ); ?>
 			<span>
 				<?php
 				/* translators: %d: Kalenderjahr */
 				echo esc_html( $saison > 0 ? sprintf( __( 'Saison %d', 'hbaes-fcs-judo' ), $saison ) : __( 'Alle Saisons', 'hbaes-fcs-judo' ) );
+				echo '' !== $art ? esc_html( ', ' . Arten::text( $art ) ) : '';
 				?>
 			</span>
 			<select name="format" aria-label="<?php esc_attr_e( 'Format', 'hbaes-fcs-judo' ); ?>">
@@ -172,7 +180,7 @@ final class Auswertungsseite {
 			</select>
 			<?php submit_button( __( 'Herunterladen', 'hbaes-fcs-judo' ), 'secondary', 'submit', false ); ?>
 		</form>
-		<p class="description"><?php esc_html_e( 'Eine Zeile je Teilnahme mit Turnier, Termin, Judoka, Klassen, Platz, Siegen und Niederlagen, bei Mannschaften je Kämpfer mit dem Platz der Mannschaft. Die Datei enthält volle Namen, bitte nur vereinsintern weitergeben.', 'hbaes-fcs-judo' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Eine Zeile je Teilnahme mit Turnier, Art, Termin, Judoka, Klassen, Platz, Siegen und Niederlagen, bei Mannschaften je Kämpfer mit dem Platz der Mannschaft. Die Datei enthält volle Namen, bitte nur vereinsintern weitergeben.', 'hbaes-fcs-judo' ); ?></p>
 		<?php
 	}
 

@@ -148,6 +148,34 @@ final class Artenseite {
 	}
 
 	/**
+	 * Im Filter gewählte Art (GET-Parameter art).
+	 *
+	 * @return string Kürzel, leer ohne Auswahl oder bei unbekannter Art.
+	 */
+	public static function gewaehlt(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nur Anzeige und Filter.
+		$art = isset( $_GET['art'] ) ? sanitize_text_field( wp_unslash( $_GET['art'] ) ) : '';
+		return '' !== Arten::text( $art ) ? $art : '';
+	}
+
+	/**
+	 * Auswahlfeld „Alle Arten“ für die Filter in Turnierliste und Auswertung.
+	 *
+	 * @param string $aktuell Gewähltes Kürzel.
+	 * @return void
+	 */
+	public static function auswahlfeld( string $aktuell ): void {
+		?>
+		<select name="art" aria-label="<?php esc_attr_e( 'Art', 'hbaes-fcs-judo' ); ?>">
+			<option value=""><?php esc_html_e( 'Alle Arten', 'hbaes-fcs-judo' ); ?></option>
+			<?php foreach ( Arten::alle() as $kuerzel => $name ) : ?>
+				<option value="<?php echo esc_attr( $kuerzel ); ?>" <?php selected( $aktuell, $kuerzel ); ?>><?php echo esc_html( $name ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<?php
+	}
+
+	/**
 	 * Beschriftung eines Feldes für Screenreader.
 	 *
 	 * @param string $feld Spalte.

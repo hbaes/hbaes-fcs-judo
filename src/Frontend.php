@@ -33,6 +33,7 @@ final class Frontend {
 		'ansicht'    => 'liste',
 		'zeitraum'   => 'kommende',
 		'anzahl'     => 10,
+		'art'        => '',
 		'ergebnisse' => true,
 		'trainer'    => true,
 		'abo'        => true,
@@ -59,6 +60,7 @@ final class Frontend {
 	 */
 	public function registrieren(): void {
 		add_action( 'init', array( $this, 'block_registrieren' ) );
+		add_action( 'enqueue_block_editor_assets', array( self::class, 'arten_fuer_editor' ) );
 		add_filter( 'block_categories_all', array( self::class, 'kategorie_registrieren' ) );
 		add_shortcode( self::SHORTCODE, array( $this, 'shortcode' ) );
 	}
@@ -72,6 +74,25 @@ final class Frontend {
 		wp_register_style( 'hbaes-fcsjudo-frontend', HBAES_FCSJUDO_URL . 'assets/frontend.css', array(), HBAES_FCSJUDO_VERSION );
 		register_block_type( HBAES_FCSJUDO_DIR . 'blocks/kalender' );
 		register_block_type( HBAES_FCSJUDO_DIR . 'blocks/turniere' );
+	}
+
+	/**
+	 * Stellt den Editor-Skripten beider Blöcke die Turnierarten für die Auswahl bereit.
+	 *
+	 * @return void
+	 */
+	public static function arten_fuer_editor(): void {
+		$arten = array();
+		foreach ( Arten::alle() as $kuerzel => $name ) {
+			$arten[] = array(
+				'value' => $kuerzel,
+				'label' => wp_specialchars_decode( $name, ENT_QUOTES ),
+			);
+		}
+		$skript = 'window.hbaesFcsjudoArten = ' . wp_json_encode( $arten, JSON_HEX_TAG | JSON_HEX_AMP ) . ';';
+		foreach ( array( 'hbaes-fcs-judo/kalender', 'hbaes-fcs-judo/turniere' ) as $block ) {
+			wp_add_inline_script( generate_block_asset_handle( $block, 'editorScript' ), $skript, 'before' );
+		}
 	}
 
 	/**
@@ -93,7 +114,7 @@ final class Frontend {
 
 	/**
 	 * Shortcode [fcs_judo_kalender ansicht="liste|monat" zeitraum="kommende|vergangene|alle" anzahl="10"
-	 * ergebnisse="1" trainer="1" abo="1"].
+	 * art="Pokalturnier" ergebnisse="1" trainer="1" abo="1"]. Art: Bezeichnung oder Kürzel, leer = alle.
 	 *
 	 * @param array<string, string>|string $atts Attribute.
 	 * @return string
@@ -104,6 +125,7 @@ final class Frontend {
 				'ansicht'    => self::STANDARD['ansicht'],
 				'zeitraum'   => self::STANDARD['zeitraum'],
 				'anzahl'     => (string) self::STANDARD['anzahl'],
+				'art'        => '',
 				'ergebnisse' => '1',
 				'trainer'    => '1',
 				'abo'        => '1',
@@ -116,6 +138,7 @@ final class Frontend {
 				'ansicht'    => $atts['ansicht'],
 				'zeitraum'   => $atts['zeitraum'],
 				'anzahl'     => (int) $atts['anzahl'],
+				'art'        => $atts['art'],
 				'ergebnisse' => ! in_array( strtolower( (string) $atts['ergebnisse'] ), array( '0', 'false', 'nein', 'no' ), true ),
 				'trainer'    => ! in_array( strtolower( (string) $atts['trainer'] ), array( '0', 'false', 'nein', 'no' ), true ),
 				'abo'        => ! in_array( strtolower( (string) $atts['abo'] ), array( '0', 'false', 'nein', 'no' ), true ),
@@ -127,7 +150,7 @@ final class Frontend {
 	 * Bereinigt die Attribute.
 	 *
 	 * @param array<string, mixed> $attribute Rohwerte.
-	 * @return array{ansicht:string, zeitraum:string, anzahl:int, ergebnisse:bool, trainer:bool, abo:bool}
+	 * @return array{ansicht:string, zeitraum:string, anzahl:int, art:string, ergebnisse:bool, trainer:bool, abo:bool}
 	 */
 	public static function attribute( array $attribute ): array {
 		$a = array_merge( self::STANDARD, $attribute );
@@ -135,6 +158,7 @@ final class Frontend {
 			'ansicht'    => in_array( $a['ansicht'], array( 'liste', 'monat' ), true ) ? $a['ansicht'] : 'liste',
 			'zeitraum'   => in_array( $a['zeitraum'], array( 'kommende', 'vergangene', 'alle' ), true ) ? $a['zeitraum'] : 'kommende',
 			'anzahl'     => max( 1, min( 100, (int) $a['anzahl'] ) ),
+			'art'        => is_scalar( $a['art'] ) ? Arten::kuerzel( (string) $a['art'] ) : '',
 			'ergebnisse' => (bool) $a['ergebnisse'],
 			'trainer'    => (bool) $a['trainer'],
 			'abo'        => (bool) $a['abo'],
@@ -180,7 +204,7 @@ final class Frontend {
 	/**
 	 * Tabelle des Blocks „Judo-Turniere“: Datum/Uhrzeit, Turnier, Art, Ort, Trainer (nur Vorname), escaped.
 	 *
-	 * @param array<string, mixed> $attribute Attribute zeitraum und anzahl.
+	 * @param array<string, mixed> $attribute Attribute zeitraum, anzahl und art.
 	 * @return string
 	 */
 	public function tabelle_html( array $attribute ): string {
@@ -233,6 +257,7 @@ final class Frontend {
 	private function turniere_im_zeitraum( array $a ): array {
 		$filter = array(
 			'anzahl' => $a['anzahl'],
+			'art'    => $a['art'],
 			'status' => Turniere::OEFFENTLICH,
 		);
 		if ( 'kommende' === $a['zeitraum'] ) {
@@ -292,6 +317,10 @@ final class Frontend {
 			}
 			$html   .= '</div>';
 			$angaben = array();
+			$art     = Turniere::art_text( $t['art'] );
+			if ( '' !== $art ) {
+				$angaben[] = '<span class="hbaes-fcsjudo-art">' . esc_html( $art ) . '</span>';
+			}
 			if ( '' !== $t['ort'] ) {
 				$angaben[] = '<span class="hbaes-fcsjudo-ort">' . esc_html( $t['ort'] ) . '</span>';
 			}
@@ -395,6 +424,7 @@ final class Frontend {
 			array(
 				'von'    => $von,
 				'bis'    => $bis,
+				'art'    => $a['art'],
 				'status' => Turniere::OEFFENTLICH,
 			)
 		);
@@ -426,7 +456,7 @@ final class Frontend {
 				}
 				$html .= '<td class="' . esc_attr( implode( ' ', $klassen ) ) . '"><span class="hbaes-fcsjudo-tagnummer">' . (int) $tag['tag'] . '</span>';
 				foreach ( $tag['turniere'] as $t ) {
-					$info  = array_filter( array( $t['uhrzeit'], $t['ort'], Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ) ) );
+					$info  = array_filter( array( Turniere::art_text( $t['art'] ), $t['uhrzeit'], $t['ort'], Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ) ) );
 					$html .= '<div class="hbaes-fcsjudo-eintrag hbaes-fcsjudo-status-' . esc_attr( $t['status'] ) . '" title="' . esc_attr( implode( ' · ', $info ) ) . '">'
 						. esc_html( $t['titel'] ) . '</div>';
 				}
@@ -444,7 +474,7 @@ final class Frontend {
 		if ( $im_monat ) {
 			$html .= '<ul class="hbaes-fcsjudo-monatsliste">';
 			foreach ( $im_monat as $t ) {
-				$info  = array_filter( array( $t['ort'], Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ) ) );
+				$info  = array_filter( array( Turniere::art_text( $t['art'] ), $t['ort'], Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ) ) );
 				$html .= '<li class="hbaes-fcsjudo-status-' . esc_attr( $t['status'] ) . '"><span class="hbaes-fcsjudo-termin">' . esc_html( Turniere::termin_text( $t ) ) . '</span> '
 					. '<strong>' . esc_html( $t['titel'] ) . '</strong>' . ( 'abgesagt' === $t['status'] ? self::absagehinweis() : '' )
 					. ( $info ? ' <span class="hbaes-fcsjudo-angaben">' . esc_html( implode( ' · ', $info ) ) . '</span>' : '' ) . '</li>';

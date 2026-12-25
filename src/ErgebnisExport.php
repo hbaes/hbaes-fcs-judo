@@ -31,6 +31,7 @@ final class ErgebnisExport {
 		'Beginn'         => 12,
 		'Ende'           => 12,
 		'Turnier'        => 32,
+		'Art'            => 20,
 		'Ort'            => 22,
 		'Nachname'       => 18,
 		'Vorname'        => 16,
@@ -57,15 +58,16 @@ final class ErgebnisExport {
 	 *
 	 * @param string $format xlsx oder csv.
 	 * @param int    $saison Kalenderjahr, 0 = alle Saisons.
+	 * @param string $art    Kürzel der Turnierart, leer = alle.
 	 * @return array{inhalt:string, mime:string, dateiname:string}|WP_Error
 	 */
-	public function exportieren( string $format, int $saison = 0 ): array|WP_Error {
+	public function exportieren( string $format, int $saison = 0, string $art = '' ): array|WP_Error {
 		if ( ! in_array( $format, self::FORMATE, true ) ) {
 			return new WP_Error( 'format', __( 'Unbekanntes Format.', 'hbaes-fcs-judo' ) );
 		}
-		$zeilen = array_map( array( self::class, 'zeile' ), $this->auswertung->teilnahmen( $saison ) );
+		$zeilen = array_map( array( self::class, 'zeile' ), $this->auswertung->teilnahmen( $saison, 0, $art ) );
 		if ( ! $zeilen ) {
-			return new WP_Error( 'leer', __( 'Für diese Saison gibt es keine Ergebnisse.', 'hbaes-fcs-judo' ) );
+			return new WP_Error( 'leer', __( 'Für diese Auswahl gibt es keine Ergebnisse.', 'hbaes-fcs-judo' ) );
 		}
 		$kopf   = array_keys( self::SPALTEN );
 		$inhalt = 'csv' === $format
@@ -77,7 +79,7 @@ final class ErgebnisExport {
 		return array(
 			'inhalt'    => $inhalt,
 			'mime'      => Tabellendatei::MIME[ $format ],
-			'dateiname' => 'judo-ergebnisse-' . ( $saison > 0 ? $saison : 'alle' ) . '.' . $format,
+			'dateiname' => 'judo-ergebnisse-' . ( $saison > 0 ? $saison : 'alle' ) . ( '' !== $art ? '-' . sanitize_file_name( $art ) : '' ) . '.' . $format,
 		);
 	}
 
@@ -97,6 +99,7 @@ final class ErgebnisExport {
 			$beginn,
 			$z['ende'] ? new \DateTimeImmutable( (string) $z['ende'], $utc ) : $beginn,
 			$text( 'titel' ),
+			wp_specialchars_decode( Turniere::art_text( (string) $z['art'] ), ENT_QUOTES ),
 			$text( 'ort' ),
 			$text( 'nachname' ),
 			$text( 'vorname' ),

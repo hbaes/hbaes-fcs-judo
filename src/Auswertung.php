@@ -48,13 +48,14 @@ final class Auswertung {
 	/**
 	 * Zählung je Judoka, sortiert nach Medaillen (Gold, Silber, Bronze, Team), Siegen, Niederlagen und Name.
 	 *
-	 * @param int $saison Kalenderjahr, 0 = alle Saisons.
+	 * @param int    $saison Kalenderjahr, 0 = alle Saisons.
+	 * @param string $art    Kürzel der Turnierart, leer = alle.
 	 * @return array<int, array<string, mixed>> Je Zeile judoka_id, vorname, nachname, jahrgang, teilnahmen, gold, silber,
 	 *                                          bronze, team_medaillen, siege, niederlagen.
 	 */
-	public function je_judoka( int $saison = 0 ): array {
+	public function je_judoka( int $saison = 0, string $art = '' ): array {
 		$ergebnis = array();
-		foreach ( $this->teilnahmen( $saison ) as $z ) {
+		foreach ( $this->teilnahmen( $saison, 0, $art ) as $z ) {
 			$id                = (int) $z['judoka_id'];
 			$ergebnis[ $id ] ??= array(
 				'judoka_id' => $id,
@@ -166,11 +167,12 @@ final class Auswertung {
 	 * Gewertete Teilnahmen (nicht abgesagt oder ohne Teilnahme, Beginn spätestens heute), nach Termin, Turnier, Einzel vor Mannschaft, Platz
 	 * und Name. Bei Mannschaften ist platz der Platz der Mannschaft, siege und niederlagen sind die eigenen Kämpfe.
 	 *
-	 * @param int $saison    Kalenderjahr, 0 = alle.
-	 * @param int $judoka_id Judoka, 0 = alle.
+	 * @param int    $saison    Kalenderjahr, 0 = alle.
+	 * @param int    $judoka_id Judoka, 0 = alle.
+	 * @param string $art       Kürzel der Turnierart, leer = alle.
 	 * @return array<int, array<string, mixed>> Feld mannschaft: Name der Mannschaft, im Einzel ''.
 	 */
-	public function teilnahmen( int $saison = 0, int $judoka_id = 0 ): array {
+	public function teilnahmen( int $saison = 0, int $judoka_id = 0, string $art = '' ): array {
 		global $wpdb;
 		$heute = wp_date( 'Y-m-d' );
 		$von   = $saison > 0 ? sprintf( '%04d-01-01', $saison ) : '1000-01-01';
@@ -178,10 +180,11 @@ final class Auswertung {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$einzel = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT t.turnier_id, t.judoka_id, t.platz, t.siege, t.niederlagen, t.altersklasse, t.gewichtsklasse,
-				u.titel, u.beginn, u.ende, u.ort, j.vorname, j.nachname, j.jahrgang
+				"SELECT t.turnier_id, t.judoka_id, t.platz, t.siege, t.niederlagen, t.altersklasse, t.gewichtsklasse,
+				u.titel, u.art, u.beginn, u.ende, u.ort, j.vorname, j.nachname, j.jahrgang
 				FROM %i t INNER JOIN %i u ON u.id = t.turnier_id INNER JOIN %i j ON j.id = t.judoka_id
-				WHERE u.status NOT IN ( %s, %s ) AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR t.judoka_id = %d )',
+				WHERE u.status NOT IN ( %s, %s ) AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR t.judoka_id = %d )
+				AND ( %s = '' OR u.art = %s )",
 				Schema::tabelle( 'teilnahmen' ),
 				Schema::tabelle( 'turniere' ),
 				Schema::tabelle( 'judoka' ),
@@ -190,17 +193,20 @@ final class Auswertung {
 				$von,
 				$bis,
 				$judoka_id,
-				$judoka_id
+				$judoka_id,
+				$art,
+				$art
 			),
 			ARRAY_A
 		);
 		$team   = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT m.turnier_id, k.judoka_id, m.platz, k.siege, k.niederlagen, m.altersklasse, k.gewichtsklasse,
-				m.name AS mannschaft, u.titel, u.beginn, u.ende, u.ort, j.vorname, j.nachname, j.jahrgang
+				"SELECT m.turnier_id, k.judoka_id, m.platz, k.siege, k.niederlagen, m.altersklasse, k.gewichtsklasse,
+				m.name AS mannschaft, u.titel, u.art, u.beginn, u.ende, u.ort, j.vorname, j.nachname, j.jahrgang
 				FROM %i k INNER JOIN %i m ON m.id = k.mannschaft_id INNER JOIN %i u ON u.id = m.turnier_id
 				INNER JOIN %i j ON j.id = k.judoka_id
-				WHERE u.status NOT IN ( %s, %s ) AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR k.judoka_id = %d )',
+				WHERE u.status NOT IN ( %s, %s ) AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR k.judoka_id = %d )
+				AND ( %s = '' OR u.art = %s )",
 				Schema::tabelle( 'mannschaft_judoka' ),
 				Schema::tabelle( 'mannschaften' ),
 				Schema::tabelle( 'turniere' ),
@@ -210,7 +216,9 @@ final class Auswertung {
 				$von,
 				$bis,
 				$judoka_id,
-				$judoka_id
+				$judoka_id,
+				$art,
+				$art
 			),
 			ARRAY_A
 		);

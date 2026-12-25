@@ -150,7 +150,7 @@ final class Ueberseite {
 					__( 'Termin (auch mehrtägig), Ort, Ausrichter, Ausschreibung und Status', 'hbaes-fcs-judo' ),
 					__( 'Turnierarten selbst pflegen', 'hbaes-fcs-judo' ),
 					__( 'Trainer aus den eingestellten Rollen wählen', 'hbaes-fcs-judo' ),
-					__( 'Monatskalender und Liste mit Suche', 'hbaes-fcs-judo' ),
+					__( 'Monatskalender und Liste mit Suche und Filter nach Art', 'hbaes-fcs-judo' ),
 				),
 			),
 			array(
@@ -184,7 +184,7 @@ final class Ueberseite {
 				'icon'   => 'chart-bar',
 				'titel'  => __( 'Auswerten', 'hbaes-fcs-judo' ),
 				'punkte' => array(
-					__( 'Medaillen, Kampfbilanz und Siegquote je Judoka und Kalenderjahr', 'hbaes-fcs-judo' ),
+					__( 'Medaillen, Kampfbilanz und Siegquote je Judoka und Kalenderjahr, auch je Turnierart', 'hbaes-fcs-judo' ),
 					__( 'Ergebnisse als Excel-Datei oder CSV, eine Zeile je Teilnahme', 'hbaes-fcs-judo' ),
 				),
 			),

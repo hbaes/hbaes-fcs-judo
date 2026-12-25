@@ -5,7 +5,7 @@ Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
 Requires Plugins: events-manager, filebird, members
-Stable tag: 2.12.0
+Stable tag: 2.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,11 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 4. Auf Wunsch unter FCS Judo → Einstellungen → Veranstaltungen den Abgleich mit Events Manager einschalten.
 
 == Changelog ==
+
+= 2.13.0 =
+* Turnierliste, Auswertung, Ergebnis-Export und beide Blöcke lassen sich nach Turnierart filtern, der Shortcode mit art="…".
+* Die Art steht jetzt auch im Block „FCS Judo Turnierkalender“, im Ergebnis-Export (neue Spalte „Art“) und im Veranstaltungskalender.
+* Einstellung für den Google-Maps-Schlüssel. Bleibt sie leer, gilt der Schlüssel aus Events Manager.
 
 = 2.12.0 =
 * Neuer Menüpunkt „Turnierarten“: Arten anlegen, umbenennen, sortieren und löschen (solange kein Turnier sie verwendet).

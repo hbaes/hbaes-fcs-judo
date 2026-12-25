@@ -80,6 +80,9 @@ final class Cli {
 	 * [<jahr>]
 	 * : Kalenderjahr. Ohne Angabe alle Saisons.
 	 *
+	 * [--art=<art>]
+	 * : Nur Turniere dieser Art (Bezeichnung oder Kürzel).
+	 *
 	 * [--format=<format>]
 	 * : csv oder xlsx.
 	 * ---
@@ -100,7 +103,21 @@ final class Cli {
 	 */
 	public function ergebnisse_export( array $args, array $assoc ): void {
 		$format = (string) ( $assoc['format'] ?? 'csv' );
-		self::ausgeben( $this->export->exportieren( $format, self::jahr( $args ) ), $format, (string) ( $assoc['datei'] ?? '' ) );
+		self::ausgeben( $this->export->exportieren( $format, self::jahr( $args ), self::art( $assoc ) ), $format, (string) ( $assoc['datei'] ?? '' ) );
+	}
+
+	/**
+	 * Optionale Turnierart aus --art.
+	 *
+	 * @param array<string, string> $assoc Optionen.
+	 * @return string Kürzel, leer ohne Angabe.
+	 */
+	private static function art( array $assoc ): string {
+		$art = Arten::kuerzel( (string) ( $assoc['art'] ?? '' ) );
+		if ( '' !== $art && '' === Arten::text( $art ) ) {
+			WP_CLI::error( 'Unbekannte Art. Vorhanden: ' . implode( ', ', Arten::alle() ) );
+		}
+		return $art;
 	}
 
 	/**
@@ -204,6 +221,9 @@ final class Cli {
 	 * [--bis=<datum>]
 	 * : Bis Datum (JJJJ-MM-TT).
 	 *
+	 * [--art=<art>]
+	 * : Nur Turniere dieser Art (Bezeichnung oder Kürzel).
+	 *
 	 * [--format=<format>]
 	 * : table, csv oder json.
 	 * ---
@@ -223,6 +243,7 @@ final class Cli {
 			array(
 				'von' => $assoc['von'] ?? '',
 				'bis' => $assoc['bis'] ?? '',
+				'art' => self::art( $assoc ),
 			)
 		);
 		$ids       = array_column( $turniere, 'id' );
@@ -305,6 +326,9 @@ final class Cli {
 	 * [<jahr>]
 	 * : Kalenderjahr. Ohne Angabe alle Saisons zusammen.
 	 *
+	 * [--art=<art>]
+	 * : Nur Turniere dieser Art (Bezeichnung oder Kürzel).
+	 *
 	 * [--format=<format>]
 	 * : table, csv oder json.
 	 * ---
@@ -322,7 +346,7 @@ final class Cli {
 	public function auswertung( array $args, array $assoc ): void {
 		$jahr   = self::jahr( $args );
 		$zeilen = array();
-		foreach ( $this->auswertung->je_judoka( $jahr ) as $z ) {
+		foreach ( $this->auswertung->je_judoka( $jahr, self::art( $assoc ) ) as $z ) {
 			$z['jahrgang']  = $z['jahrgang'] > 0 ? $z['jahrgang'] : '';
 			$z['siegquote'] = Auswertung::siegquote( $z ) ?? '';
 			$zeilen[]       = $z;

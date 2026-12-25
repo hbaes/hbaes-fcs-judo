@@ -60,6 +60,34 @@ $sortiert = $saisons;
 rsort( $sortiert );
 tk_pruefen( in_array( 2001, $saisons, true ) && in_array( 2002, $saisons, true ) && $sortiert === $saisons, 'Saisons, neueste zuerst', $saisons );
 
+// Nach Art, Einzel und Mannschaft.
+$art = tk_turnier( 'Ligatag', '2003-02-01', array( 'art' => 'liga' ) );
+$p->ergebnisse->setzen( $art, array( tk_start( $max, 1, 2 ) ) );
+$p->ergebnisse->mannschaften_setzen(
+	$art,
+	array(
+		array(
+			'name'   => 'FCS',
+			'platz'  => 1,
+			'judoka' => array( array( 'judoka_id' => $tim ) ),
+		),
+	)
+);
+$p->ergebnisse->setzen( tk_turnier( 'Randoritag', '2003-02-02', array( 'art' => 'randori' ) ), array( tk_start( $lea, 1 ) ) );
+tk_pruefen( array( $max, $tim ) === array_column( tk_nur_test( $a->je_judoka( 2003, 'liga' ) ), 'judoka_id' ), 'Filter nach Art, Einzel und Mannschaft', $a->je_judoka( 2003, 'liga' ) );
+tk_pruefen( 3 === count( tk_nur_test( $a->je_judoka( 2003 ) ) ) && array() === $a->je_judoka( 2003, 'gibtsnicht' ), 'Ohne Art alle, unbekannte Art nichts' );
+// Wieder entfernen, die folgenden Prüfungen zählen alle Saisons.
+foreach ( $p->turniere->liste(
+	array(
+		'von' => '2003-02-01',
+		'bis' => '2003-02-28',
+	)
+) as $t ) {
+	if ( str_starts_with( $t['titel'], TK_PRAEFIX ) ) {
+		$p->turniere->loeschen( $t['id'] );
+	}
+}
+
 $z = tk_nur_test( $a->je_judoka( 2001 ) );
 tk_pruefen( array( $max, $lea, $tim ) === array_column( $z, 'judoka_id' ), 'Sortierung nach Medaillen (Silber vor Bronze)', array_column( $z, 'vorname' ) );
 $soll = array(
