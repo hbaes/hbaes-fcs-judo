@@ -163,7 +163,10 @@ final class Frontend {
 	 */
 	private function liste_html( array $a ): string {
 		$heute  = wp_date( 'Y-m-d' );
-		$filter = array( 'anzahl' => $a['anzahl'] );
+		$filter = array(
+			'anzahl' => $a['anzahl'],
+			'status' => Turniere::OEFFENTLICH,
+		);
 		if ( 'kommende' === $a['zeitraum'] ) {
 			$filter['von'] = $heute;
 		} elseif ( 'vergangene' === $a['zeitraum'] ) {
@@ -296,8 +299,9 @@ final class Frontend {
 		[ $von, $bis ] = Kalender::bereich( $monat );
 		$turniere      = $this->turniere->liste(
 			array(
-				'von' => $von,
-				'bis' => $bis,
+				'von'    => $von,
+				'bis'    => $bis,
+				'status' => Turniere::OEFFENTLICH,
 			)
 		);
 		$trainer       = $a['trainer'] ? $this->turniere->trainer_fuer( array_column( $turniere, 'id' ) ) : array();

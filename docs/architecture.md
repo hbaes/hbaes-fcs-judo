@@ -15,7 +15,7 @@
 | `Ergebnisse` | Teilnahmen/Platzierungen im Einzel, Mannschaften mit Kämpfern, Medaillenspiegel |
 | `Auswertung` | Medaillen und Kampfbilanz je Judoka und Saison |
 | `ErgebnisExport` | Export der Ergebnisse (XLSX, CSV), eine Zeile je Teilnahme |
-| `Pressemail` | E-Mail mit den Ergebnissen an alle Benutzer der Rolle Pressewart |
+| `Pressemail` | E-Mails an alle Benutzer der Rolle Pressewart: vor dem Turnier und mit den Ergebnissen |
 | `Erinnerung` | Tägliche E-Mail an Trainer bei fehlenden Ergebnissen (WP-Cron) |
 | `Tabellendatei` | Schreibt CSV und XLSX für beide Exporte |
 | `JudokaAustausch` | Export/Import der Judoka (CSV, XLSX, JSON, XML), Abgleich, Probelauf |
@@ -60,7 +60,7 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 ## Auswertung
 
 - Saison = Kalenderjahr des Turnierbeginns (Turnier über den Jahreswechsel zählt zum alten Jahr).
-- Gewertet werden Teilnahmen an Turnieren, die nicht abgesagt sind und spätestens heute beginnen (sonst zählten Meldungen).
+- Gewertet werden Teilnahmen an Turnieren, die nicht `abgesagt` oder `ohne_teilnahme` sind und spätestens heute beginnen (sonst zählten Meldungen).
 - Medaillen = Plätze 1 bis 3. Siegquote = Siege / (Siege + Niederlagen), ohne erfasste Kämpfe leer.
 - Ein Start in einer Mannschaft ist eine eigene Teilnahme (Einzel + Mannschaft = 2). Ihre Medaille zählt nur als
   `team_medaillen`, die eigenen Kämpfe zählen zur Kampfbilanz.
@@ -86,16 +86,33 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 - Inhalt (reiner Text): Turnier, Termin, Ort, Ausrichter, Vornamen der Trainer, Namen der Eltern vor Ort, Ergebnisse mit
   vollen Namen. Keine Kontaktdaten, Notizen, Bemerkungen und Jahrgänge.
 
+**Vor dem Turnier** (`vorab_senden()`, im täglichen Cron-Lauf `hbaes_fcsjudo_erinnerung`):
+
+- Geplante Turniere, die heute oder in den nächsten `vorab_tage` Tagen beginnen (Standard 3, höchstens 14).
+- Einmal je Termin: `turniere.vorab_fuer` merkt den Beginn, für den verschickt wurde. Nach einer Verschiebung kommt die
+  E-Mail erneut. Scheitern alle E-Mails, versucht es der nächste Lauf wieder.
+- Inhalt: Turnierdaten mit Adresse, Eltern vor Ort mit Telefon und E-Mail, gemeldete Judoka und Mannschaften mit vollen
+  Namen und Klassen. Keine Notizen und Jahrgänge.
+
+Schalter in den Einstellungen: `mail_vorab`, `mail_ergebnisse`, `mail_erinnerung` (alle an). Während der Abschaltung
+abgeschlossene Turniere werden nicht nachträglich gemeldet.
+
+## Status
+
+- `geplant`, `abgeschlossen`, `abgesagt` erscheinen öffentlich (`Turniere::OEFFENTLICH`).
+- `ohne_teilnahme`: niemand vom FCS war dabei. Nur im Backend sichtbar, nicht auf der Website und nicht im iCal-Feed.
+
+## Erinnerung an fehlende Ergebnisse
 ## Erinnerung an fehlende Ergebnisse
 
 - WP-Cron `hbaes_fcsjudo_erinnerung`, täglich ab 08:00 Uhr (Zeitzone der Site). Geplant bei `init`, entfernt bei
   Deaktivierung und Deinstallation. WP-Cron braucht Seitenaufrufe oder einen System-Cron.
 - Offen ist ein Turnier, wenn sein letzter Tag seit mindestens 24 Stunden vorbei ist (Turnier am Samstag: erste E-Mail am
-  Montag), kein Platz oder Kampf eingetragen und es nicht abgesagt ist. Abgeschlossene Turniere mit Teilnehmern ohne
+  Montag), kein Platz oder Kampf eingetragen und es nicht `abgesagt` oder `ohne_teilnahme` ist. Abgeschlossene Turniere mit Teilnehmern ohne
   Platzierung gelten als erledigt.
 - Empfänger: zugeordnete Trainer mit Trainerrolle, sonst alle wählbaren Trainer. Je Trainer eine E-Mail mit allen offenen
   Turnieren, ohne Judoka-Namen, täglich ohne Obergrenze.
-- Schließen ohne Ergebnis: Knopf im Tab „Teilnehmer & Ergebnisse“ setzt den Status `abgesagt` (nur mit
+- Schließen ohne Ergebnis: Knöpfe im Tab „Teilnehmer & Ergebnisse“ setzen `ohne_teilnahme` oder `abgesagt` (nur mit
   Bearbeitungsrecht, erst ab dem Turniertag und nur ohne Ergebnis).
 
 ## iCal-Feed
@@ -125,7 +142,7 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 ## DB-Schema (Präfix `{wp}hbaes_fcsjudo_`, INT, kein UNSIGNED)
 
 **turniere**: `id`, `titel`, `veranstalter`, `beginn` DATE, `ende` DATE NULL, `uhrzeit` VARCHAR(5), `ort`, `adresse`,
-`link`, `status` (`geplant|abgeschlossen|abgesagt`), `notiz` TEXT, `erstellt_von`, `erstellt_am` (UTC),
+`link`, `status` (`geplant|abgeschlossen|abgesagt|ohne_teilnahme`), `notiz` TEXT, `vorab_fuer` DATE NULL (ab Schema 3), `erstellt_von`, `erstellt_am` (UTC),
 `geaendert_am` (UTC). Index `beginn`.
 
 **turnier_trainer**: `turnier_id`, `benutzer_id` (PK beide).
@@ -148,6 +165,7 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 ## Optionen, Rechte, Transients
 
 - `hbaes_fcsjudo_einstellungen`: `trainer_rollen` (string[]), `namensformat` (`vorname_initial|vorname|voll`),
+  `mail_ergebnisse`, `mail_erinnerung`, `mail_vorab` (bool), `vorab_tage` (1–14),
   `ergebnisse_oeffentlich` (bool).
 - `hbaes_fcsjudo_schema_version`, `hbaes_fcsjudo_rollen_version`.
 - Transient `hbaes_fcsjudo_meldung_<user_id>`.

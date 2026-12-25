@@ -92,6 +92,16 @@
 	border-color: #00a32a;
 }
 
+.hbaes-fcsjudo-kalender .eintrag.status-ohne_teilnahme,
+.hbaes-fcsjudo-tabelle tr.status-ohne_teilnahme td {
+	opacity: 0.6;
+}
+
+.hbaes-fcsjudo-kalender .eintrag.status-ohne_teilnahme {
+	background: #f0f0f1;
+	border-color: #8c8f94;
+}
+
 .hbaes-fcsjudo-kalender .eintrag.status-abgesagt,
 .hbaes-fcsjudo-tabelle tr.status-abgesagt td {
 	opacity: 0.55;
@@ -263,6 +273,11 @@
 .hbaes-fcsjudo-ueber .status-abgeschlossen {
 	background: #edfaef;
 	border-color: #00a32a;
+}
+
+.hbaes-fcsjudo-ueber .status-ohne_teilnahme {
+	background: #f0f0f1;
+	border-color: #8c8f94;
 }
 
 .hbaes-fcsjudo-ueber .status-abgesagt {

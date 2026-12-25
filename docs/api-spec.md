@@ -17,14 +17,14 @@
 |---|---|---|
 | `hbaes_fcsjudo_turnier_speichern` | POST | `id`, `turnier[titel|beginn|ende|uhrzeit|ort|adresse|veranstalter|link|status|notiz]`, `trainer[]`, `fotoeltern[i][name|telefon|email|notiz]` |
 | `hbaes_fcsjudo_ergebnisse_speichern` | POST | `id`, `teilnahmen[i][judoka_id|altersklasse|gewichtsklasse|platz|siege|niederlagen|bemerkung]`, `mannschaften[i][name|altersklasse|platz|siege|niederlagen|bemerkung]`, `mannschaften[i][judoka][k][judoka_id|gewichtsklasse|siege|niederlagen]`, `abschliessen` |
-| `hbaes_fcsjudo_turnier_absagen` | POST | `id`, Nonce `hbaes_fcsjudo_turnier_absagen_<id>` |
+| `hbaes_fcsjudo_turnier_schliessen` | POST | `id`, `status` (`ohne_teilnahme|abgesagt`), Nonce `hbaes_fcsjudo_turnier_schliessen_<id>` |
 | `hbaes_fcsjudo_turnier_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_turnier_loeschen_<id>` |
 | `hbaes_fcsjudo_judoka_speichern` | POST | `id`, `judoka[vorname|nachname|jahrgang|geschlecht|aktiv|notiz]` |
 | `hbaes_fcsjudo_judoka_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_judoka_loeschen_<id>` |
 | `hbaes_fcsjudo_judoka_export` | POST | `format` (`csv|xlsx|json|xml`), `nur_aktive` → Datei-Download |
 | `hbaes_fcsjudo_judoka_import` | POST (multipart) | `datei`, `probelauf` → Meldung mit Zählung und bis zu 20 Fehlerzeilen |
 | `hbaes_fcsjudo_ergebnisse_export` | POST | `saison` (0 = alle), `format` (`xlsx|csv`) → Datei-Download |
-| `hbaes_fcsjudo_einstellungen_speichern` | POST | `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich` |
+| `hbaes_fcsjudo_einstellungen_speichern` | POST | `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich|mail_ergebnisse|mail_erinnerung|mail_vorab|vorab_tage` |
 
 POST-Aktionen nutzen die Nonce mit dem Namen der Aktion (`_wpnonce`).
 
@@ -78,7 +78,8 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
 - `ergebnis_export`: `exportieren( string $format, int $saison = 0 ): array{inhalt, mime, dateiname}|WP_Error`
   (Fehler `format`, `leer`, `xlsx`).
 - `pressemail`: `empfaenger(): string[]`, `meldereif( int $turnier_id ): bool`,
-  `senden( int $turnier_id ): array{gesendet, fehler}`.
+  `senden( int $turnier_id ): array{gesendet, fehler}`, `ergebnisse_aktiv(): bool`, `vorab_faellige()`,
+  `vorab_senden(): int`.
 - `erinnerung`: `offene()`, `senden(): int`; statisch `planen()`, `abplanen()`.
 - `judoka_austausch`: `exportieren( string $format, bool $nur_aktive ): array{inhalt, mime, dateiname}|WP_Error`,
   `importieren( array $saetze, bool $probelauf ): array{neu, aktualisiert, unveraendert, fehler}`; statisch

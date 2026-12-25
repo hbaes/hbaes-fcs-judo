@@ -142,6 +142,12 @@ $r                     = $stamm( 'abgeschlossen' );
 tk_pruefen( ! $r['meldung']['erfolg'] && 'abgeschlossen' === $p->turniere->holen( $t )['status'], 'Versandfehler wird gemeldet, Turnier bleibt gespeichert', $r['meldung'] );
 $GLOBALS['tk_mail_ok'] = true;
 
+// Abschaltbar.
+$stamm( 'geplant' );
+$GLOBALS['tk_einstellungen']['mail_ergebnisse'] = false;
+tk_pruefen( array() === $stamm( 'abgeschlossen' )['mails'], 'Ergebnis-E-Mail abschaltbar' );
+$GLOBALS['tk_einstellungen']['mail_ergebnisse'] = true;
+
 // Hinweis im Formular.
 $stamm( 'geplant' );
 $_POST = array();

@@ -27,7 +27,7 @@ final class Turnierseite {
 	public const AKTION_SPEICHERN  = 'hbaes_fcsjudo_turnier_speichern';
 	public const AKTION_ERGEBNISSE = 'hbaes_fcsjudo_ergebnisse_speichern';
 	public const AKTION_LOESCHEN   = 'hbaes_fcsjudo_turnier_loeschen';
-	public const AKTION_ABSAGEN    = 'hbaes_fcsjudo_turnier_absagen';
+	public const AKTION_SCHLIESSEN = 'hbaes_fcsjudo_turnier_schliessen';
 
 	/** Kämpferzeilen einer neuen Mannschaft. */
 	private const KAEMPFER_NEU = 5;
@@ -62,7 +62,7 @@ final class Turnierseite {
 		add_action( 'admin_post_' . self::AKTION_SPEICHERN, array( $this, 'speichern' ) );
 		add_action( 'admin_post_' . self::AKTION_ERGEBNISSE, array( $this, 'ergebnisse_speichern' ) );
 		add_action( 'admin_post_' . self::AKTION_LOESCHEN, array( $this, 'loeschen' ) );
-		add_action( 'admin_post_' . self::AKTION_ABSAGEN, array( $this, 'absagen' ) );
+		add_action( 'admin_post_' . self::AKTION_SCHLIESSEN, array( $this, 'schliessen' ) );
 	}
 
 	/**
@@ -210,7 +210,7 @@ final class Turnierseite {
 	 * @return array{0:bool, 1:string[]} Erfolg und Zeilen für die Meldung.
 	 */
 	private function presse_melden( int $id, bool $vorher ): array {
-		if ( $vorher || ! $this->pressemail->meldereif( $id ) ) {
+		if ( $vorher || ! $this->pressemail->ergebnisse_aktiv() || ! $this->pressemail->meldereif( $id ) ) {
 			return array( true, array() );
 		}
 		$z = $this->pressemail->senden( $id );
@@ -231,14 +231,15 @@ final class Turnierseite {
 	}
 
 	/**
-	 * Schließt ein Turnier ohne Ergebnis als abgesagt (admin-post, POST).
+	 * Schließt ein Turnier ohne Ergebnis als „Abgesagt“ oder „Ohne Teilnahme“ (admin-post, POST).
 	 *
 	 * @return never
 	 */
-	public function absagen(): never {
+	public function schliessen(): never {
 		self::recht_pruefen();
 		$id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
-		check_admin_referer( self::AKTION_ABSAGEN . '_' . $id );
+		check_admin_referer( self::AKTION_SCHLIESSEN . '_' . $id );
+		$status  = isset( $_POST['status'] ) && 'abgesagt' === $_POST['status'] ? 'abgesagt' : 'ohne_teilnahme';
 		$turnier = $this->turniere->holen( $id );
 		if ( ! $turnier ) {
 			Meldungen::weiterleiten( Menue::url( Menue::SEITE_UEBERSICHT ), __( 'Das Turnier gibt es nicht.', 'hbaes-fcs-judo' ), false );
@@ -251,15 +252,16 @@ final class Turnierseite {
 			)
 		);
 		if ( $this->ergebnisse->hat_ergebnis( $id ) ) {
-			Meldungen::weiterleiten( $ziel, __( 'Für das Turnier sind Ergebnisse eingetragen, es kann hier nicht als abgesagt geschlossen werden.', 'hbaes-fcs-judo' ), false );
+			Meldungen::weiterleiten( $ziel, __( 'Für das Turnier sind Ergebnisse eingetragen, es kann hier nicht ohne Ergebnis geschlossen werden.', 'hbaes-fcs-judo' ), false );
 		}
-		$ergebnis = $this->turniere->speichern( $id, array( 'status' => 'abgesagt' ) + $turnier );
+		$ergebnis = $this->turniere->speichern( $id, array( 'status' => $status ) + $turnier );
 		if ( is_wp_error( $ergebnis ) ) {
 			Meldungen::weiterleiten( $ziel, $ergebnis->get_error_message(), false );
 		}
 		/** Dokumentiert in speichern(). */
 		do_action( 'hbaes_fcsjudo_turnier_gespeichert', $id, false );
-		Meldungen::weiterleiten( $ziel, __( 'Turnier als abgesagt geschlossen.', 'hbaes-fcs-judo' ) );
+		/* translators: %s: Status */
+		Meldungen::weiterleiten( $ziel, sprintf( __( 'Turnier geschlossen: %s.', 'hbaes-fcs-judo' ), Turniere::status_text( $status ) ) );
 	}
 
 	/**
@@ -418,7 +420,7 @@ final class Turnierseite {
 									<option value="<?php echo esc_attr( $status ); ?>" <?php selected( $t['status'], $status ); ?>><?php echo esc_html( Turniere::status_text( $status ) ); ?></option>
 								<?php endforeach; ?>
 							</select>
-							<p class="description"><?php echo esc_html( self::pressehinweis() ); ?></p>
+							<p class="description"><?php echo esc_html( $this->pressehinweis() ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -536,7 +538,7 @@ final class Turnierseite {
 			<?php endif; ?>
 			· <?php echo esc_html( Turniere::status_text( $turnier['status'] ) ); ?>
 		</p>
-		<?php $this->absageformular( $turnier ); ?>
+		<?php $this->schliessformular( $turnier ); ?>
 		<?php if ( ! $optionen ) : ?>
 			<div class="notice notice-warning inline"><p>
 				<?php esc_html_e( 'Es gibt noch keine Judoka.', 'hbaes-fcs-judo' ); ?>
@@ -604,7 +606,7 @@ final class Turnierseite {
 			</div>
 			<?php if ( 'abgeschlossen' !== $turnier['status'] ) : ?>
 				<p><label><input type="checkbox" name="abschliessen" value="1" <?php checked( 'geplant' === $turnier['status'] && $turnier['beginn'] < wp_date( 'Y-m-d' ) ); ?>> <?php esc_html_e( 'Turnier als abgeschlossen markieren', 'hbaes-fcs-judo' ); ?></label></p>
-				<p class="description"><?php echo esc_html( self::pressehinweis() ); ?></p>
+				<p class="description"><?php echo esc_html( $this->pressehinweis() ); ?></p>
 			<?php endif; ?>
 			<?php submit_button( __( 'Ergebnisse speichern', 'hbaes-fcs-judo' ) ); ?>
 		</form>
@@ -612,25 +614,28 @@ final class Turnierseite {
 	}
 
 	/**
-	 * Knopf „Als abgesagt schließen“ für begonnene Turniere ohne Ergebnis.
+	 * Knöpfe „Ohne Teilnahme“ und „Abgesagt“ für begonnene Turniere ohne Ergebnis.
 	 *
 	 * @param array<string, mixed> $turnier Turnier.
 	 * @return void
 	 */
-	private function absageformular( array $turnier ): void {
+	private function schliessformular( array $turnier ): void {
 		$id = (int) $turnier['id'];
-		if ( 'abgesagt' === $turnier['status'] || $turnier['beginn'] > wp_date( 'Y-m-d' ) || $this->ergebnisse->hat_ergebnis( $id ) ) {
+		if ( in_array( $turnier['status'], array( 'abgesagt', 'ohne_teilnahme' ), true ) || $turnier['beginn'] > wp_date( 'Y-m-d' ) || $this->ergebnisse->hat_ergebnis( $id ) ) {
 			return;
 		}
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hbaes-fcsjudo-karte">
-			<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION_ABSAGEN ); ?>">
+			<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION_SCHLIESSEN ); ?>">
 			<input type="hidden" name="id" value="<?php echo (int) $id; ?>">
-			<?php wp_nonce_field( self::AKTION_ABSAGEN . '_' . $id ); ?>
+			<?php wp_nonce_field( self::AKTION_SCHLIESSEN . '_' . $id ); ?>
 			<p>
-				<?php esc_html_e( 'Noch keine Ergebnisse. Hat das Turnier nicht stattgefunden oder war niemand dabei, kannst du es ohne Ergebnis schließen. Auf der Website und im Kalender-Abo steht es dann als abgesagt.', 'hbaes-fcs-judo' ); ?>
+				<?php esc_html_e( 'Noch keine Ergebnisse. War niemand dabei, schließe das Turnier „Ohne Teilnahme“, es verschwindet dann von der Website und aus dem Kalender-Abo. Hat es nicht stattgefunden, schließe es als „Abgesagt“, es bleibt dort mit diesem Hinweis stehen.', 'hbaes-fcs-judo' ); ?>
 			</p>
-			<p><?php submit_button( __( 'Als abgesagt schließen', 'hbaes-fcs-judo' ), 'secondary', 'submit', false ); ?></p>
+			<p>
+				<button type="submit" name="status" value="ohne_teilnahme" class="button"><?php esc_html_e( 'Ohne Teilnahme schließen', 'hbaes-fcs-judo' ); ?></button>
+				<button type="submit" name="status" value="abgesagt" class="button"><?php esc_html_e( 'Als abgesagt schließen', 'hbaes-fcs-judo' ); ?></button>
+			</p>
 		</form>
 		<?php
 	}
@@ -638,9 +643,12 @@ final class Turnierseite {
 	/**
 	 * Hinweis auf die E-Mail an die Pressewarte.
 	 *
-	 * @return string
+	 * @return string '' wenn sie ausgeschaltet ist.
 	 */
-	private static function pressehinweis(): string {
+	private function pressehinweis(): string {
+		if ( ! $this->pressemail->ergebnisse_aktiv() ) {
+			return '';
+		}
 		return __( 'Ist das Turnier abgeschlossen und sind Ergebnisse eingetragen, bekommen alle Benutzer mit der Rolle „FCS Judo: Pressewart“ einmal eine E-Mail mit den Ergebnissen.', 'hbaes-fcs-judo' );
 	}
 

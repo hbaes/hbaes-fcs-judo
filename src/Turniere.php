@@ -22,7 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Turniere {
 
 	/** Erlaubte Status. */
-	public const STATUS = array( 'geplant', 'abgeschlossen', 'abgesagt' );
+	public const STATUS = array( 'geplant', 'abgeschlossen', 'abgesagt', 'ohne_teilnahme' );
+
+	/** Status, die auf der Website und im iCal-Feed erscheinen (ohne Teilnahme: nur im Backend). */
+	public const OEFFENTLICH = array( 'geplant', 'abgeschlossen', 'abgesagt' );
 
 	/** Höchstzahl Fotoeltern je Turnier. */
 	public const MAX_FOTOELTERN = 10;
@@ -43,9 +46,10 @@ final class Turniere {
 	 */
 	public static function status_text( string $status ): string {
 		return match ( $status ) {
-			'abgeschlossen' => __( 'Abgeschlossen', 'hbaes-fcs-judo' ),
-			'abgesagt'      => __( 'Abgesagt', 'hbaes-fcs-judo' ),
-			default         => __( 'Geplant', 'hbaes-fcs-judo' ),
+			'abgeschlossen'  => __( 'Abgeschlossen', 'hbaes-fcs-judo' ),
+			'abgesagt'       => __( 'Abgesagt', 'hbaes-fcs-judo' ),
+			'ohne_teilnahme' => __( 'Ohne Teilnahme', 'hbaes-fcs-judo' ),
+			default          => __( 'Geplant', 'hbaes-fcs-judo' ),
 		};
 	}
 
@@ -360,6 +364,19 @@ final class Turniere {
 			$ergebnis[ $z['turnier_id'] ][] = $z;
 		}
 		return $ergebnis;
+	}
+
+	/**
+	 * Merkt, für welchen Termin die E-Mail vor dem Turnier verschickt wurde.
+	 *
+	 * @param int    $id     Turnier.
+	 * @param string $beginn Beginn (JJJJ-MM-TT).
+	 * @return void
+	 */
+	public function vorab_merken( int $id, string $beginn ): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update( Schema::tabelle( 'turniere' ), array( 'vorab_fuer' => $beginn ), array( 'id' => $id ), array( '%s' ), array( '%d' ) );
 	}
 
 	/**

@@ -12,10 +12,11 @@ Eltern vor Ort (Fotos) und Ergebnissen.
 - **Mannschaften:** Name, Altersklasse, Platz, Begegnungen und Kämpfer mit eigener Bilanz, auch zusammen mit Einzelstartern
 - **Auswertung:** Medaillen (Team-Medaillen getrennt), Siege, Niederlagen und Siegquote je Judoka und Saison (Kalenderjahr), nur im Backend
 - **Ergebnis-Export:** XLSX oder CSV je Saison, eine Zeile je Teilnahme
-- **E-Mail an die Pressewarte:** Ergebnisse an alle Benutzer der Rolle „FCS Judo: Pressewart“, sobald ein Turnier
+- **E-Mails an die Pressewarte:** vor dem Turnier gemeldete Judoka und Kontaktdaten der Eltern vor Ort, danach die
+  Ergebnisse an alle Benutzer der Rolle „FCS Judo: Pressewart“, sobald ein Turnier
   abgeschlossen ist (über `wp_mail()`, z. B. mit `hbaes-entra-graphmail`)
 - **Erinnerung:** täglich per E-Mail an die Trainer, wenn 24 Stunden nach einem Turnier kein Ergebnis eingetragen ist.
-  Turniere ohne Ergebnis lassen sich nachträglich als abgesagt schließen
+  Turniere ohne Ergebnis lassen sich nachträglich als „Ohne Teilnahme“ oder „Abgesagt“ schließen. Alle E-Mails sind einzeln abschaltbar
 - **Judoka-Export/-Import:** CSV, XLSX, JSON und XML, mit Probelauf; vorhandene Judoka werden abgeglichen statt doppelt angelegt
 - **Backend:** Monatskalender, Turnierliste mit Filter, Turnierhistorie je Judoka
 - **Website:** Block „FCS Judo Turnierkalender“ bzw. Shortcode `[fcs_judo_kalender]` als Liste oder Monatskalender

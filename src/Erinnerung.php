@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Erinnerung {
 
-	/** Cron-Hook. */
+	/** Cron-Hook, auch für die E-Mail vor dem Turnier (Pressemail::vorab_senden()). */
 	public const HOOK = 'hbaes_fcsjudo_erinnerung';
 
 	/** Uhrzeit des Laufs (Zeitzone der Site). */
@@ -27,11 +27,13 @@ final class Erinnerung {
 	/**
 	 * Konstruktor.
 	 *
-	 * @param Turniere   $turniere   Turniere.
-	 * @param Ergebnisse $ergebnisse Ergebnisse.
-	 * @param Trainer    $trainer    Trainerauswahl.
+	 * @param Einstellungen $einstellungen Einstellungen.
+	 * @param Turniere      $turniere      Turniere.
+	 * @param Ergebnisse    $ergebnisse    Ergebnisse.
+	 * @param Trainer       $trainer       Trainerauswahl.
 	 */
 	public function __construct(
+		private readonly Einstellungen $einstellungen,
 		private readonly Turniere $turniere,
 		private readonly Ergebnisse $ergebnisse,
 		private readonly Trainer $trainer
@@ -76,7 +78,7 @@ final class Erinnerung {
 	/**
 	 * Turniere, deren letzter Tag seit mindestens 24 Stunden vorbei ist und für die nichts eingetragen wurde.
 	 *
-	 * Abgesagte zählen nicht, abgeschlossene mit Teilnehmern auch nicht (alle ohne Platzierung).
+	 * Abgesagte und Turniere ohne Teilnahme zählen nicht, abgeschlossene mit Teilnehmern auch nicht (alle ohne Platzierung).
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -99,11 +101,14 @@ final class Erinnerung {
 	}
 
 	/**
-	 * Verschickt die Erinnerungen (Cron).
+	 * Verschickt die Erinnerungen (Cron), wenn sie eingeschaltet sind.
 	 *
 	 * @return int Anzahl erfolgreich übergebener E-Mails.
 	 */
 	public function senden(): int {
+		if ( ! $this->einstellungen->wert( 'mail_erinnerung' ) ) {
+			return 0;
+		}
 		$je_trainer = array();
 		foreach ( $this->offene() as $t ) {
 			foreach ( $this->empfaenger( $t['id'] ) as $benutzer_id ) {
@@ -164,7 +169,7 @@ final class Erinnerung {
 		array_push(
 			$zeilen,
 			'',
-			__( 'Hat ein Turnier nicht stattgefunden oder war niemand dabei, kannst du es auf derselben Seite als abgesagt schließen.', 'hbaes-fcs-judo' ),
+			__( 'Hat ein Turnier nicht stattgefunden oder war niemand dabei, kannst du es auf derselben Seite als „Abgesagt“ oder „Ohne Teilnahme“ schließen.', 'hbaes-fcs-judo' ),
 			__( 'Die Erinnerung kommt täglich, bis Ergebnisse eingetragen sind oder das Turnier geschlossen ist.', 'hbaes-fcs-judo' )
 		);
 		return wp_specialchars_decode( implode( "\n", $zeilen ), ENT_QUOTES );

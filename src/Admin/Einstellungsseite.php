@@ -127,11 +127,30 @@ final class Einstellungsseite {
 				</div>
 
 				<div class="hbaes-fcsjudo-karte">
+					<h2><?php esc_html_e( 'E-Mails', 'hbaes-fcs-judo' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<tr>
+							<th scope="row"><?php esc_html_e( 'An Pressewarte', 'hbaes-fcs-judo' ); ?></th>
+							<td>
+								<p><label><input type="checkbox" name="einstellungen[mail_vorab]" value="1" <?php checked( ! empty( $e['mail_vorab'] ) ); ?>> <?php esc_html_e( 'Vor dem Turnier: gemeldete Judoka und Kontaktdaten der Eltern vor Ort (Fotos)', 'hbaes-fcs-judo' ); ?></label></p>
+								<p><label><input type="number" name="einstellungen[vorab_tage]" value="<?php echo (int) $e['vorab_tage']; ?>" min="1" max="<?php echo (int) Einstellungen::MAX_VORAB_TAGE; ?>" class="small-text"> <?php esc_html_e( 'Tage vorher', 'hbaes-fcs-judo' ); ?></label></p>
+								<p><label><input type="checkbox" name="einstellungen[mail_ergebnisse]" value="1" <?php checked( ! empty( $e['mail_ergebnisse'] ) ); ?>> <?php esc_html_e( 'Nach dem Abschluss: Ergebnisse', 'hbaes-fcs-judo' ); ?></label></p>
+								<p class="description"><?php esc_html_e( 'Empfänger sind alle Benutzer mit der Rolle „FCS Judo: Pressewart“. Die E-Mails enthalten volle Namen der Judoka, bitte die Eltern über die Weitergabe ihrer Kontaktdaten informieren.', 'hbaes-fcs-judo' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><?php esc_html_e( 'An Trainer', 'hbaes-fcs-judo' ); ?></th>
+							<td><label><input type="checkbox" name="einstellungen[mail_erinnerung]" value="1" <?php checked( ! empty( $e['mail_erinnerung'] ) ); ?>> <?php esc_html_e( 'Tägliche Erinnerung, wenn 24 Stunden nach einem Turnier Ergebnisse fehlen', 'hbaes-fcs-judo' ); ?></label></td>
+						</tr>
+					</table>
+				</div>
+
+				<div class="hbaes-fcsjudo-karte">
 					<h2><?php esc_html_e( 'Rollen und Rechte', 'hbaes-fcs-judo' ); ?></h2>
 					<p><?php esc_html_e( 'Das Plugin bringt drei Rollen mit, die du Benutzern geben kannst, auch zusätzlich zu anderen Rollen:', 'hbaes-fcs-judo' ); ?></p>
 					<ul class="hbaes-fcsjudo-details">
 						<li><?php esc_html_e( 'FCS Judo: Trainer – Turniere, Judoka und Ergebnisse bearbeiten', 'hbaes-fcs-judo' ); ?></li>
-						<li><?php esc_html_e( 'FCS Judo: Pressewart – Turnierkalender, Eltern vor Ort (Fotos) und Auswertung sehen, Ergebnisse per E-Mail nach dem Abschluss', 'hbaes-fcs-judo' ); ?></li>
+						<li><?php esc_html_e( 'FCS Judo: Pressewart – Turnierkalender, Eltern vor Ort (Fotos) und Auswertung sehen, E-Mails vor und nach dem Turnier', 'hbaes-fcs-judo' ); ?></li>
 						<li><?php esc_html_e( 'FCS Judo: Admin – wie Trainer, dazu diese Einstellungen', 'hbaes-fcs-judo' ); ?></li>
 					</ul>
 					<p>

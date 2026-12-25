@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Schema {
 
 	/** Bei jeder Schemaänderung erhöhen (wird bei plugins_loaded nachgezogen). */
-	public const VERSION = 2;
+	public const VERSION = 3;
 
 	/** Option mit der angelegten Schemaversion. */
 	public const OPTION = 'hbaes_fcsjudo_schema_version';
@@ -82,6 +82,7 @@ final class Schema {
 			link VARCHAR(255) NOT NULL DEFAULT '',
 			status VARCHAR(20) NOT NULL DEFAULT 'geplant',
 			notiz TEXT NULL,
+			vorab_fuer DATE NULL,
 			erstellt_von INT NOT NULL DEFAULT 0,
 			erstellt_am DATETIME NOT NULL,
 			geaendert_am DATETIME NOT NULL,

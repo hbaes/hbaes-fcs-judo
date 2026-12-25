@@ -91,7 +91,12 @@ final class Ical {
 			'REFRESH-INTERVAL;VALUE=DURATION:PT12H',
 			'X-PUBLISHED-TTL:PT12H',
 		);
-		foreach ( $this->turniere->liste( array( 'von' => $von ) ) as $turnier ) {
+		foreach ( $this->turniere->liste(
+			array(
+				'von'    => $von,
+				'status' => Turniere::OEFFENTLICH,
+			)
+		) as $turnier ) {
 			array_push( $zeilen, ...self::termin( $turnier ) );
 		}
 		$zeilen[] = 'END:VCALENDAR';

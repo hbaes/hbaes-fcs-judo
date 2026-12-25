@@ -95,7 +95,7 @@ final class Plugin {
 	public readonly ErgebnisExport $ergebnis_export;
 
 	/**
-	 * E-Mail mit den Ergebnissen an die Pressewarte.
+	 * E-Mails an die Pressewarte vor und nach dem Turnier.
 	 *
 	 * @var Pressemail
 	 */
@@ -143,8 +143,8 @@ final class Plugin {
 		$this->ergebnisse       = new Ergebnisse( $this->judoka );
 		$this->auswertung       = new Auswertung();
 		$this->ergebnis_export  = new ErgebnisExport( $this->auswertung );
-		$this->pressemail       = new Pressemail( $this->turniere, $this->ergebnisse );
-		$this->erinnerung       = new Erinnerung( $this->turniere, $this->ergebnisse, $this->trainer );
+		$this->pressemail       = new Pressemail( $this->einstellungen, $this->turniere, $this->ergebnisse );
+		$this->erinnerung       = new Erinnerung( $this->einstellungen, $this->turniere, $this->ergebnisse, $this->trainer );
 		$this->frontend         = new Frontend( $this->einstellungen, $this->turniere, $this->ergebnisse );
 		$this->ical             = new Ical( $this->turniere );
 		$this->judoka_austausch = new JudokaAustausch( $this->judoka );
@@ -172,6 +172,7 @@ final class Plugin {
 		$this->frontend->registrieren();
 		$this->ical->registrieren();
 		$this->erinnerung->registrieren();
+		$this->pressemail->registrieren();
 
 		// Übersetzungen aus languages/ lädt WordPress ab 6.8 selbst über „Domain Path“ (Quellsprache ist Deutsch).
 

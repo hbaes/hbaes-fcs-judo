@@ -163,7 +163,7 @@ final class Auswertung {
 	}
 
 	/**
-	 * Gewertete Teilnahmen (nicht abgesagt, Beginn spätestens heute), nach Termin, Turnier, Einzel vor Mannschaft, Platz
+	 * Gewertete Teilnahmen (nicht abgesagt oder ohne Teilnahme, Beginn spätestens heute), nach Termin, Turnier, Einzel vor Mannschaft, Platz
 	 * und Name. Bei Mannschaften ist platz der Platz der Mannschaft, siege und niederlagen sind die eigenen Kämpfe.
 	 *
 	 * @param int $saison    Kalenderjahr, 0 = alle.
@@ -181,11 +181,12 @@ final class Auswertung {
 				'SELECT t.turnier_id, t.judoka_id, t.platz, t.siege, t.niederlagen, t.altersklasse, t.gewichtsklasse,
 				u.titel, u.beginn, u.ende, u.ort, j.vorname, j.nachname, j.jahrgang
 				FROM %i t INNER JOIN %i u ON u.id = t.turnier_id INNER JOIN %i j ON j.id = t.judoka_id
-				WHERE u.status <> %s AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR t.judoka_id = %d )',
+				WHERE u.status NOT IN ( %s, %s ) AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR t.judoka_id = %d )',
 				Schema::tabelle( 'teilnahmen' ),
 				Schema::tabelle( 'turniere' ),
 				Schema::tabelle( 'judoka' ),
 				'abgesagt',
+				'ohne_teilnahme',
 				$von,
 				$bis,
 				$judoka_id,
@@ -199,12 +200,13 @@ final class Auswertung {
 				m.name AS mannschaft, u.titel, u.beginn, u.ende, u.ort, j.vorname, j.nachname, j.jahrgang
 				FROM %i k INNER JOIN %i m ON m.id = k.mannschaft_id INNER JOIN %i u ON u.id = m.turnier_id
 				INNER JOIN %i j ON j.id = k.judoka_id
-				WHERE u.status <> %s AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR k.judoka_id = %d )',
+				WHERE u.status NOT IN ( %s, %s ) AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR k.judoka_id = %d )',
 				Schema::tabelle( 'mannschaft_judoka' ),
 				Schema::tabelle( 'mannschaften' ),
 				Schema::tabelle( 'turniere' ),
 				Schema::tabelle( 'judoka' ),
 				'abgesagt',
+				'ohne_teilnahme',
 				$von,
 				$bis,
 				$judoka_id,

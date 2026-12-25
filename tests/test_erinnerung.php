@@ -72,6 +72,9 @@ tk_pruefen( str_contains( $a, 'page=hbaes-fcsjudo-turnier&id=' . $offen . '&tab=
 tk_pruefen( ! str_contains( $b, 'Offen "A"' ) && str_contains( $b, 'Gemeldet' ), 'Nur eigene Turniere, ohne gültigen Trainer an alle', $b );
 tk_pruefen( ! str_contains( $a, 'Alpha' ), 'Keine Judoka in der E-Mail' );
 tk_pruefen( count( tk_erinnern() ) === 2, 'Kommt beim nächsten Lauf wieder' );
+$GLOBALS['tk_einstellungen']['mail_erinnerung'] = false;
+tk_pruefen( array() === tk_erinnern() && array() === $GLOBALS['tk_mails'], 'Erinnerung abschaltbar' );
+$GLOBALS['tk_einstellungen']['mail_erinnerung'] = true;
 
 // Cron.
 tk_pruefen( false !== wp_next_scheduled( Erinnerung::HOOK ) && 'daily' === wp_get_schedule( Erinnerung::HOOK ), 'Täglicher Lauf ist geplant' );
@@ -93,18 +96,23 @@ add_filter( 'wp_die_handler', static fn() => $abbruch, 999 );
 $seite = new Turnierseite( $p->turniere, $p->trainer, $p->judoka, $p->ergebnisse, $p->pressemail );
 
 /**
- * Schließt ein Turnier über das Formular als abgesagt.
+ * Schließt ein Turnier über das Formular.
  *
- * @param Turnierseite $seite Seite.
- * @param int          $id    Turnier.
- * @param string       $nonce Nonce, '' = gültige.
+ * @param Turnierseite $seite  Seite.
+ * @param int          $id     Turnier.
+ * @param string       $nonce  Nonce, '' = gültige.
+ * @param string       $status Status.
  * @return string Ausgang (weiter oder gesperrt).
  */
-function tk_absagen( Turnierseite $seite, int $id, string $nonce = '' ): string {
-	$_POST                = array( 'id' => (string) $id );
-	$_REQUEST['_wpnonce'] = '' !== $nonce ? $nonce : wp_create_nonce( Turnierseite::AKTION_ABSAGEN . '_' . $id );
+function tk_schliessen( Turnierseite $seite, int $id, string $nonce = '', string $status = 'abgesagt' ): string {
+	$_POST = array(
+		'id'     => (string) $id,
+		'status' => $status,
+	);
+
+	$_REQUEST['_wpnonce'] = '' !== $nonce ? $nonce : wp_create_nonce( Turnierseite::AKTION_SCHLIESSEN . '_' . $id );
 	try {
-		$seite->absagen();
+		$seite->schliessen();
 	} catch ( RuntimeException $x ) {
 		return $x->getMessage();
 	}
@@ -112,11 +120,11 @@ function tk_absagen( Turnierseite $seite, int $id, string $nonce = '' ): string 
 $status = static fn( int $id ): string => $p->turniere->holen( $id )['status'];
 
 wp_set_current_user( $anna );
-tk_pruefen( 'gesperrt' === tk_absagen( $seite, $offen ) && 'geplant' === $status( $offen ), 'Absagen nur mit Bearbeitungsrecht' );
+tk_pruefen( 'gesperrt' === tk_schliessen( $seite, $offen ) && 'geplant' === $status( $offen ), 'Absagen nur mit Bearbeitungsrecht' );
 ( new WP_User( $anna ) )->add_cap( Rechte::BEARBEITEN );
 wp_set_current_user( 0 );
 wp_set_current_user( $anna );
-tk_pruefen( 'gesperrt' === tk_absagen( $seite, $offen, 'falsch' ) && 'geplant' === $status( $offen ), 'Absagen nur mit Nonce' );
+tk_pruefen( 'gesperrt' === tk_schliessen( $seite, $offen, 'falsch' ) && 'geplant' === $status( $offen ), 'Absagen nur mit Nonce' );
 
 $formular = static function ( int $id ) use ( $seite ): string {
 	$_GET = array(
@@ -128,17 +136,19 @@ $formular = static function ( int $id ) use ( $seite ): string {
 	$_GET = array();
 	return ob_get_clean();
 };
-tk_pruefen( str_contains( $formular( $offen ), Turnierseite::AKTION_ABSAGEN ), 'Knopf bei vergangenem Turnier ohne Ergebnis' );
-tk_pruefen( ! str_contains( $formular( $fertig ), Turnierseite::AKTION_ABSAGEN ), 'Kein Knopf mit Ergebnis' );
-tk_pruefen( ! str_contains( $formular( tk_turnier( 'Künftig', '2031-01-01' ) ), Turnierseite::AKTION_ABSAGEN ), 'Kein Knopf vor dem Turnier' );
+tk_pruefen( str_contains( $formular( $offen ), Turnierseite::AKTION_SCHLIESSEN ), 'Knopf bei vergangenem Turnier ohne Ergebnis' );
+tk_pruefen( ! str_contains( $formular( $fertig ), Turnierseite::AKTION_SCHLIESSEN ), 'Kein Knopf mit Ergebnis' );
+tk_pruefen( ! str_contains( $formular( tk_turnier( 'Künftig', '2031-01-01' ) ), Turnierseite::AKTION_SCHLIESSEN ), 'Kein Knopf vor dem Turnier' );
 
 $GLOBALS['tk_mails'] = array();
-tk_pruefen( 'weiter' === tk_absagen( $seite, $offen ) && 'abgesagt' === $status( $offen ), 'Trainer schließt als abgesagt' );
+tk_pruefen( 'weiter' === tk_schliessen( $seite, $offen ) && 'abgesagt' === $status( $offen ), 'Trainer schließt als abgesagt' );
 tk_pruefen( array() === $GLOBALS['tk_mails'], 'Absage löst keine E-Mail an den Pressewart aus' );
+tk_schliessen( $seite, $leer, '', 'ohne_teilnahme' );
+tk_pruefen( 'ohne_teilnahme' === $status( $leer ) && ! in_array( $leer, array_column( $e->offene(), 'id' ), true ), 'Trainer schließt ohne Teilnahme' );
 $t = $p->turniere->holen( $offen );
 tk_pruefen( 'Pfaffenhofen' === $t['ort'] && array( $anna ) === $p->turniere->trainer( $offen ), 'Übrige Angaben bleiben erhalten', $t );
 tk_pruefen( ! in_array( $offen, array_column( $e->offene(), 'id' ), true ), 'Danach keine Erinnerung mehr' );
-tk_absagen( $seite, $fertig );
+tk_schliessen( $seite, $fertig );
 tk_pruefen( 'geplant' === $status( $fertig ), 'Mit Ergebnis nicht als abgesagt schließbar' );
 tk_pruefen( ! preg_match( '/name="abschliessen" value="1"\s+checked/', $formular( $offen ) ), 'Abgesagtes Turnier wird nicht versehentlich abgeschlossen' );
 $_POST = array();

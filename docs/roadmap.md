@@ -52,9 +52,14 @@
 - E-Mail mit den Ergebnissen an alle Pressewarte nach dem Abschluss eines Turniers
 - Tägliche Erinnerung an die Trainer bei fehlenden Ergebnissen, Schließen als abgesagt ohne Ergebnis
 
+## Erledigt (2.8.0, 2026-12-25)
+
+- Status „Ohne Teilnahme“ (nur im Backend sichtbar)
+- E-Mail an die Pressewarte vor dem Turnier mit gemeldeten Judoka und Kontaktdaten der Eltern vor Ort (Fotos)
+- E-Mails in den Einstellungen einzeln abschaltbar
+
 ## Offen / Ideen
 
-- E-Mail vor dem Turnier (z. B. an Pressewart oder Eltern vor Ort (Fotos))
 - Übersetzung en_GB/en_US (`languages/`)
 
 ## Bekannte Einschränkungen
