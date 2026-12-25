@@ -76,6 +76,20 @@ add_filter( 'pre_option_' . Einstellungen::OPTION, static fn() => $GLOBALS['tk_e
 
 add_role( TK_ROLLE, 'Testtrainer', array( 'read' => true ) );
 
+// Tests verschicken nie echte E-Mails: wp_mail() endet hier und merkt sich die Nachricht. $GLOBALS['tk_mail_ok']
+// = false simuliert einen Versandfehler.
+$GLOBALS['tk_mails']   = array();
+$GLOBALS['tk_mail_ok'] = true;
+add_filter(
+	'pre_wp_mail',
+	static function ( $vorher, $mail ) {
+		$GLOBALS['tk_mails'][] = $mail;
+		return $GLOBALS['tk_mail_ok'];
+	},
+	PHP_INT_MAX,
+	2
+);
+
 $GLOBALS['tk_ok']     = 0;
 $GLOBALS['tk_fehler'] = 0;
 

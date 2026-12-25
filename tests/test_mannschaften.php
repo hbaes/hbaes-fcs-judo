@@ -121,7 +121,7 @@ $p->judoka->speichern( $ida, array( 'aktiv' => 0 ) + $p->judoka->holen( $ida ) )
 $bearb = tk_benutzer( 'bearb', 'Bea', 'B', 'subscriber' );
 ( new WP_User( $bearb ) )->add_cap( Rechte::BEARBEITEN );
 wp_set_current_user( $bearb );
-$seite = new Turnierseite( $p->turniere, $p->trainer, $p->judoka, $e );
+$seite = new Turnierseite( $p->turniere, $p->trainer, $p->judoka, $e, $p->pressemail );
 $_GET  = array(
 	'id'  => (string) $t,
 	'tab' => 'ergebnisse',

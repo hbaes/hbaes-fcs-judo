@@ -95,6 +95,20 @@ final class Plugin {
 	public readonly ErgebnisExport $ergebnis_export;
 
 	/**
+	 * E-Mail mit den Ergebnissen an die Pressewarte.
+	 *
+	 * @var Pressemail
+	 */
+	public readonly Pressemail $pressemail;
+
+	/**
+	 * Erinnerung an fehlende Ergebnisse.
+	 *
+	 * @var Erinnerung
+	 */
+	public readonly Erinnerung $erinnerung;
+
+	/**
 	 * Ausgabe auf der Website (Block, Shortcode).
 	 *
 	 * @var Frontend
@@ -129,6 +143,8 @@ final class Plugin {
 		$this->ergebnisse       = new Ergebnisse( $this->judoka );
 		$this->auswertung       = new Auswertung();
 		$this->ergebnis_export  = new ErgebnisExport( $this->auswertung );
+		$this->pressemail       = new Pressemail( $this->turniere, $this->ergebnisse );
+		$this->erinnerung       = new Erinnerung( $this->turniere, $this->ergebnisse, $this->trainer );
 		$this->frontend         = new Frontend( $this->einstellungen, $this->turniere, $this->ergebnisse );
 		$this->ical             = new Ical( $this->turniere );
 		$this->judoka_austausch = new JudokaAustausch( $this->judoka );
@@ -155,6 +171,7 @@ final class Plugin {
 		$this->rollen->registrieren();
 		$this->frontend->registrieren();
 		$this->ical->registrieren();
+		$this->erinnerung->registrieren();
 
 		// Übersetzungen aus languages/ lädt WordPress ab 6.8 selbst über „Domain Path“ (Quellsprache ist Deutsch).
 
@@ -162,7 +179,7 @@ final class Plugin {
 			$auswertungsseite = new Admin\Auswertungsseite( $this->auswertung, $this->ergebnis_export );
 			( new Admin\Menue(
 				new Admin\Uebersicht( $this->turniere, $this->ergebnisse ),
-				new Admin\Turnierseite( $this->turniere, $this->trainer, $this->judoka, $this->ergebnisse ),
+				new Admin\Turnierseite( $this->turniere, $this->trainer, $this->judoka, $this->ergebnisse, $this->pressemail ),
 				new Admin\Judokaseite( $this->judoka, $this->ergebnisse, $this->judoka_austausch, $auswertungsseite ),
 				$auswertungsseite,
 				new Admin\Einstellungsseite( $this->einstellungen ),
@@ -187,12 +204,22 @@ final class Plugin {
 	}
 
 	/**
+	 * Deaktivierung: geplanten Lauf entfernen.
+	 *
+	 * @return void
+	 */
+	public function deaktivieren(): void {
+		Erinnerung::abplanen();
+	}
+
+	/**
 	 * Deinstallation: Tabellen, Optionen, Transients und Rechte entfernen.
 	 *
 	 * @return void
 	 */
 	public function deinstallieren(): void {
 		global $wpdb;
+		Erinnerung::abplanen();
 		$this->schema->loeschen();
 		delete_option( Einstellungen::OPTION );
 		Rollen::entfernen();

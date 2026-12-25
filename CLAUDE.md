@@ -70,6 +70,11 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
   abgelehnt, CSV-Export entschärft Formeln.
 - Mannschaften (`mannschaften`, `mannschaft_judoka`) liegen in `Ergebnisse`. Teilnahmen eines Judoka haben überall das Feld
   `mannschaft` ('' = Einzel). Wer Teilnahmen zählt oder löscht, muss beide Wege berücksichtigen.
+- E-Mail an die Pressewarte (`Pressemail`): verschickt nur `Admin\Turnierseite`, wenn ein Turnier durch das Speichern
+  meldereif wird (Vergleich vorher/nachher, kein Merker in der Datenbank). Keine Kontaktdaten, Bemerkungen oder Jahrgänge
+  aufnehmen. In Tests fängt `bootstrap.php` jede E-Mail ab (`$GLOBALS['tk_mails']`).
+- Tägliche Erinnerung (`Erinnerung`, WP-Cron `hbaes_fcsjudo_erinnerung`): „Ergebnis vorhanden“ entscheidet überall
+  `Ergebnisse::hat_ergebnis()` (Platz oder Kampf, eine Meldung allein genügt nicht).
 - Seite „Über“ (`Admin\Ueberseite`): neue Funktionen in `leistungen()` ergänzen. „Neu in Version …“ liest den obersten
   Changelog-Eintrag der `readme.txt`, er muss zur Version passen (`test_ueber.php`).
 - Eine neue Einstellung braucht einen Eintrag in `Einstellungen::STANDARD` und `bereinigen()`.

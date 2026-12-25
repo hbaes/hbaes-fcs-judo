@@ -251,6 +251,23 @@ final class Ergebnisse {
 	}
 
 	/**
+	 * Ist mindestens ein Platz oder Kampf eingetragen (Einzel oder Mannschaft, nicht nur gemeldet)?
+	 *
+	 * @param int $turnier_id Turnier.
+	 * @return bool
+	 */
+	public function hat_ergebnis( int $turnier_id ): bool {
+		$mannschaften = $this->mannschaften( $turnier_id );
+		$zeilen       = array_merge( $this->teilnahmen( $turnier_id ), $mannschaften, ...array_column( $mannschaften, 'judoka' ) );
+		foreach ( $zeilen as $z ) {
+			if ( ( $z['platz'] ?? 0 ) + $z['siege'] + $z['niederlagen'] > 0 ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Medaillenspiegel mehrerer Turniere, Einzel und Mannschaften getrennt.
 	 *
 	 * @param int[] $turnier_ids Turniere.

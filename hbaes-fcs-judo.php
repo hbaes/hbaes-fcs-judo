@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       FCS Judo
  * Description:       Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Ort, Trainer, Eltern vor Ort (Fotos) und Ergebnisse der Judoka.
- * Version:           2.6.1
+ * Version:           2.7.0
  * Requires at least: 6.8
  * Requires PHP:      8.2
  * Author:            Harald Bäs-Fischlmair
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HBAES_FCSJUDO_VERSION', '2.6.1' );
+define( 'HBAES_FCSJUDO_VERSION', '2.7.0' );
 define( 'HBAES_FCSJUDO_FILE', __FILE__ );
 define( 'HBAES_FCSJUDO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HBAES_FCSJUDO_URL', plugin_dir_url( __FILE__ ) );
@@ -28,5 +28,6 @@ define( 'HBAES_FCSJUDO_URL', plugin_dir_url( __FILE__ ) );
 require_once HBAES_FCSJUDO_DIR . 'src/autoload.php';
 
 register_activation_hook( __FILE__, array( \Hbaes\FcsJudo\Plugin::instanz(), 'aktivieren' ) );
+register_deactivation_hook( __FILE__, array( \Hbaes\FcsJudo\Plugin::instanz(), 'deaktivieren' ) );
 
 \Hbaes\FcsJudo\Plugin::instanz()->starten();

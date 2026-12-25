@@ -17,6 +17,7 @@
 |---|---|---|
 | `hbaes_fcsjudo_turnier_speichern` | POST | `id`, `turnier[titel|beginn|ende|uhrzeit|ort|adresse|veranstalter|link|status|notiz]`, `trainer[]`, `fotoeltern[i][name|telefon|email|notiz]` |
 | `hbaes_fcsjudo_ergebnisse_speichern` | POST | `id`, `teilnahmen[i][judoka_id|altersklasse|gewichtsklasse|platz|siege|niederlagen|bemerkung]`, `mannschaften[i][name|altersklasse|platz|siege|niederlagen|bemerkung]`, `mannschaften[i][judoka][k][judoka_id|gewichtsklasse|siege|niederlagen]`, `abschliessen` |
+| `hbaes_fcsjudo_turnier_absagen` | POST | `id`, Nonce `hbaes_fcsjudo_turnier_absagen_<id>` |
 | `hbaes_fcsjudo_turnier_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_turnier_loeschen_<id>` |
 | `hbaes_fcsjudo_judoka_speichern` | POST | `id`, `judoka[vorname|nachname|jahrgang|geschlecht|aktiv|notiz]` |
 | `hbaes_fcsjudo_judoka_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_judoka_loeschen_<id>` |
@@ -57,6 +58,7 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
 
 | Hook | Typ | Parameter |
 |---|---|---|
+| `hbaes_fcsjudo_erinnerung` | Cron (täglich) | – |
 | `hbaes_fcsjudo_turnier_gespeichert` | Action | `int $turnier_id`, `bool $neu` |
 | `hbaes_fcsjudo_ergebnisse_gespeichert` | Action | `int $turnier_id`, `int $anzahl` (Einzel), `int $mannschaften` |
 
@@ -68,13 +70,16 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
   `termin_text()`, `trainer_namen()`, `status_text()`, `datum_gueltig()`.
 - `judoka`: `liste( bool $nur_aktive )`, `holen()`, `speichern()`, `loeschen(): true|WP_Error`; statisch `name()`.
 - `ergebnisse`: `teilnahmen( $turnier_id )`, `fuer_judoka()`, `setzen()`, `mannschaften( $turnier_id )`,
-  `mannschaften_setzen(): int`, `medaillen( int[] )`; statisch `medaillen_text()`, `platz_text()`, `medaille()`,
+  `mannschaften_setzen(): int`, `medaillen( int[] )`, `hat_ergebnis( $turnier_id ): bool`; statisch `medaillen_text()`, `platz_text()`, `medaille()`,
   `mannschaften_loeschen()`.
 - `auswertung`: `saisons(): int[]`, `je_judoka( int $saison = 0 )`, `je_saison( int $judoka_id )` (Jahr => Zählung),
   `teilnahmen( int $saison = 0, int $judoka_id = 0 )`; statisch
   `summe()`, `siegquote(): ?int`, `siegquote_text()`.
 - `ergebnis_export`: `exportieren( string $format, int $saison = 0 ): array{inhalt, mime, dateiname}|WP_Error`
   (Fehler `format`, `leer`, `xlsx`).
+- `pressemail`: `empfaenger(): string[]`, `meldereif( int $turnier_id ): bool`,
+  `senden( int $turnier_id ): array{gesendet, fehler}`.
+- `erinnerung`: `offene()`, `senden(): int`; statisch `planen()`, `abplanen()`.
 - `judoka_austausch`: `exportieren( string $format, bool $nur_aktive ): array{inhalt, mime, dateiname}|WP_Error`,
   `importieren( array $saetze, bool $probelauf ): array{neu, aktualisiert, unveraendert, fehler}`; statisch
   `lesen( string $inhalt, string $format ): array|WP_Error` (Zeilennummer => Datensatz), `format_erkennen()`.

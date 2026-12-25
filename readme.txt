@@ -4,7 +4,7 @@ Tags: judo, turniere, kalender, verein, ergebnisse
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 2.6.1
+Stable tag: 2.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,8 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 * Mannschaften mit Platz, Begegnungen und Kämpfern, auch zusammen mit Einzelstartern
 * Auswertung je Judoka und Saison: Medaillen, Siege, Niederlagen, Siegquote
 * Ergebnisse als XLSX oder CSV exportieren, eine Zeile je Teilnahme
+* E-Mail mit den Ergebnissen an alle Pressewarte, sobald ein Turnier abgeschlossen ist
+* Tägliche Erinnerung an die Trainer, wenn nach einem Turnier Ergebnisse fehlen
 * Backend mit Monatskalender und Liste
 * Block „FCS Judo Turnierkalender“ und Shortcode [fcs_judo_kalender] für die Website
 * Judoka-Stammliste als CSV, XLSX, JSON oder XML exportieren und importieren
@@ -32,6 +34,11 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 3. Benutzern die Rollen „FCS Judo: Trainer“, „FCS Judo: Pressewart“ oder „FCS Judo: Admin“ geben.
 
 == Changelog ==
+
+= 2.7.0 =
+* Nach dem Abschluss eines Turniers bekommen alle Benutzer mit der Rolle „FCS Judo: Pressewart“ die Ergebnisse per E-Mail.
+* Trainer bekommen täglich eine Erinnerung, wenn 24 Stunden nach einem Turnier noch kein Ergebnis eingetragen ist.
+* Vergangene Turniere ohne Ergebnis lassen sich mit einem Klick als abgesagt schließen.
 
 = 2.6.1 =
 * „Fotoeltern“ heißen in der Oberfläche jetzt „Eltern vor Ort (Fotos)“.

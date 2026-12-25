@@ -15,6 +15,8 @@
 | `Ergebnisse` | Teilnahmen/Platzierungen im Einzel, Mannschaften mit Kämpfern, Medaillenspiegel |
 | `Auswertung` | Medaillen und Kampfbilanz je Judoka und Saison |
 | `ErgebnisExport` | Export der Ergebnisse (XLSX, CSV), eine Zeile je Teilnahme |
+| `Pressemail` | E-Mail mit den Ergebnissen an alle Benutzer der Rolle Pressewart |
+| `Erinnerung` | Tägliche E-Mail an Trainer bei fehlenden Ergebnissen (WP-Cron) |
 | `Tabellendatei` | Schreibt CSV und XLSX für beide Exporte |
 | `JudokaAustausch` | Export/Import der Judoka (CSV, XLSX, JSON, XML), Abgleich, Probelauf |
 | `Kalender` | Monatsraster (Montag zuerst, volle Wochen) für Backend und Frontend |
@@ -72,6 +74,29 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
   Bei Mannschaften eine Zeile je Kämpfer, Platz = Platz der Mannschaft. Ohne Platzierung ist Platz leer.
 - Keine Trainer, Fotoeltern, Notizen und Bemerkungen (die Dateien werden weitergegeben).
 - XLSX mit echten Datumswerten und Filtern, CSV mit Datum JJJJ-MM-TT. Nur mit `hbaes_fcsjudo_bearbeiten` und Nonce.
+
+## E-Mail an die Pressewarte
+
+- Auslöser: Ein Turnier wird durch Speichern im Backend meldereif, d. h. Status `abgeschlossen` und mindestens ein Platz
+  oder Kampf eingetragen (Einzel oder Mannschaft). Die Reihenfolge ist egal. PHP-Dienste und WP-CLI lösen nichts aus.
+- `Admin\Turnierseite` vergleicht vorher und nachher. Korrekturen senden nicht erneut, erneutes Abschließen
+  (Geplant → Abgeschlossen) schon.
+- Empfänger: Benutzer mit der Rolle `hbaes_fcsjudo_pressewart` (auch als Zusatzrolle), nicht alle mit Leserecht. Jeder
+  bekommt eine eigene E-Mail. Versand über `wp_mail()`, Fehler erscheinen als Meldung, das Turnier bleibt gespeichert.
+- Inhalt (reiner Text): Turnier, Termin, Ort, Ausrichter, Vornamen der Trainer, Namen der Eltern vor Ort, Ergebnisse mit
+  vollen Namen. Keine Kontaktdaten, Notizen, Bemerkungen und Jahrgänge.
+
+## Erinnerung an fehlende Ergebnisse
+
+- WP-Cron `hbaes_fcsjudo_erinnerung`, täglich ab 08:00 Uhr (Zeitzone der Site). Geplant bei `init`, entfernt bei
+  Deaktivierung und Deinstallation. WP-Cron braucht Seitenaufrufe oder einen System-Cron.
+- Offen ist ein Turnier, wenn sein letzter Tag seit mindestens 24 Stunden vorbei ist (Turnier am Samstag: erste E-Mail am
+  Montag), kein Platz oder Kampf eingetragen und es nicht abgesagt ist. Abgeschlossene Turniere mit Teilnehmern ohne
+  Platzierung gelten als erledigt.
+- Empfänger: zugeordnete Trainer mit Trainerrolle, sonst alle wählbaren Trainer. Je Trainer eine E-Mail mit allen offenen
+  Turnieren, ohne Judoka-Namen, täglich ohne Obergrenze.
+- Schließen ohne Ergebnis: Knopf im Tab „Teilnehmer & Ergebnisse“ setzt den Status `abgesagt` (nur mit
+  Bearbeitungsrecht, erst ab dem Turniertag und nur ohne Ergebnis).
 
 ## iCal-Feed
 
@@ -137,4 +162,4 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 Vorhandene Rollen werden nie geändert, gelöschte erst bei Aktivierung oder höherer `Rollen::VERSION` neu angelegt. Die
 Trainerrolle ist Standard für `trainer_rollen`, eine gespeicherte Auswahl bleibt.
 
-Die Deinstallation löscht Tabellen, Optionen, Transients, die drei Rollen und die Capabilities aus allen Rollen.
+Die Deinstallation löscht den Cron-Lauf, Tabellen, Optionen, Transients, die drei Rollen und die Capabilities aus allen Rollen.

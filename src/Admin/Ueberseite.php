@@ -36,7 +36,7 @@ final class Ueberseite {
 		}
 		$ablauf   = array(
 			'geplant'       => __( 'Turnier mit Termin, Ort, Trainern und Eltern vor Ort (Fotos) anlegen, Judoka vorab melden', 'hbaes-fcs-judo' ),
-			'abgeschlossen' => __( 'Platzierungen, Siege und Niederlagen sind eingetragen', 'hbaes-fcs-judo' ),
+			'abgeschlossen' => __( 'Platzierungen, Siege und Niederlagen sind eingetragen, die Pressewarte bekommen sie per E-Mail', 'hbaes-fcs-judo' ),
 			'abgesagt'      => __( 'bleibt gekennzeichnet im Kalender, zählt aber nicht in der Auswertung', 'hbaes-fcs-judo' ),
 		);
 		$eckdaten = array(
@@ -166,6 +166,8 @@ final class Ueberseite {
 					__( 'Alters- und Gewichtsklasse, Platz, Siege und Niederlagen', 'hbaes-fcs-judo' ),
 					__( 'Mannschaften mit Platz, Begegnungen und Kämpfern', 'hbaes-fcs-judo' ),
 					__( 'Medaillenspiegel je Turnier', 'hbaes-fcs-judo' ),
+					__( 'E-Mail an alle Pressewarte nach dem Abschluss', 'hbaes-fcs-judo' ),
+					__( 'Tägliche Erinnerung an die Trainer, wenn Ergebnisse fehlen', 'hbaes-fcs-judo' ),
 				),
 			),
 			array(

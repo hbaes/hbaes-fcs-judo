@@ -47,9 +47,14 @@
 
 - „Fotoeltern“ heißen in der Oberfläche „Eltern vor Ort (Fotos)“ (Code und Datenbank unverändert `fotoeltern`)
 
+## Erledigt (2.7.0, 2026-12-25)
+
+- E-Mail mit den Ergebnissen an alle Pressewarte nach dem Abschluss eines Turniers
+- Tägliche Erinnerung an die Trainer bei fehlenden Ergebnissen, Schließen als abgesagt ohne Ergebnis
+
 ## Offen / Ideen
 
-- E-Mail an Pressewart/Eltern vor Ort (Fotos) nach Speichern bzw. vor dem Turnier (über `hbaes-entra-graphmail` / `wp_mail()`)
+- E-Mail vor dem Turnier (z. B. an Pressewart oder Eltern vor Ort (Fotos))
 - Übersetzung en_GB/en_US (`languages/`)
 
 ## Bekannte Einschränkungen
