@@ -232,18 +232,56 @@ final class Frontend {
 	 */
 	private function ergebnisse_html( int $turnier_id, string $zusammenfassung ): string {
 		$format = (string) $this->einstellungen->wert( 'namensformat' );
-		$html   = '<details class="hbaes-fcsjudo-ergebnisse"><summary>' . esc_html( $zusammenfassung ) . '</summary><table><thead><tr>'
-			. '<th>' . esc_html__( 'Platz', 'hbaes-fcs-judo' ) . '</th>'
-			. '<th>' . esc_html__( 'Name', 'hbaes-fcs-judo' ) . '</th>'
-			. '<th>' . esc_html__( 'Klasse', 'hbaes-fcs-judo' ) . '</th>'
-			. '</tr></thead><tbody>';
+		$zeilen = array();
 		foreach ( $this->ergebnisse->teilnahmen( $turnier_id ) as $z ) {
-			$klasse = trim( $z['altersklasse'] . ' ' . $z['gewichtsklasse'] );
-			$html  .= '<tr class="hbaes-fcsjudo-platz-' . (int) $z['platz'] . '"><td>' . esc_html( $z['platz'] > 0 ? $z['platz'] . '.' : '–' ) . '</td>'
-				. '<td>' . esc_html( Judoka::name( $z, $format ) ) . '</td>'
-				. '<td>' . esc_html( $klasse ) . '</td></tr>';
+			$klasse   = trim( $z['altersklasse'] . ' ' . $z['gewichtsklasse'] );
+			$zeilen[] = self::ergebniszeile( $z['platz'], esc_html( Judoka::name( $z, $format ) ), $klasse );
 		}
-		return $html . '</tbody></table></details>';
+		$html = '<details class="hbaes-fcsjudo-ergebnisse"><summary>' . esc_html( $zusammenfassung ) . '</summary>';
+		if ( $zeilen ) {
+			$html .= self::ergebnistabelle( __( 'Name', 'hbaes-fcs-judo' ), $zeilen );
+		}
+		$zeilen = array();
+		foreach ( $this->ergebnisse->mannschaften( $turnier_id ) as $m ) {
+			$namen    = array_map( static fn( array $k ): string => Judoka::name( $k, $format ), $m['judoka'] );
+			$zeilen[] = self::ergebniszeile(
+				$m['platz'],
+				esc_html( $m['name'] ) . ( $namen ? '<br><small>' . esc_html( implode( ', ', $namen ) ) . '</small>' : '' ),
+				$m['altersklasse']
+			);
+		}
+		if ( $zeilen ) {
+			$html .= self::ergebnistabelle( __( 'Mannschaft', 'hbaes-fcs-judo' ), $zeilen );
+		}
+		return $html . '</details>';
+	}
+
+	/**
+	 * Tabelle mit Platz, Name und Klasse.
+	 *
+	 * @param string   $spalte Überschrift der Namensspalte.
+	 * @param string[] $zeilen Zeilen als HTML aus ergebniszeile().
+	 * @return string
+	 */
+	private static function ergebnistabelle( string $spalte, array $zeilen ): string {
+		return '<table><thead><tr>'
+			. '<th>' . esc_html__( 'Platz', 'hbaes-fcs-judo' ) . '</th>'
+			. '<th>' . esc_html( $spalte ) . '</th>'
+			. '<th>' . esc_html__( 'Klasse', 'hbaes-fcs-judo' ) . '</th>'
+			. '</tr></thead><tbody>' . implode( '', $zeilen ) . '</tbody></table>';
+	}
+
+	/**
+	 * Zeile der Ergebnistabelle.
+	 *
+	 * @param int    $platz  Platz.
+	 * @param string $name   Name als fertiges HTML (escaped).
+	 * @param string $klasse Alters- und Gewichtsklasse.
+	 * @return string
+	 */
+	private static function ergebniszeile( int $platz, string $name, string $klasse ): string {
+		return '<tr class="hbaes-fcsjudo-platz-' . $platz . '"><td>' . esc_html( $platz > 0 ? $platz . '.' : '–' ) . '</td>'
+			. '<td>' . $name . '</td><td>' . esc_html( $klasse ) . '</td></tr>';
 	}
 
 	/**

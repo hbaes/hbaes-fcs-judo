@@ -76,6 +76,8 @@ $soll = array(
 	'Platz'          => '1',
 	'Siege'          => '3',
 	'Niederlagen'    => '0',
+	'Wettbewerb'     => 'Einzel',
+	'Mannschaft'     => '',
 );
 tk_pruefen( $soll === $zeilen[0], 'Werte der Zeile, Platzierte zuerst', $zeilen[0] );
 tk_pruefen( '' === $zeilen[1]['Platz'] && '' === $zeilen[1]['Jahrgang'] && '+66 kg' === $zeilen[1]['Gewichtsklasse'], 'Ohne Platz und Jahrgang leer', $zeilen[1] );
@@ -107,7 +109,7 @@ $mappe = $zip->getFromName( 'xl/workbook.xml' );
 $zip->close();
 wp_delete_file( $pfad );
 tk_pruefen( $gueltig, 'Alle Teile sind gültiges XML' );
-tk_pruefen( str_contains( $mappe, 'name="Ergebnisse"' ) && str_contains( $blatt, '<autoFilter ref="A1:M3"/>' ), 'Blattname und Filter' );
+tk_pruefen( str_contains( $mappe, 'name="Ergebnisse"' ) && str_contains( $blatt, '<autoFilter ref="A1:O3"/>' ), 'Blattname und Filter' );
 // 14.03.2001 ist in Excel der Tag 36964.
 tk_pruefen( str_contains( $blatt, '<c r="B2" s="2"><v>36964</v></c>' ) && str_contains( $blatt, '<c r="C2" s="2"><v>36965</v></c>' ), 'Datum als Datumswert' );
 tk_pruefen( str_contains( $blatt, '<c r="K2"><v>1</v></c>' ) && ! str_contains( $blatt, 'r="K3"' ), 'Platz als Zahl, sonst leer' );

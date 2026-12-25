@@ -39,14 +39,19 @@
 
 - Seite „Über“ nach dem Vorbild von hbaes Reisekostenabrechnung
 
+## Erledigt (2.6.0, 2026-12-25)
+
+- Mannschaftsturniere: Mannschaften mit Kämpfern, auch zusammen mit Einzelstartern, Team-Medaillen in der Auswertung
+
 ## Offen / Ideen
 
 - E-Mail an Pressewart/Fotoeltern nach Speichern bzw. vor dem Turnier (über `hbaes-entra-graphmail` / `wp_mail()`)
-- Mannschaftsturniere (Team statt Einzelstarter)
 - Übersetzung en_GB/en_US (`languages/`)
 
 ## Bekannte Einschränkungen
 
+- Mannschaften: keine einzelnen Begegnungen mit Gegner, kein Unentschieden. Ohne JavaScript eine neue Mannschaft je
+  Speichervorgang.
 - Teilnehmerliste ohne JavaScript: zwei bis drei leere Zusatzzeilen je Formular, danach speichern und erneut öffnen.
 - Höchstens 10 Fotoeltern je Turnier, Plätze bis 99.
 - Monatsansicht im Frontend nutzt einen gemeinsamen GET-Parameter, mehrere Monatsblöcke auf einer Seite blättern

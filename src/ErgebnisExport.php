@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Eine Zeile je Teilnahme, gewertet wie in der Auswertung (ohne abgesagte und künftige Turniere).
+ * Eine Zeile je Teilnahme (auch je Kämpfer einer Mannschaft), gewertet wie in der Auswertung (ohne abgesagte und künftige Turniere).
  *
  * Enthält volle Namen. Trainer, Fotoeltern, Notizen und Bemerkungen sind bewusst nicht dabei, weil solche Dateien
  * weitergegeben werden. Prüft keine Rechte, das machen die Aufrufer.
@@ -40,6 +40,8 @@ final class ErgebnisExport {
 		'Platz'          => 8,
 		'Siege'          => 8,
 		'Niederlagen'    => 13,
+		'Wettbewerb'     => 13,
+		'Mannschaft'     => 24,
 	);
 
 	/**
@@ -104,6 +106,8 @@ final class ErgebnisExport {
 			(int) $z['platz'] > 0 ? (int) $z['platz'] : '',
 			(int) $z['siege'],
 			(int) $z['niederlagen'],
+			'' !== $z['mannschaft'] ? 'Mannschaft' : 'Einzel',
+			$text( 'mannschaft' ),
 		);
 	}
 }

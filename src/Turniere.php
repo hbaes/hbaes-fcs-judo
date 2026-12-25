@@ -197,7 +197,7 @@ final class Turniere {
 	}
 
 	/**
-	 * Löscht ein Turnier mit Trainerzuordnung, Fotoeltern und Ergebnissen.
+	 * Löscht ein Turnier mit Trainerzuordnung, Fotoeltern, Ergebnissen und Mannschaften.
 	 *
 	 * @param int $id ID.
 	 * @return bool
@@ -208,6 +208,7 @@ final class Turniere {
 		$wpdb->delete( Schema::tabelle( 'turnier_trainer' ), array( 'turnier_id' => $id ), array( '%d' ) );
 		$wpdb->delete( Schema::tabelle( 'fotoeltern' ), array( 'turnier_id' => $id ), array( '%d' ) );
 		$wpdb->delete( Schema::tabelle( 'teilnahmen' ), array( 'turnier_id' => $id ), array( '%d' ) );
+		Ergebnisse::mannschaften_loeschen( $id );
 		$ok = $wpdb->delete( Schema::tabelle( 'turniere' ), array( 'id' => $id ), array( '%d' ) );
 		// phpcs:enable
 		return (bool) $ok;

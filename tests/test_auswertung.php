@@ -63,12 +63,13 @@ tk_pruefen( in_array( 2001, $saisons, true ) && in_array( 2002, $saisons, true )
 $z = tk_nur_test( $a->je_judoka( 2001 ) );
 tk_pruefen( array( $max, $lea, $tim ) === array_column( $z, 'judoka_id' ), 'Sortierung nach Medaillen (Silber vor Bronze)', array_column( $z, 'vorname' ) );
 $soll = array(
-	'teilnahmen'  => 2,
-	'gold'        => 1,
-	'silber'      => 0,
-	'bronze'      => 1,
-	'siege'       => 4,
-	'niederlagen' => 2,
+	'teilnahmen'     => 2,
+	'gold'           => 1,
+	'silber'         => 0,
+	'bronze'         => 1,
+	'team_medaillen' => 0,
+	'siege'          => 4,
+	'niederlagen'    => 2,
 );
 tk_pruefen( array_intersect_key( $z[1], $soll ) === $soll, 'Zählung in der Saison', $z[1] );
 tk_pruefen( array( $lea ) === array_column( tk_nur_test( $a->je_judoka( 2002 ) ), 'judoka_id' ), 'Saison 2002 getrennt' );

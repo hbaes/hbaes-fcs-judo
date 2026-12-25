@@ -27,6 +27,9 @@ final class Turnierseite {
 	public const AKTION_ERGEBNISSE = 'hbaes_fcsjudo_ergebnisse_speichern';
 	public const AKTION_LOESCHEN   = 'hbaes_fcsjudo_turnier_loeschen';
 
+	/** Kämpferzeilen einer neuen Mannschaft. */
+	private const KAEMPFER_NEU = 5;
+
 	/** Leere Zusatzzeilen in den Wiederholungsfeldern (ohne JavaScript nutzbar). */
 	private const LEERE_ZEILEN = 2;
 
@@ -147,9 +150,12 @@ final class Turnierseite {
 		if ( ! $turnier ) {
 			Meldungen::weiterleiten( Menue::url( Menue::SEITE_UEBERSICHT ), __( 'Das Turnier gibt es nicht.', 'hbaes-fcs-judo' ), false );
 		}
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Bereinigung in Ergebnisse::setzen().
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Bereinigung in Ergebnisse.
 		$zeilen = isset( $_POST['teilnahmen'] ) && is_array( $_POST['teilnahmen'] ) ? array_values( (array) wp_unslash( $_POST['teilnahmen'] ) ) : array();
-		$anzahl = $this->ergebnisse->setzen( $id, array_filter( $zeilen, 'is_array' ) );
+		$teams  = isset( $_POST['mannschaften'] ) && is_array( $_POST['mannschaften'] ) ? array_values( (array) wp_unslash( $_POST['mannschaften'] ) ) : array();
+		// phpcs:enable
+		$anzahl       = $this->ergebnisse->setzen( $id, array_filter( $zeilen, 'is_array' ) );
+		$mannschaften = $this->ergebnisse->mannschaften_setzen( $id, array_filter( $teams, 'is_array' ) );
 
 		if ( ! empty( $_POST['abschliessen'] ) && 'abgeschlossen' !== $turnier['status'] ) {
 			$turnier['status'] = 'abgeschlossen';
@@ -159,10 +165,13 @@ final class Turnierseite {
 		/**
 		 * Nach dem Speichern der Ergebnisse eines Turniers.
 		 *
-		 * @param int $turnier_id Turnier.
-		 * @param int $anzahl     Anzahl Teilnahmen.
+		 * @param int $turnier_id   Turnier.
+		 * @param int $anzahl       Anzahl Teilnahmen im Einzel.
+		 * @param int $mannschaften Anzahl Mannschaften.
 		 */
-		do_action( 'hbaes_fcsjudo_ergebnisse_gespeichert', $id, $anzahl );
+		do_action( 'hbaes_fcsjudo_ergebnisse_gespeichert', $id, $anzahl, $mannschaften );
+
+		$text = Ergebnisse::medaillen_text( $this->ergebnisse->medaillen( array( $id ) )[ $id ] ?? null );
 
 		Meldungen::weiterleiten(
 			Menue::url(
@@ -172,8 +181,7 @@ final class Turnierseite {
 					'tab' => 'ergebnisse',
 				)
 			),
-			/* translators: %d: Anzahl Teilnehmer */
-			sprintf( _n( 'Ergebnisse gespeichert (%d Teilnehmer).', 'Ergebnisse gespeichert (%d Teilnehmer).', $anzahl, 'hbaes-fcs-judo' ), $anzahl )
+			__( 'Ergebnisse gespeichert.', 'hbaes-fcs-judo' ) . ( '' !== $text ? ' ' . $text : '' )
 		);
 	}
 
@@ -425,14 +433,15 @@ final class Turnierseite {
 	 * @return void
 	 */
 	private function ergebnisformular( array $turnier ): void {
-		$id         = (int) $turnier['id'];
-		$teilnahmen = $this->ergebnisse->teilnahmen( $id );
-		$optionen   = array();
+		$id           = (int) $turnier['id'];
+		$teilnahmen   = $this->ergebnisse->teilnahmen( $id );
+		$mannschaften = $this->ergebnisse->mannschaften( $id );
+		$optionen     = array();
 		foreach ( $this->judoka->liste( true ) as $j ) {
 			$optionen[ $j['id'] ] = $j;
 		}
 		// Inaktive Judoka mit Ergebnis in diesem Turnier bleiben wählbar.
-		foreach ( $teilnahmen as $z ) {
+		foreach ( array_merge( $teilnahmen, ...array_column( $mannschaften, 'judoka' ) ) as $z ) {
 			$optionen[ $z['judoka_id'] ] ??= array(
 				'id'       => $z['judoka_id'],
 				'vorname'  => $z['vorname'],
@@ -463,6 +472,7 @@ final class Turnierseite {
 			<input type="hidden" name="id" value="<?php echo (int) $id; ?>">
 			<?php wp_nonce_field( self::AKTION_ERGEBNISSE ); ?>
 			<div class="hbaes-fcsjudo-karte">
+				<h2><?php esc_html_e( 'Einzel', 'hbaes-fcs-judo' ); ?></h2>
 				<p class="description"><?php esc_html_e( 'Teilnehmer kannst du schon vor dem Turnier eintragen (Meldung) und die Platzierungen danach ergänzen. Platz leer = ohne Platzierung. Im Judo gibt es meist zwei dritte Plätze.', 'hbaes-fcs-judo' ); ?></p>
 				<table class="widefat hbaes-fcsjudo-wiederholung hbaes-fcsjudo-ergebnistabelle">
 					<thead><tr>
@@ -497,12 +507,130 @@ final class Turnierseite {
 					<button type="button" class="button" data-hbaes-fcsjudo-zeile="hbaes-fcsjudo-teilnahmen"><?php esc_html_e( 'Weiterer Teilnehmer', 'hbaes-fcs-judo' ); ?></button>
 					<a href="<?php echo esc_url( Menue::url( Menue::SEITE_JUDOKA ) ); ?>"><?php esc_html_e( 'Judoka-Liste bearbeiten', 'hbaes-fcs-judo' ); ?></a>
 				</p>
-				<?php if ( 'abgeschlossen' !== $turnier['status'] ) : ?>
-					<p><label><input type="checkbox" name="abschliessen" value="1" <?php checked( $turnier['beginn'] < wp_date( 'Y-m-d' ) ); ?>> <?php esc_html_e( 'Turnier als abgeschlossen markieren', 'hbaes-fcs-judo' ); ?></label></p>
-				<?php endif; ?>
 			</div>
+
+			<div class="hbaes-fcsjudo-karte">
+				<h2><?php esc_html_e( 'Mannschaften', 'hbaes-fcs-judo' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Nur bei Mannschaftskämpfen. Bei der Mannschaft zählen gewonnene und verlorene Begegnungen, bei den Kämpfern die eigenen Kämpfe.', 'hbaes-fcs-judo' ); ?></p>
+				<div id="hbaes-fcsjudo-mannschaften">
+					<?php
+					foreach ( $mannschaften as $n => $m ) {
+						$this->mannschaft_block( (string) $n, $m, $optionen );
+					}
+					?>
+				</div>
+				<noscript><?php $this->mannschaft_block( (string) count( $mannschaften ), array(), $optionen ); ?></noscript>
+				<template id="hbaes-fcsjudo-mannschaften-vorlage"><?php $this->mannschaft_block( '__i__', array(), $optionen ); ?></template>
+				<p><button type="button" class="button" data-hbaes-fcsjudo-zeile="hbaes-fcsjudo-mannschaften"><?php esc_html_e( 'Mannschaft hinzufügen', 'hbaes-fcs-judo' ); ?></button></p>
+			</div>
+			<?php if ( 'abgeschlossen' !== $turnier['status'] ) : ?>
+				<p><label><input type="checkbox" name="abschliessen" value="1" <?php checked( $turnier['beginn'] < wp_date( 'Y-m-d' ) ); ?>> <?php esc_html_e( 'Turnier als abgeschlossen markieren', 'hbaes-fcs-judo' ); ?></label></p>
+			<?php endif; ?>
 			<?php submit_button( __( 'Ergebnisse speichern', 'hbaes-fcs-judo' ) ); ?>
 		</form>
+		<?php
+	}
+
+	/**
+	 * Auswahlfeld für einen Judoka.
+	 *
+	 * @param string                           $name     Feldname der Zeile.
+	 * @param int                              $jid      Gewählter Judoka.
+	 * @param array<int, array<string, mixed>> $optionen Wählbare Judoka.
+	 * @return void
+	 */
+	private static function judoka_auswahl( string $name, int $jid, array $optionen ): void {
+		?>
+		<select name="<?php echo esc_attr( $name ); ?>[judoka_id]" aria-label="<?php esc_attr_e( 'Judoka', 'hbaes-fcs-judo' ); ?>">
+			<option value="0">—</option>
+			<?php foreach ( $optionen as $j ) : ?>
+				<option value="<?php echo (int) $j['id']; ?>" <?php selected( $jid, (int) $j['id'] ); ?>>
+					<?php echo esc_html( $j['nachname'] . ', ' . $j['vorname'] . ( (int) $j['jahrgang'] > 0 ? ' (' . (int) $j['jahrgang'] . ')' : '' ) ); ?>
+				</option>
+			<?php endforeach; ?>
+		</select>
+		<?php
+	}
+
+	/**
+	 * Eine Mannschaft mit ihren Kämpfern.
+	 *
+	 * @param string                           $i        Index (oder __i__ in der Vorlage).
+	 * @param array<string, mixed>             $m        Werte aus Ergebnisse::mannschaften(), leer = neu.
+	 * @param array<int, array<string, mixed>> $optionen Wählbare Judoka.
+	 * @return void
+	 */
+	private function mannschaft_block( string $i, array $m, array $optionen ): void {
+		$name     = 'mannschaften[' . $i . ']';
+		$liste    = 'hbaes-fcsjudo-kaempfer-' . $i;
+		$kaempfer = $m['judoka'] ?? array();
+		$zahlen   = array(
+			'platz'       => array( __( 'Platz', 'hbaes-fcs-judo' ), Ergebnisse::MAX_PLATZ ),
+			'siege'       => array( __( 'Begegnungen gewonnen', 'hbaes-fcs-judo' ), 99 ),
+			'niederlagen' => array( __( 'verloren', 'hbaes-fcs-judo' ), 99 ),
+		);
+		?>
+		<fieldset class="hbaes-fcsjudo-mannschaft">
+			<legend class="screen-reader-text"><?php esc_html_e( 'Mannschaft', 'hbaes-fcs-judo' ); ?></legend>
+			<div class="hbaes-fcsjudo-mannschaft-kopf">
+				<label><?php esc_html_e( 'Mannschaft', 'hbaes-fcs-judo' ); ?>
+					<input type="text" name="<?php echo esc_attr( $name ); ?>[name]" value="<?php echo esc_attr( (string) ( $m['name'] ?? '' ) ); ?>" maxlength="100" placeholder="<?php esc_attr_e( 'z. B. FCS U15 männlich', 'hbaes-fcs-judo' ); ?>"></label>
+				<label><?php esc_html_e( 'Altersklasse', 'hbaes-fcs-judo' ); ?>
+					<input type="text" name="<?php echo esc_attr( $name ); ?>[altersklasse]" value="<?php echo esc_attr( (string) ( $m['altersklasse'] ?? '' ) ); ?>" maxlength="30" size="6" placeholder="U15" list="hbaes-fcsjudo-altersklassen"></label>
+				<?php foreach ( $zahlen as $feld => [ $text, $max ] ) : ?>
+					<label><?php echo esc_html( $text ); ?>
+						<input type="number" name="<?php echo esc_attr( $name . '[' . $feld . ']' ); ?>" value="<?php echo ! empty( $m[ $feld ] ) ? (int) $m[ $feld ] : ''; ?>" min="0" max="<?php echo (int) $max; ?>" class="small-text"></label>
+				<?php endforeach; ?>
+				<label><?php esc_html_e( 'Bemerkung', 'hbaes-fcs-judo' ); ?>
+					<input type="text" name="<?php echo esc_attr( $name ); ?>[bemerkung]" value="<?php echo esc_attr( (string) ( $m['bemerkung'] ?? '' ) ); ?>" maxlength="255"></label>
+			</div>
+			<table class="widefat hbaes-fcsjudo-wiederholung">
+				<thead><tr>
+					<th><?php esc_html_e( 'Kämpfer', 'hbaes-fcs-judo' ); ?></th>
+					<th><?php esc_html_e( 'Gewichtsklasse', 'hbaes-fcs-judo' ); ?></th>
+					<th><?php esc_html_e( 'Siege', 'hbaes-fcs-judo' ); ?></th>
+					<th><?php esc_html_e( 'Niederl.', 'hbaes-fcs-judo' ); ?></th>
+					<th><span class="screen-reader-text"><?php esc_html_e( 'Entfernen', 'hbaes-fcs-judo' ); ?></span></th>
+				</tr></thead>
+				<tbody id="<?php echo esc_attr( $liste ); ?>">
+					<?php
+					$k = 0;
+					foreach ( $kaempfer as $z ) {
+						$this->kaempfer_zeile( $name . '[judoka][' . ( $k++ ) . ']', $z, $optionen );
+					}
+					$leer = $m ? self::LEERE_ZEILEN : self::KAEMPFER_NEU;
+					for ( $n = 0; $n < $leer; $n++ ) {
+						$this->kaempfer_zeile( $name . '[judoka][' . ( $k++ ) . ']', array(), $optionen );
+					}
+					?>
+				</tbody>
+			</table>
+			<template id="<?php echo esc_attr( $liste ); ?>-vorlage"><?php $this->kaempfer_zeile( $name . '[judoka][__k__]', array(), $optionen ); ?></template>
+			<p>
+				<button type="button" class="button" data-hbaes-fcsjudo-zeile="<?php echo esc_attr( $liste ); ?>" data-hbaes-fcsjudo-platzhalter="__k__"><?php esc_html_e( 'Weiterer Kämpfer', 'hbaes-fcs-judo' ); ?></button>
+				<button type="button" class="button-link button-link-delete hbaes-fcsjudo-mannschaft-entfernen"><?php esc_html_e( 'Mannschaft entfernen', 'hbaes-fcs-judo' ); ?></button>
+			</p>
+		</fieldset>
+		<?php
+	}
+
+	/**
+	 * Eine Zeile Kämpfer einer Mannschaft.
+	 *
+	 * @param string                           $name     Feldname der Zeile.
+	 * @param array<string, mixed>             $z        Werte.
+	 * @param array<int, array<string, mixed>> $optionen Wählbare Judoka.
+	 * @return void
+	 */
+	private function kaempfer_zeile( string $name, array $z, array $optionen ): void {
+		?>
+		<tr>
+			<td><?php self::judoka_auswahl( $name, (int) ( $z['judoka_id'] ?? 0 ), $optionen ); ?></td>
+			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[gewichtsklasse]" value="<?php echo esc_attr( (string) ( $z['gewichtsklasse'] ?? '' ) ); ?>" maxlength="30" size="6" placeholder="-40 kg" aria-label="<?php esc_attr_e( 'Gewichtsklasse', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[siege]" value="<?php echo ! empty( $z['siege'] ) ? (int) $z['siege'] : ''; ?>" min="0" max="99" class="small-text" aria-label="<?php esc_attr_e( 'Siege', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[niederlagen]" value="<?php echo ! empty( $z['niederlagen'] ) ? (int) $z['niederlagen'] : ''; ?>" min="0" max="99" class="small-text" aria-label="<?php esc_attr_e( 'Niederlagen', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><button type="button" class="button-link hbaes-fcsjudo-zeile-entfernen" aria-label="<?php esc_attr_e( 'Zeile entfernen', 'hbaes-fcs-judo' ); ?>">&times;</button></td>
+		</tr>
 		<?php
 	}
 
@@ -516,20 +644,10 @@ final class Turnierseite {
 	 */
 	private function teilnahme_zeile( string $i, array $z, array $optionen ): void {
 		$name  = 'teilnahmen[' . $i . ']';
-		$jid   = (int) ( $z['judoka_id'] ?? 0 );
 		$platz = (int) ( $z['platz'] ?? 0 );
 		?>
 		<tr>
-			<td>
-				<select name="<?php echo esc_attr( $name ); ?>[judoka_id]" aria-label="<?php esc_attr_e( 'Judoka', 'hbaes-fcs-judo' ); ?>">
-					<option value="0">—</option>
-					<?php foreach ( $optionen as $j ) : ?>
-						<option value="<?php echo (int) $j['id']; ?>" <?php selected( $jid, (int) $j['id'] ); ?>>
-							<?php echo esc_html( $j['nachname'] . ', ' . $j['vorname'] . ( (int) $j['jahrgang'] > 0 ? ' (' . (int) $j['jahrgang'] . ')' : '' ) ); ?>
-						</option>
-					<?php endforeach; ?>
-				</select>
-			</td>
+			<td><?php self::judoka_auswahl( $name, (int) ( $z['judoka_id'] ?? 0 ), $optionen ); ?></td>
 			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[altersklasse]" value="<?php echo esc_attr( (string) ( $z['altersklasse'] ?? '' ) ); ?>" maxlength="30" size="6" placeholder="U13" list="hbaes-fcsjudo-altersklassen" aria-label="<?php esc_attr_e( 'Altersklasse', 'hbaes-fcs-judo' ); ?>"></td>
 			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[gewichtsklasse]" value="<?php echo esc_attr( (string) ( $z['gewichtsklasse'] ?? '' ) ); ?>" maxlength="30" size="6" placeholder="-40 kg" aria-label="<?php esc_attr_e( 'Gewichtsklasse', 'hbaes-fcs-judo' ); ?>"></td>
 			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[platz]" value="<?php echo $platz > 0 ? (int) $platz : ''; ?>" min="0" max="<?php echo (int) Ergebnisse::MAX_PLATZ; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Platz', 'hbaes-fcs-judo' ); ?>"></td>

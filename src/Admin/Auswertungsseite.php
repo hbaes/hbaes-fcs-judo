@@ -109,7 +109,7 @@ final class Auswertungsseite {
 				</tr></thead>
 				<tbody>
 				<?php if ( ! $zeilen ) : ?>
-					<tr><td colspan="9"><?php esc_html_e( 'Noch keine Ergebnisse erfasst.', 'hbaes-fcs-judo' ); ?></td></tr>
+					<tr><td colspan="10"><?php esc_html_e( 'Noch keine Ergebnisse erfasst.', 'hbaes-fcs-judo' ); ?></td></tr>
 				<?php endif; ?>
 				<?php foreach ( $zeilen as $z ) : ?>
 					<tr>
@@ -137,7 +137,7 @@ final class Auswertungsseite {
 					</tr></tfoot>
 				<?php endif; ?>
 			</table>
-			<p class="description"><?php esc_html_e( 'Eine Saison ist das Kalenderjahr, in dem das Turnier beginnt. Abgesagte und künftige Turniere zählen nicht. Die Siegquote berücksichtigt nur eingetragene Siege und Niederlagen.', 'hbaes-fcs-judo' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Eine Saison ist das Kalenderjahr, in dem das Turnier beginnt. Abgesagte und künftige Turniere zählen nicht. Gold, Silber und Bronze stehen für Einzelstarts, Medaillen mit einer Mannschaft zählen als Team-Medaillen. Wer im Einzel und in der Mannschaft startet, hat zwei Teilnahmen. Die Siegquote berücksichtigt nur eingetragene Siege und Niederlagen.', 'hbaes-fcs-judo' ); ?></p>
 			<?php
 			if ( $darf_bearbeiten && $zeilen ) {
 				self::export_formular( $saison );
@@ -172,7 +172,7 @@ final class Auswertungsseite {
 			</select>
 			<?php submit_button( __( 'Herunterladen', 'hbaes-fcs-judo' ), 'secondary', 'submit', false ); ?>
 		</form>
-		<p class="description"><?php esc_html_e( 'Eine Zeile je Teilnahme mit Turnier, Termin, Judoka, Klassen, Platz, Siegen und Niederlagen. Die Datei enthält volle Namen, bitte nur vereinsintern weitergeben.', 'hbaes-fcs-judo' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Eine Zeile je Teilnahme mit Turnier, Termin, Judoka, Klassen, Platz, Siegen und Niederlagen, bei Mannschaften je Kämpfer mit dem Platz der Mannschaft. Die Datei enthält volle Namen, bitte nur vereinsintern weitergeben.', 'hbaes-fcs-judo' ); ?></p>
 		<?php
 	}
 
@@ -216,6 +216,7 @@ final class Auswertungsseite {
 			__( 'Gold', 'hbaes-fcs-judo' ),
 			__( 'Silber', 'hbaes-fcs-judo' ),
 			__( 'Bronze', 'hbaes-fcs-judo' ),
+			__( 'Team-Medaillen', 'hbaes-fcs-judo' ),
 			__( 'Siege', 'hbaes-fcs-judo' ),
 			__( 'Niederlagen', 'hbaes-fcs-judo' ),
 			__( 'Siegquote', 'hbaes-fcs-judo' ),
@@ -232,7 +233,7 @@ final class Auswertungsseite {
 	 * @return void
 	 */
 	private static function wertzellen( array $z ): void {
-		foreach ( array( 'teilnahmen', 'gold', 'silber', 'bronze', 'siege', 'niederlagen' ) as $feld ) {
+		foreach ( array( 'teilnahmen', 'gold', 'silber', 'bronze', 'team_medaillen', 'siege', 'niederlagen' ) as $feld ) {
 			echo '<td class="zahl">' . (int) $z[ $feld ] . '</td>';
 		}
 		echo '<td class="zahl">' . esc_html( Auswertung::siegquote_text( $z ) ) . '</td>';

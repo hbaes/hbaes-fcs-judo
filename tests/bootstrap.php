@@ -54,6 +54,7 @@ function tk_testdaten_entfernen(): void {
 	$jids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE nachname LIKE %s', Schema::tabelle( 'judoka' ), $muster ) );
 	foreach ( $jids as $jid ) {
 		$wpdb->delete( Schema::tabelle( 'teilnahmen' ), array( 'judoka_id' => (int) $jid ), array( '%d' ) );
+		$wpdb->delete( Schema::tabelle( 'mannschaft_judoka' ), array( 'judoka_id' => (int) $jid ), array( '%d' ) );
 		$wpdb->delete( Schema::tabelle( 'judoka' ), array( 'id' => (int) $jid ), array( '%d' ) );
 	}
 	$uids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->users} WHERE user_login LIKE %s", $muster ) );

@@ -274,9 +274,24 @@ final class Cli {
 				'gewichtsklasse' => $z['gewichtsklasse'],
 				'siege'          => $z['siege'],
 				'niederlagen'    => $z['niederlagen'],
+				'mannschaft'     => '',
 			);
 		}
-		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'platz', 'name', 'altersklasse', 'gewichtsklasse', 'siege', 'niederlagen' ) );
+		// Kämpfer der Mannschaften: Platz der Mannschaft, eigene Siege und Niederlagen.
+		foreach ( $this->ergebnisse->mannschaften( $id ) as $m ) {
+			foreach ( $m['judoka'] ? $m['judoka'] : array( array() ) as $k ) {
+				$zeilen[] = array(
+					'platz'          => $m['platz'] > 0 ? $m['platz'] : '',
+					'name'           => Judoka::name( $k ),
+					'altersklasse'   => $m['altersklasse'],
+					'gewichtsklasse' => $k['gewichtsklasse'] ?? '',
+					'siege'          => $k['siege'] ?? '',
+					'niederlagen'    => $k['niederlagen'] ?? '',
+					'mannschaft'     => $m['name'],
+				);
+			}
+		}
+		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'platz', 'name', 'altersklasse', 'gewichtsklasse', 'siege', 'niederlagen', 'mannschaft' ) );
 	}
 
 	/**
@@ -309,7 +324,7 @@ final class Cli {
 			$z['siegquote'] = Auswertung::siegquote( $z ) ?? '';
 			$zeilen[]       = $z;
 		}
-		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'nachname', 'vorname', 'jahrgang', 'teilnahmen', 'gold', 'silber', 'bronze', 'siege', 'niederlagen', 'siegquote' ) );
+		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'nachname', 'vorname', 'jahrgang', 'teilnahmen', 'gold', 'silber', 'bronze', 'team_medaillen', 'siege', 'niederlagen', 'siegquote' ) );
 	}
 
 	/**

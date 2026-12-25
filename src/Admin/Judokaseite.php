@@ -338,7 +338,7 @@ final class Judokaseite {
 					?>
 									"><?php echo esc_html( $z['titel'] ); ?></a></td>
 					<td><?php echo esc_html( trim( $z['altersklasse'] . ' ' . $z['gewichtsklasse'] ) ); ?></td>
-					<td><?php echo esc_html( Ergebnisse::platz_text( $z['platz'] ) ); ?></td>
+					<td><?php echo esc_html( Ergebnisse::platz_text( $z['platz'] ) . ( '' !== $z['mannschaft'] ? ' (' . $z['mannschaft'] . ')' : '' ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>

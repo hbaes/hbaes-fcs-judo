@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Medaillen und Kampfbilanz. Eine Saison ist das Kalenderjahr, in dem das Turnier beginnt.
  *
+ * Starts in einer Mannschaft zählen als eigene Teilnahme, ihre Medaillen getrennt (team_medaillen), die eigenen Siege und
+ * Niederlagen zur Kampfbilanz.
+ *
  * Abgesagte und künftige Turniere zählen nicht (dort sind Judoka oft nur gemeldet). Prüft keine Rechte, das machen
  * die Aufrufer: Die Zeilen enthalten volle Namen (mindestens Leserecht).
  */
@@ -22,12 +25,13 @@ final class Auswertung {
 
 	/** Leere Zählung. */
 	private const LEER = array(
-		'teilnahmen'  => 0,
-		'gold'        => 0,
-		'silber'      => 0,
-		'bronze'      => 0,
-		'siege'       => 0,
-		'niederlagen' => 0,
+		'teilnahmen'     => 0,
+		'gold'           => 0,
+		'silber'         => 0,
+		'bronze'         => 0,
+		'team_medaillen' => 0,
+		'siege'          => 0,
+		'niederlagen'    => 0,
 	);
 
 	/**
@@ -42,11 +46,11 @@ final class Auswertung {
 	}
 
 	/**
-	 * Zählung je Judoka, sortiert nach Medaillen (Gold, Silber, Bronze), Siegen, Niederlagen und Name.
+	 * Zählung je Judoka, sortiert nach Medaillen (Gold, Silber, Bronze, Team), Siegen, Niederlagen und Name.
 	 *
 	 * @param int $saison Kalenderjahr, 0 = alle Saisons.
 	 * @return array<int, array<string, mixed>> Je Zeile judoka_id, vorname, nachname, jahrgang, teilnahmen, gold, silber,
-	 *                                          bronze, siege, niederlagen.
+	 *                                          bronze, team_medaillen, siege, niederlagen.
 	 */
 	public function je_judoka( int $saison = 0 ): array {
 		$ergebnis = array();
@@ -64,6 +68,7 @@ final class Auswertung {
 			-$z['gold'],
 			-$z['silber'],
 			-$z['bronze'],
+			-$z['team_medaillen'],
 			-$z['siege'],
 			$z['niederlagen'],
 			mb_strtolower( $z['nachname'] . ' ' . $z['vorname'] ),
@@ -138,14 +143,9 @@ final class Auswertung {
 	 */
 	private static function zaehlen( array $zaehlung, array $teilnahme ): array {
 		++$zaehlung['teilnahmen'];
-		$medaille = match ( (int) $teilnahme['platz'] ) {
-			1       => 'gold',
-			2       => 'silber',
-			3       => 'bronze',
-			default => '',
-		};
+		$medaille = Ergebnisse::medaille( (int) $teilnahme['platz'] );
 		if ( '' !== $medaille ) {
-			++$zaehlung[ $medaille ];
+			++$zaehlung[ '' !== $teilnahme['mannschaft'] ? 'team_medaillen' : $medaille ];
 		}
 		$zaehlung['siege']       += (int) $teilnahme['siege'];
 		$zaehlung['niederlagen'] += (int) $teilnahme['niederlagen'];
@@ -163,25 +163,25 @@ final class Auswertung {
 	}
 
 	/**
-	 * Gewertete Teilnahmen (nicht abgesagt, Beginn spätestens heute), nach Termin, Turnier, Platz und Name.
+	 * Gewertete Teilnahmen (nicht abgesagt, Beginn spätestens heute), nach Termin, Turnier, Einzel vor Mannschaft, Platz
+	 * und Name. Bei Mannschaften ist platz der Platz der Mannschaft, siege und niederlagen sind die eigenen Kämpfe.
 	 *
 	 * @param int $saison    Kalenderjahr, 0 = alle.
 	 * @param int $judoka_id Judoka, 0 = alle.
-	 * @return array<int, array<string, mixed>>
+	 * @return array<int, array<string, mixed>> Feld mannschaft: Name der Mannschaft, im Einzel ''.
 	 */
 	public function teilnahmen( int $saison = 0, int $judoka_id = 0 ): array {
 		global $wpdb;
 		$heute = wp_date( 'Y-m-d' );
 		$von   = $saison > 0 ? sprintf( '%04d-01-01', $saison ) : '1000-01-01';
 		$bis   = $saison > 0 ? min( $heute, sprintf( '%04d-12-31', $saison ) ) : $heute;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (array) $wpdb->get_results(
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$einzel = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT t.judoka_id, t.platz, t.siege, t.niederlagen, t.altersklasse, t.gewichtsklasse,
+				'SELECT t.turnier_id, t.judoka_id, t.platz, t.siege, t.niederlagen, t.altersklasse, t.gewichtsklasse,
 				u.titel, u.beginn, u.ende, u.ort, j.vorname, j.nachname, j.jahrgang
 				FROM %i t INNER JOIN %i u ON u.id = t.turnier_id INNER JOIN %i j ON j.id = t.judoka_id
-				WHERE u.status <> %s AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR t.judoka_id = %d )
-				ORDER BY u.beginn, u.id, CASE WHEN t.platz = 0 THEN 1 ELSE 0 END, t.platz, j.nachname, j.vorname',
+				WHERE u.status <> %s AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR t.judoka_id = %d )',
 				Schema::tabelle( 'teilnahmen' ),
 				Schema::tabelle( 'turniere' ),
 				Schema::tabelle( 'judoka' ),
@@ -193,5 +193,40 @@ final class Auswertung {
 			),
 			ARRAY_A
 		);
+		$team   = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT m.turnier_id, k.judoka_id, m.platz, k.siege, k.niederlagen, m.altersklasse, k.gewichtsklasse,
+				m.name AS mannschaft, u.titel, u.beginn, u.ende, u.ort, j.vorname, j.nachname, j.jahrgang
+				FROM %i k INNER JOIN %i m ON m.id = k.mannschaft_id INNER JOIN %i u ON u.id = m.turnier_id
+				INNER JOIN %i j ON j.id = k.judoka_id
+				WHERE u.status <> %s AND u.beginn >= %s AND u.beginn <= %s AND ( %d = 0 OR k.judoka_id = %d )',
+				Schema::tabelle( 'mannschaft_judoka' ),
+				Schema::tabelle( 'mannschaften' ),
+				Schema::tabelle( 'turniere' ),
+				Schema::tabelle( 'judoka' ),
+				'abgesagt',
+				$von,
+				$bis,
+				$judoka_id,
+				$judoka_id
+			),
+			ARRAY_A
+		);
+		// phpcs:enable
+		$zeilen = array();
+		foreach ( array_merge( (array) $einzel, (array) $team ) as $z ) {
+			$zeilen[] = $z + array( 'mannschaft' => '' );
+		}
+		$schluessel = static fn( array $z ): array => array(
+			$z['beginn'],
+			(int) $z['turnier_id'],
+			'' !== $z['mannschaft'],
+			0 === (int) $z['platz'],
+			(int) $z['platz'],
+			$z['mannschaft'],
+			mb_strtolower( $z['nachname'] . ' ' . $z['vorname'] ),
+		);
+		usort( $zeilen, static fn( array $a, array $b ): int => $schluessel( $a ) <=> $schluessel( $b ) );
+		return $zeilen;
 	}
 }

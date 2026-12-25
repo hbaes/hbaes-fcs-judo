@@ -117,7 +117,7 @@ final class Judoka {
 	}
 
 	/**
-	 * Löscht einen Judoka, aber nur ohne Turnierergebnisse (sonst deaktivieren).
+	 * Löscht einen Judoka, aber nur ohne Turnierergebnisse im Einzel oder in einer Mannschaft (sonst deaktivieren).
 	 *
 	 * @param int $id ID.
 	 * @return true|WP_Error
@@ -125,7 +125,8 @@ final class Judoka {
 	public function loeschen( int $id ): bool|WP_Error {
 		global $wpdb;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$anzahl = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE judoka_id = %d', Schema::tabelle( 'teilnahmen' ), $id ) );
+		$anzahl  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE judoka_id = %d', Schema::tabelle( 'teilnahmen' ), $id ) );
+		$anzahl += (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE judoka_id = %d', Schema::tabelle( 'mannschaft_judoka' ), $id ) );
 		if ( $anzahl > 0 ) {
 			return new WP_Error( 'ergebnisse', __( 'Der Judoka hat Turnierergebnisse und kann nur deaktiviert werden.', 'hbaes-fcs-judo' ) );
 		}

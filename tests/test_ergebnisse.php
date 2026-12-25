@@ -122,10 +122,14 @@ tk_pruefen( 99 === $ida_zeile['siege'], 'Siege auf 99 begrenzt', $ida_zeile['sie
 $m = $p->ergebnisse->medaillen( array( $t ) )[ $t ] ?? null;
 tk_pruefen(
 	array(
-		'teilnehmer' => 4,
-		'gold'       => 1,
-		'silber'     => 0,
-		'bronze'     => 2,
+		'teilnehmer'   => 4,
+		'gold'         => 1,
+		'silber'       => 0,
+		'bronze'       => 2,
+		'mannschaften' => 0,
+		'team_gold'    => 0,
+		'team_silber'  => 0,
+		'team_bronze'  => 0,
 	) === $m,
 	'Medaillenspiegel',
 	$m

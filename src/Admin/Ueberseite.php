@@ -164,6 +164,7 @@ final class Ueberseite {
 				'titel'  => __( 'Ergebnisse', 'hbaes-fcs-judo' ),
 				'punkte' => array(
 					__( 'Alters- und Gewichtsklasse, Platz, Siege und Niederlagen', 'hbaes-fcs-judo' ),
+					__( 'Mannschaften mit Platz, Begegnungen und Kämpfern', 'hbaes-fcs-judo' ),
 					__( 'Medaillenspiegel je Turnier', 'hbaes-fcs-judo' ),
 				),
 			),

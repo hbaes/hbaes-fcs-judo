@@ -12,7 +12,7 @@
 | `Trainer` | Wählbare Trainer aus den konfigurierten Rollen, `vorname()` (nie Nachname) |
 | `Turniere` | CRUD Turniere, Trainerzuordnung, Fotoeltern, `termin_text()` |
 | `Judoka` | Stammliste, `name()` mit Namensformat |
-| `Ergebnisse` | Teilnahmen/Platzierungen, Medaillenspiegel |
+| `Ergebnisse` | Teilnahmen/Platzierungen im Einzel, Mannschaften mit Kämpfern, Medaillenspiegel |
 | `Auswertung` | Medaillen und Kampfbilanz je Judoka und Saison |
 | `ErgebnisExport` | Export der Ergebnisse (XLSX, CSV), eine Zeile je Teilnahme |
 | `Tabellendatei` | Schreibt CSV und XLSX für beide Exporte |
@@ -37,7 +37,8 @@
    Ausrichter, Link zur Ausschreibung, Status, interne Notiz; Trainer (Checkboxen, nur Benutzer der Trainerrollen);
    Fotoeltern (Name, Telefon, E-Mail, Notiz; max. 10).
 2. **Schritt 2 – Teilnehmer & Ergebnisse:** Judoka aus der Stammliste, Alters-/Gewichtsklasse, Platz (0 = ohne),
-   Siege, Niederlagen, Bemerkung. Teilnehmer können vorab (Meldung) eingetragen werden. Optional „abgeschlossen“ setzen.
+   Siege, Niederlagen, Bemerkung. Dazu Mannschaften (Name, Altersklasse, Platz, gewonnene/verlorene Begegnungen) mit
+   Kämpfern (Gewichtsklasse, eigene Siege/Niederlagen). Einzel und Mannschaft sind im selben Turnier möglich. Teilnehmer können vorab (Meldung) eingetragen werden. Optional „abgeschlossen“ setzen.
 
 Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weiterleitung mit Meldung.
 
@@ -50,22 +51,25 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 - Fotoeltern sieht nur, wer `hbaes_fcsjudo_lesen` hat (Backend und Frontend). Telefon/E-Mail erscheinen nie im Frontend.
 - Ergebnisse im Frontend nur mit `ergebnisse_oeffentlich` oder Leserecht, Namen im Format der Einstellung
   (Standard „Vorname N.“).
-- Ein Judoka mit Ergebnissen kann nicht gelöscht, nur deaktiviert werden. Inaktive Judoka bleiben in bestehenden
+- Ein Judoka mit Ergebnissen (Einzel oder Mannschaft) kann nicht gelöscht, nur deaktiviert werden. Inaktive Judoka bleiben in bestehenden
   Ergebnissen wählbar.
-- Löschen eines Turniers entfernt Trainerzuordnung, Fotoeltern und Teilnahmen (keine Fremdschlüssel, SQLite/MariaDB).
+- Löschen eines Turniers entfernt Trainerzuordnung, Fotoeltern, Teilnahmen und Mannschaften (keine Fremdschlüssel, SQLite/MariaDB).
 
 ## Auswertung
 
 - Saison = Kalenderjahr des Turnierbeginns (Turnier über den Jahreswechsel zählt zum alten Jahr).
 - Gewertet werden Teilnahmen an Turnieren, die nicht abgesagt sind und spätestens heute beginnen (sonst zählten Meldungen).
 - Medaillen = Plätze 1 bis 3. Siegquote = Siege / (Siege + Niederlagen), ohne erfasste Kämpfe leer.
-- Sortierung: Gold, Silber, Bronze, Siege, wenige Niederlagen, Name.
+- Ein Start in einer Mannschaft ist eine eigene Teilnahme (Einzel + Mannschaft = 2). Ihre Medaille zählt nur als
+  `team_medaillen`, die eigenen Kämpfe zählen zur Kampfbilanz.
+- Sortierung: Gold, Silber, Bronze, Team-Medaillen, Siege, wenige Niederlagen, Name.
 - Volle Namen, deshalb nur mit `hbaes_fcsjudo_lesen` und nicht im Frontend. Links zur Stammliste nur mit Bearbeitungsrecht.
 
 ## Export der Ergebnisse
 
 - Eine Zeile je Teilnahme, gewertet wie die Auswertung: Saison, Beginn, Ende, Turnier, Ort, Nachname, Vorname, Jahrgang,
-  Altersklasse, Gewichtsklasse, Platz, Siege, Niederlagen. Ohne Platzierung ist Platz leer.
+  Altersklasse, Gewichtsklasse, Platz, Siege, Niederlagen, Wettbewerb (Einzel/Mannschaft), Mannschaft.
+  Bei Mannschaften eine Zeile je Kämpfer, Platz = Platz der Mannschaft. Ohne Platzierung ist Platz leer.
 - Keine Trainer, Fotoeltern, Notizen und Bemerkungen (die Dateien werden weitergegeben).
 - XLSX mit echten Datumswerten und Filtern, CSV mit Datum JJJJ-MM-TT. Nur mit `hbaes_fcsjudo_bearbeiten` und Nonce.
 
@@ -107,6 +111,12 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 
 **teilnahmen**: `id`, `turnier_id`, `judoka_id`, `altersklasse`, `gewichtsklasse`, `platz` (0 = ohne), `siege`,
 `niederlagen`, `bemerkung`. UNIQUE (`turnier_id`, `judoka_id`).
+
+**mannschaften** (ab Schema 2): `id`, `turnier_id`, `name`, `altersklasse`, `platz` (0 = ohne), `siege`, `niederlagen`
+(Begegnungen), `bemerkung`. Index `turnier_id`.
+
+**mannschaft_judoka** (ab Schema 2): `id`, `mannschaft_id`, `judoka_id`, `gewichtsklasse`, `siege`, `niederlagen`. UNIQUE
+(`mannschaft_id`, `judoka_id`). Beim Speichern der Ergebnisse werden beide Tabellen je Turnier ersetzt (neue IDs).
 
 `beginn`/`ende` sind Kalendertage in der Zeitzone der Site.
 

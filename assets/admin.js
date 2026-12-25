@@ -13,7 +13,9 @@
 			const ziel = document.getElementById( hinzufuegen.dataset.hbaesFcsjudoZeile );
 			const vorlage = document.getElementById( hinzufuegen.dataset.hbaesFcsjudoZeile + '-vorlage' );
 			if ( ziel && vorlage ) {
-				const html = vorlage.innerHTML.replace( /__i__/g, String( ++zaehler ) );
+				// Verschachtelte Vorlagen (Kämpfer einer Mannschaft) haben einen eigenen Platzhalter.
+				const platzhalter = hinzufuegen.dataset.hbaesFcsjudoPlatzhalter || '__i__';
+				const html = vorlage.innerHTML.replaceAll( platzhalter, String( ++zaehler ) );
 				ziel.insertAdjacentHTML( 'beforeend', html );
 				const erstes = ziel.lastElementChild && ziel.lastElementChild.querySelector( 'input, select' );
 				if ( erstes ) {
@@ -29,6 +31,12 @@
 			if ( zeile ) {
 				zeile.remove();
 			}
+			return;
+		}
+
+		const teamWeg = ereignis.target.closest( '.hbaes-fcsjudo-mannschaft-entfernen' );
+		if ( teamWeg ) {
+			teamWeg.closest( '.hbaes-fcsjudo-mannschaft' ).remove();
 			return;
 		}
 
