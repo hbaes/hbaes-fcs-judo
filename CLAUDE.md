@@ -68,6 +68,8 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
   `JudokaAustausch::SPALTEN`, `KOPF`, `normalisieren()` und `gleich()`. Prüfungen, die auch der Probelauf braucht,
   gehören in `normalisieren()` (der Probelauf ruft `Judoka::speichern()` nicht auf). XML mit DOCTYPE bleibt
   abgelehnt, CSV-Export entschärft Formeln.
+- Seite „Über“ (`Admin\Ueberseite`): neue Funktionen in `leistungen()` ergänzen. „Neu in Version …“ liest den obersten
+  Changelog-Eintrag der `readme.txt`, er muss zur Version passen (`test_ueber.php`).
 - Eine neue Einstellung braucht einen Eintrag in `Einstellungen::STANDARD` und `bereinigen()`.
 - Bei Änderungen an Schema, Schnittstellen oder Umfang `docs/`, `README.md` und `readme.txt` mitpflegen.
 

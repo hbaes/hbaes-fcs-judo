@@ -24,6 +24,7 @@ final class Menue {
 	public const SEITE_JUDOKA        = 'hbaes-fcsjudo-judoka';
 	public const SEITE_AUSWERTUNG    = 'hbaes-fcsjudo-auswertung';
 	public const SEITE_EINSTELLUNGEN = 'hbaes-fcsjudo-einstellungen';
+	public const SEITE_UEBER         = 'hbaes-fcsjudo-ueber';
 
 	/**
 	 * Konstruktor.
@@ -33,13 +34,15 @@ final class Menue {
 	 * @param Judokaseite       $judokaseite        Judoka-Stammliste.
 	 * @param Auswertungsseite  $auswertungsseite   Auswertung je Saison.
 	 * @param Einstellungsseite $einstellungsseite  Einstellungen.
+	 * @param Ueberseite        $ueberseite         Über das Plugin.
 	 */
 	public function __construct(
 		private readonly Uebersicht $uebersicht,
 		private readonly Turnierseite $turnierseite,
 		private readonly Judokaseite $judokaseite,
 		private readonly Auswertungsseite $auswertungsseite,
-		private readonly Einstellungsseite $einstellungsseite
+		private readonly Einstellungsseite $einstellungsseite,
+		private readonly Ueberseite $ueberseite
 	) {
 	}
 
@@ -88,6 +91,7 @@ final class Menue {
 		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Judoka', 'hbaes-fcs-judo' ), __( 'Judoka', 'hbaes-fcs-judo' ), Rechte::BEARBEITEN, self::SEITE_JUDOKA, array( $this->judokaseite, 'anzeigen' ) );
 		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Auswertung', 'hbaes-fcs-judo' ), __( 'Auswertung', 'hbaes-fcs-judo' ), Rechte::LESEN, self::SEITE_AUSWERTUNG, array( $this->auswertungsseite, 'anzeigen' ) );
 		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Einstellungen', 'hbaes-fcs-judo' ), __( 'Einstellungen', 'hbaes-fcs-judo' ), Rechte::VERWALTEN, self::SEITE_EINSTELLUNGEN, array( $this->einstellungsseite, 'anzeigen' ) );
+		add_submenu_page( self::SEITE_UEBERSICHT, __( 'Über FCS Judo', 'hbaes-fcs-judo' ), __( 'Über', 'hbaes-fcs-judo' ), Rechte::LESEN, self::SEITE_UEBER, array( $this->ueberseite, 'anzeigen' ) );
 	}
 
 	/**

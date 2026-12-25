@@ -26,6 +26,7 @@
 | `Admin\Turnierseite` | Tab 1 Turnier (Stammdaten, Trainer, Fotoeltern), Tab 2 Teilnehmer & Ergebnisse |
 | `Admin\Judokaseite` | Stammliste der Judoka mit Turnierhistorie |
 | `Admin\Auswertungsseite` | Auswertung mit Saisonauswahl (Leserecht), Saisontabelle für die Judoka-Seite |
+| `Admin\Ueberseite` | Seite „Über“: Ablauf, Eckdaten, Leistungen, Rollen, eigene Rechte, Neuigkeiten aus `readme.txt` |
 | `Admin\Download` | Sendet Exportdateien |
 | `Admin\Einstellungsseite` | Trainerrollen, Namensformat, Ergebnisse öffentlich (Recht `hbaes_fcsjudo_verwalten`) |
 | `Admin\Meldungen` | Meldung + Formulareingaben über die admin-post-Weiterleitung (Transient je Benutzer, 5 min) |

@@ -165,7 +165,8 @@ final class Plugin {
 				new Admin\Turnierseite( $this->turniere, $this->trainer, $this->judoka, $this->ergebnisse ),
 				new Admin\Judokaseite( $this->judoka, $this->ergebnisse, $this->judoka_austausch, $auswertungsseite ),
 				$auswertungsseite,
-				new Admin\Einstellungsseite( $this->einstellungen )
+				new Admin\Einstellungsseite( $this->einstellungen ),
+				new Admin\Ueberseite()
 			) )->registrieren();
 		}
 

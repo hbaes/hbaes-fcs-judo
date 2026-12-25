@@ -168,3 +168,121 @@
 	list-style: disc;
 	margin: 0 0 8px 20px;
 }
+
+/* Seite „Über“ */
+.hbaes-fcsjudo-ueber .hbaes-fcsjudo-spalten > .hbaes-fcsjudo-karte {
+	flex-basis: 200px;
+}
+
+.hbaes-fcsjudo-ueber .hbaes-fcsjudo-spalten > .hbaes-fcsjudo-breit {
+	flex-basis: 400px;
+}
+
+.hbaes-fcsjudo-ueber .einleitung {
+	font-size: 1.1em;
+	max-width: 60em;
+}
+
+.hbaes-fcsjudo-ueber .zwischentitel {
+	font-size: 1.3em;
+	margin: 24px 0 12px;
+}
+
+.hbaes-fcsjudo-ueber .leistungen {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	margin-bottom: 16px;
+}
+
+.hbaes-fcsjudo-ueber .leistungen .hbaes-fcsjudo-karte {
+	margin: 0;
+}
+
+.hbaes-fcsjudo-ueber .leistungen h3 {
+	align-items: center;
+	display: flex;
+	font-size: 1.05em;
+	gap: 8px;
+	margin: 12px 0 8px;
+}
+
+.hbaes-fcsjudo-ueber .leistungen .dashicons {
+	color: #2271b1;
+}
+
+.hbaes-fcsjudo-ueber .punkte {
+	list-style: disc;
+	margin: 0 0 0 1.3em;
+}
+
+.hbaes-fcsjudo-ueber .ablauf {
+	margin: 0;
+}
+
+.hbaes-fcsjudo-ueber .ablauf li {
+	align-items: baseline;
+	display: grid;
+	gap: 12px;
+	grid-template-columns: 8.5em minmax(0, 1fr);
+	margin-bottom: 10px;
+}
+
+.hbaes-fcsjudo-ueber .status {
+	background: #f0f6fc;
+	border: 1px solid #2271b1;
+	border-radius: 999px;
+	font-size: 12px;
+	justify-self: start;
+	padding: 1px 10px;
+}
+
+.hbaes-fcsjudo-ueber .status-abgeschlossen {
+	background: #edfaef;
+	border-color: #00a32a;
+}
+
+.hbaes-fcsjudo-ueber .status-abgesagt {
+	background: #fcf0f1;
+	border-color: #d63638;
+}
+
+.hbaes-fcsjudo-ueber .daten {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.hbaes-fcsjudo-ueber .daten th,
+.hbaes-fcsjudo-ueber .daten td {
+	border-bottom: 1px solid #dcdcde;
+	padding: 6px 12px 6px 0;
+	text-align: left;
+	vertical-align: top;
+}
+
+.hbaes-fcsjudo-ueber .daten th {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.hbaes-fcsjudo-ueber .links {
+	margin: 12px 0 0;
+}
+
+.hbaes-fcsjudo-ueber .rechte {
+	margin: 0;
+}
+
+.hbaes-fcsjudo-ueber .rechte li {
+	align-items: center;
+	display: flex;
+	gap: 6px;
+}
+
+.hbaes-fcsjudo-ueber .erlaubt .dashicons {
+	color: #008a20;
+}
+
+.hbaes-fcsjudo-ueber .verboten {
+	color: #646970;
+}

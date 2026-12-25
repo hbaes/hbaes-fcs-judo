@@ -9,6 +9,7 @@
 | `hbaes-fcsjudo-judoka` | `hbaes_fcsjudo_bearbeiten` | Stammliste, `&id=` bearbeiten |
 | `hbaes-fcsjudo-auswertung` | `hbaes_fcsjudo_lesen` | `&saison=JJJJ` (0 = alle, Standard: neueste Saison mit Ergebnissen) |
 | `hbaes-fcsjudo-einstellungen` | `hbaes_fcsjudo_verwalten` | Einstellungen |
+| `hbaes-fcsjudo-ueber` | `hbaes_fcsjudo_lesen` | Über das Plugin |
 
 ## admin-post-Aktionen
 

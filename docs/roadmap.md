@@ -35,6 +35,10 @@
 
 - Export der Ergebnisse je Saison (XLSX, CSV), eine Zeile je Teilnahme, auch per WP-CLI
 
+## Erledigt (2.5.0, 2026-12-25)
+
+- Seite „Über“ nach dem Vorbild von hbaes Reisekostenabrechnung
+
 ## Offen / Ideen
 
 - E-Mail an Pressewart/Fotoeltern nach Speichern bzw. vor dem Turnier (über `hbaes-entra-graphmail` / `wp_mail()`)

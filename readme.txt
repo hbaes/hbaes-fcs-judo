@@ -4,7 +4,7 @@ Tags: judo, turniere, kalender, verein, ergebnisse
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 3. Benutzern die Rollen „FCS Judo: Trainer“, „FCS Judo: Pressewart“ oder „FCS Judo: Admin“ geben.
 
 == Changelog ==
+
+= 2.5.0 =
+* Seite „Über“ mit Ablauf, Leistungen, Rollen, eigenen Rechten und Neuigkeiten.
 
 = 2.4.0 =
 * Export der Ergebnisse (XLSX, CSV) je Saison oder für alle Saisons, auch per WP-CLI fcs-judo ergebnisse-export.
