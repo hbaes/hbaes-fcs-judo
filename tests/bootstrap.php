@@ -62,6 +62,37 @@ function tk_testdaten_entfernen(): void {
 		wp_delete_user( (int) $uid );
 	}
 	remove_role( TK_ROLLE );
+	tk_veranstaltungen_entfernen();
+}
+
+/**
+ * Löscht Veranstaltungen, Orte und Medien mit „tktest_“ im Titel sowie FileBird-Ordner „tktest_…“.
+ *
+ * @return void
+ */
+function tk_veranstaltungen_entfernen(): void {
+	global $wpdb;
+	$muster = '%' . $wpdb->esc_like( TK_PRAEFIX ) . '%';
+	$posts  = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_type FROM {$wpdb->posts} WHERE post_type IN ('event', 'location', 'attachment') AND post_title LIKE %s ORDER BY post_type", $muster ) );
+	add_filter( 'em_object_can_manage', '__return_true' );
+	foreach ( $posts as $post ) {
+		if ( 'event' === $post->post_type && class_exists( 'EM_Event' ) ) {
+			( new EM_Event( (int) $post->ID, 'post_id' ) )->delete( true );
+		} elseif ( 'location' === $post->post_type && class_exists( 'EM_Location' ) ) {
+			( new EM_Location( (int) $post->ID, 'post_id' ) )->delete( true );
+		} else {
+			wp_delete_post( (int) $post->ID, true );
+		}
+	}
+	remove_filter( 'em_object_can_manage', '__return_true' );
+	// Events Manager lässt beim Löschen Zeilen in den eigenen Tabellen zurück.
+	if ( defined( 'EM_EVENTS_TABLE' ) && defined( 'EM_LOCATIONS_TABLE' ) ) {
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE event_name LIKE %s', EM_EVENTS_TABLE, $muster ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE location_name LIKE %s', EM_LOCATIONS_TABLE, $muster ) );
+	}
+	if ( class_exists( '\FileBird\Model\Folder' ) ) {
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE name LIKE %s', $wpdb->prefix . 'fbv', $wpdb->esc_like( TK_PRAEFIX ) . '%' ) );
+	}
 }
 tk_testdaten_entfernen();
 register_shutdown_function( 'tk_testdaten_entfernen' );
@@ -73,6 +104,10 @@ $GLOBALS['tk_einstellungen'] = array(
 	'ergebnisse_oeffentlich' => false,
 );
 add_filter( 'pre_option_' . Einstellungen::OPTION, static fn() => $GLOBALS['tk_einstellungen'] );
+
+// Abgleich mit Events Manager: in Tests aus, solange ein Test ihn nicht einschaltet.
+$GLOBALS['tk_veranstaltungen'] = array( 'aktiv' => false );
+add_filter( 'pre_option_' . \Hbaes\FcsJudo\Veranstaltungen::OPTION, static fn() => $GLOBALS['tk_veranstaltungen'] );
 
 add_role( TK_ROLLE, 'Testtrainer', array( 'read' => true ) );
 

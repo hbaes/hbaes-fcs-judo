@@ -130,6 +130,20 @@ final class Plugin {
 	public readonly JudokaAustausch $judoka_austausch;
 
 	/**
+	 * Beitragsbilder für Veranstaltungen.
+	 *
+	 * @var Turnierbilder
+	 */
+	public readonly Turnierbilder $turnierbilder;
+
+	/**
+	 * Abgleich mit Events Manager.
+	 *
+	 * @var Veranstaltungen
+	 */
+	public readonly Veranstaltungen $veranstaltungen;
+
+	/**
 	 * Erzeugt die Dienste (keine Hooks, keine Datenbankzugriffe).
 	 */
 	private function __construct() {
@@ -148,6 +162,8 @@ final class Plugin {
 		$this->frontend         = new Frontend( $this->einstellungen, $this->turniere, $this->ergebnisse );
 		$this->ical             = new Ical( $this->turniere );
 		$this->judoka_austausch = new JudokaAustausch( $this->judoka );
+		$this->turnierbilder    = new Turnierbilder();
+		$this->veranstaltungen  = new Veranstaltungen( $this->turniere, $this->turnierbilder );
 	}
 
 	/**
@@ -173,6 +189,7 @@ final class Plugin {
 		$this->ical->registrieren();
 		$this->erinnerung->registrieren();
 		$this->pressemail->registrieren();
+		$this->veranstaltungen->registrieren();
 
 		// Übersetzungen aus languages/ lädt WordPress ab 6.8 selbst über „Domain Path“ (Quellsprache ist Deutsch).
 
@@ -183,13 +200,13 @@ final class Plugin {
 				new Admin\Turnierseite( $this->turniere, $this->trainer, $this->judoka, $this->ergebnisse, $this->pressemail ),
 				new Admin\Judokaseite( $this->judoka, $this->ergebnisse, $this->judoka_austausch, $auswertungsseite ),
 				$auswertungsseite,
-				new Admin\Einstellungsseite( $this->einstellungen ),
+				new Admin\Einstellungsseite( $this->einstellungen, new Admin\Veranstaltungsseite( $this->veranstaltungen, $this->turnierbilder ) ),
 				new Admin\Ueberseite()
 			) )->registrieren();
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			\WP_CLI::add_command( 'fcs-judo', new Cli( $this->turniere, $this->ergebnisse, $this->judoka, $this->judoka_austausch, $this->auswertung, $this->ergebnis_export ) );
+			\WP_CLI::add_command( 'fcs-judo', new Cli( $this->turniere, $this->ergebnisse, $this->judoka, $this->judoka_austausch, $this->auswertung, $this->ergebnis_export, $this->veranstaltungen ) );
 		}
 	}
 
@@ -223,6 +240,7 @@ final class Plugin {
 		Erinnerung::abplanen();
 		$this->schema->loeschen();
 		delete_option( Einstellungen::OPTION );
+		delete_option( Veranstaltungen::OPTION );
 		Rollen::entfernen();
 		Rechte::entfernen();
 		// Kurzlebige Meldungen je Benutzer (Admin\Meldungen).

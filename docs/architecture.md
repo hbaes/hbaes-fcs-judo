@@ -19,6 +19,8 @@
 | `Erinnerung` | Tägliche E-Mail an Trainer bei fehlenden Ergebnissen (WP-Cron) |
 | `Tabellendatei` | Schreibt CSV und XLSX für beide Exporte |
 | `JudokaAustausch` | Export/Import der Judoka (CSV, XLSX, JSON, XML), Abgleich, Probelauf |
+| `Veranstaltungen` | Abgleich Turnier → Veranstaltung in Events Manager, Veranstaltungsorte, Kategorie |
+| `Turnierbilder` | Beitragsbilder: Import in den FileBird-Ordner, zufällige Auswahl |
 | `Kalender` | Monatsraster (Montag zuerst, volle Wochen) für Backend und Frontend |
 | `Frontend` | Block `hbaes-fcs-judo/kalender` und Shortcode `[fcs_judo_kalender]` |
 | `Ical` | Öffentlicher iCal-Feed `/?fcsjudo_ical=1` (Hook `template_redirect`, keine Rewrite-Regeln) |
@@ -31,6 +33,7 @@
 | `Admin\Ueberseite` | Seite „Über“: Ablauf, Eckdaten, Leistungen, Rollen, eigene Rechte, Neuigkeiten aus `readme.txt` |
 | `Admin\Download` | Sendet Exportdateien |
 | `Admin\Einstellungsseite` | Trainerrollen, Namensformat, Ergebnisse öffentlich (Recht `hbaes_fcsjudo_verwalten`) |
+| `Admin\Veranstaltungsseite` | Tab „Veranstaltungen“ der Einstellungen: Schalter, Kategorie, Bilder und Abgleich mit Events Manager (Recht `hbaes_fcsjudo_verwalten`) |
 | `Admin\Meldungen` | Meldung + Formulareingaben über die admin-post-Weiterleitung (Transient je Benutzer, 5 min) |
 
 ## Ablauf
@@ -94,7 +97,7 @@ Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weite
 - Inhalt: Turnierdaten mit Adresse, Eltern vor Ort mit Telefon und E-Mail, gemeldete Judoka und Mannschaften mit vollen
   Namen und Klassen. Keine Notizen und Jahrgänge.
 
-Schalter in den Einstellungen: `mail_vorab`, `mail_ergebnisse`, `mail_erinnerung` (alle an). Während der Abschaltung
+Schalter im Tab „E-Mails“ der Einstellungen: `mail_vorab`, `mail_ergebnisse`, `mail_erinnerung` (alle an). Während der Abschaltung
 abgeschlossene Turniere werden nicht nachträglich gemeldet.
 
 ## Status
@@ -122,6 +125,27 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 - Zeitraum: letzte 12 Monate und alle kommenden Turniere.
 - Eintägig mit Uhrzeit: Beginn in UTC, ohne Ende (wird nicht erfasst). Sonst ganztägig, `DTEND` = Folgetag.
 - Absagen: `STATUS:CANCELLED` und „Abgesagt: “ im Titel. `UID` = `turnier-<id>@<host>`, `DTSTAMP` aus `geaendert_am`.
+
+## Abgleich mit Events Manager
+
+- Nur Turnier → Veranstaltung, anfangs ausgeschaltet. Auslöser: Speichern oder Schließen eines Turniers im Backend (Hook
+  `hbaes_fcsjudo_turnier_gespeichert`), Löschen (`hbaes_fcsjudo_turnier_geloescht`), „Speichern und abgleichen“ und WP-CLI.
+- Zuordnung über das Metafeld `_hbaes_fcsjudo_turnier_id` am Beitrag, keine Schemaänderung.
+- Übertragen: Titel, Termin, Ort, Ausrichter, Ausschreibung, Absage („Abgesagt: “ im Titel, Hinweis im Text, Status von Events
+  Manager). Keine Trainer, Eltern, Judoka, Ergebnisse und Notizen.
+- Ohne Uhrzeit oder mehrtägig = ganztägig. Sonst Ende = Beginn, weil Turniere keine Endzeit haben.
+- `ohne_teilnahme` und gelöschte Turniere: Veranstaltung in den Papierkorb. Wird das Turnier wieder öffentlich, kommt
+  dieselbe Veranstaltung zurück. Gelöscht wird auch bei ausgeschaltetem Abgleich.
+- Text nur überschreiben, solange er der Prüfsumme `_hbaes_fcsjudo_text` entspricht (sonst von Hand geändert).
+- Orte: vorhandener veröffentlichter Ort mit gleichem Namen und gleicher Straße (oder ohne Straße auf einer Seite), sonst
+  neu. Vorhandene Orte werden nie geändert oder gelöscht. Adresse „Straße 1, 85301 Ort“ wird zerlegt, Land = Standard von
+  Events Manager, sonst DE.
+- Trainer haben keine Rechte in Events Manager, deshalb gilt während des Abgleichs `em_object_can_manage` = true.
+- Bild: zufällig aus dem gemeinsamen FileBird-Ordner „Abteilungen → Judo → Events“, nur wenn noch keines gesetzt ist. Die
+  Illustrationen aus `assets/turnierbilder/` werden beim ersten Abgleich mit leerem Ordner oder per Knopf importiert
+  (`_hbaes_fcsjudo_bild` verhindert Doppelte).
+- `Requires Plugins`: Fehlt eines der Plugins, deaktiviert WordPress FCS Judo im Backend. Der Slug muss passen
+  (FileBird Pro hat einen anderen Ordner als `filebird`).
 
 ## Export / Import der Judoka
 
@@ -167,6 +191,7 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 - `hbaes_fcsjudo_einstellungen`: `trainer_rollen` (string[]), `namensformat` (`vorname_initial|vorname|voll`),
   `mail_ergebnisse`, `mail_erinnerung`, `mail_vorab` (bool), `vorab_tage` (1–14),
   `ergebnisse_oeffentlich` (bool).
+- `hbaes_fcsjudo_veranstaltungen`: `aktiv` (bool), `kategorie` (Term-ID, 0 = „Judo“).
 - `hbaes_fcsjudo_schema_version`, `hbaes_fcsjudo_rollen_version`.
 - Transient `hbaes_fcsjudo_meldung_<user_id>`.
 - Capabilities `hbaes_fcsjudo_bearbeiten`, `hbaes_fcsjudo_lesen`, `hbaes_fcsjudo_verwalten` (Administratoren: alle).
@@ -180,4 +205,4 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 Vorhandene Rollen werden nie geändert, gelöschte erst bei Aktivierung oder höherer `Rollen::VERSION` neu angelegt. Die
 Trainerrolle ist Standard für `trainer_rollen`, eine gespeicherte Auswahl bleibt.
 
-Die Deinstallation löscht den Cron-Lauf, Tabellen, Optionen, Transients, die drei Rollen und die Capabilities aus allen Rollen.
+Veranstaltungen, Orte und Bilder bleiben bei der Deinstallation erhalten. Die Deinstallation löscht den Cron-Lauf, Tabellen, Optionen, Transients, die drei Rollen und die Capabilities aus allen Rollen.

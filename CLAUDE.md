@@ -27,6 +27,7 @@ studio wp fcs-judo liste [--von=JJJJ-MM-TT] [--bis=…] [--format=table|csv|json
 studio wp fcs-judo ergebnisse <id>
 studio wp fcs-judo auswertung [<jahr>] [--format=table|csv|json]
 studio wp fcs-judo ergebnisse-export [<jahr>] [--format=csv|xlsx] [--datei=…]
+studio wp fcs-judo veranstaltungen
 studio wp fcs-judo judoka [--aktiv]
 studio wp fcs-judo judoka-export --format=xlsx --datei=judoka.xlsx
 studio wp fcs-judo judoka-import judoka.csv [--probelauf]
@@ -76,9 +77,13 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
   aufnehmen. Kontaktdaten der Eltern stehen nur in der E-Mail vor dem Turnier (`vorab_senden()`, Cron). In Tests fängt `bootstrap.php` jede E-Mail ab (`$GLOBALS['tk_mails']`).
 - Tägliche Erinnerung (`Erinnerung`, WP-Cron `hbaes_fcsjudo_erinnerung`): „Ergebnis vorhanden“ entscheidet überall
   `Ergebnisse::hat_ergebnis()` (Platz oder Kampf, eine Meldung allein genügt nicht).
+- Abgleich mit Events Manager (`Veranstaltungen`): nur öffentliche Angaben übertragen, vorhandene Orte nie ändern, eigene Texte
+  und Bilder der Veranstaltung erhalten. Eigene Option `hbaes_fcsjudo_veranstaltungen`, in Tests per `$GLOBALS['tk_veranstaltungen']`.
+  Testbilder nur in einen FileBird-Ordner `tktest_…` (`new Turnierbilder( … )`), nie in den echten.
 - Seite „Über“ (`Admin\Ueberseite`): neue Funktionen in `leistungen()` ergänzen. „Neu in Version …“ liest den obersten
   Changelog-Eintrag der `readme.txt`, er muss zur Version passen (`test_ueber.php`).
-- Eine neue Einstellung braucht einen Eintrag in `Einstellungen::STANDARD` und `bereinigen()`.
+- Eine neue Einstellung braucht einen Eintrag in `Einstellungen::STANDARD` und `bereinigen()`. Jeder Tab
+  speichert nur seine Felder: Felder des Tabs „E-Mails“ zusätzlich in `Einstellungsseite::FELDER_MAIL` eintragen.
 - Bei Änderungen an Schema, Schnittstellen oder Umfang `docs/`, `README.md` und `readme.txt` mitpflegen.
 
 Dokumente:

@@ -215,6 +215,9 @@ final class Turniere {
 		Ergebnisse::mannschaften_loeschen( $id );
 		$ok = $wpdb->delete( Schema::tabelle( 'turniere' ), array( 'id' => $id ), array( '%d' ) );
 		// phpcs:enable
+		if ( $ok ) {
+			do_action( 'hbaes_fcsjudo_turnier_geloescht', $id );
+		}
 		return (bool) $ok;
 	}
 

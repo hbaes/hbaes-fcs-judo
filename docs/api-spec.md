@@ -8,7 +8,7 @@
 | `hbaes-fcsjudo-turnier` | `hbaes_fcsjudo_bearbeiten` | `&id=` bearbeiten, ohne id neu (`&datum=JJJJ-MM-TT` vorbelegt), `&tab=ergebnisse` |
 | `hbaes-fcsjudo-judoka` | `hbaes_fcsjudo_bearbeiten` | Stammliste, `&id=` bearbeiten |
 | `hbaes-fcsjudo-auswertung` | `hbaes_fcsjudo_lesen` | `&saison=JJJJ` (0 = alle, Standard: neueste Saison mit Ergebnissen) |
-| `hbaes-fcsjudo-einstellungen` | `hbaes_fcsjudo_verwalten` | Einstellungen |
+| `hbaes-fcsjudo-einstellungen` | `hbaes_fcsjudo_verwalten` | Einstellungen, `&tab=mails` E-Mails, `&tab=veranstaltungen` Abgleich mit Events Manager |
 | `hbaes-fcsjudo-ueber` | `hbaes_fcsjudo_lesen` | Über das Plugin |
 
 ## admin-post-Aktionen
@@ -24,7 +24,8 @@
 | `hbaes_fcsjudo_judoka_export` | POST | `format` (`csv|xlsx|json|xml`), `nur_aktive` → Datei-Download |
 | `hbaes_fcsjudo_judoka_import` | POST (multipart) | `datei`, `probelauf` → Meldung mit Zählung und bis zu 20 Fehlerzeilen |
 | `hbaes_fcsjudo_ergebnisse_export` | POST | `saison` (0 = alle), `format` (`xlsx|csv`) → Datei-Download |
-| `hbaes_fcsjudo_einstellungen_speichern` | POST | `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich|mail_ergebnisse|mail_erinnerung|mail_vorab|vorab_tage` |
+| `hbaes_fcsjudo_einstellungen_speichern` | POST | `tab` (`mails` oder leer, nur Felder dieses Tabs werden geändert), `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich|mail_ergebnisse|mail_erinnerung|mail_vorab|vorab_tage` |
+| `hbaes_fcsjudo_veranstaltungen` | POST | `schritt` (`speichern|bilder|entfernen`), `veranstaltungen[aktiv|kategorie]` |
 
 POST-Aktionen nutzen die Nonce mit dem Namen der Aktion (`_wpnonce`).
 
@@ -49,6 +50,7 @@ studio wp fcs-judo liste [--von=JJJJ-MM-TT] [--bis=JJJJ-MM-TT] [--format=table|c
 studio wp fcs-judo ergebnisse <id> [--format=…]
 studio wp fcs-judo auswertung [<jahr>] [--format=…]   # ohne Jahr alle Saisons
 studio wp fcs-judo ergebnisse-export [<jahr>] [--format=csv|xlsx] [--datei=<pfad>]   # xlsx nur mit --datei
+studio wp fcs-judo veranstaltungen   # alle Turniere nach Events Manager übertragen
 studio wp fcs-judo judoka [--aktiv] [--format=…]
 studio wp fcs-judo judoka-export [--format=csv|xlsx|json|xml] [--datei=<pfad>] [--aktiv]   # xlsx nur mit --datei
 studio wp fcs-judo judoka-import <datei> [--probelauf]
@@ -60,6 +62,7 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
 |---|---|---|
 | `hbaes_fcsjudo_erinnerung` | Cron (täglich) | – |
 | `hbaes_fcsjudo_turnier_gespeichert` | Action | `int $turnier_id`, `bool $neu` |
+| `hbaes_fcsjudo_turnier_geloescht` | Action | `int $turnier_id` |
 | `hbaes_fcsjudo_ergebnisse_gespeichert` | Action | `int $turnier_id`, `int $anzahl` (Einzel), `int $mannschaften` |
 
 ## PHP-Dienste (`Plugin::instanz()->…`)
@@ -84,6 +87,10 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
 - `judoka_austausch`: `exportieren( string $format, bool $nur_aktive ): array{inhalt, mime, dateiname}|WP_Error`,
   `importieren( array $saetze, bool $probelauf ): array{neu, aktualisiert, unveraendert, fehler}`; statisch
   `lesen( string $inhalt, string $format ): array|WP_Error` (Zeilennummer => Datensatz), `format_erkennen()`.
+- `veranstaltungen`: `aktiv()`, `abgleichen( int $turnier_id ): int|WP_Error` (Beitrags-ID, -1 = entfernt, 0 = nichts zu tun),
+  `alle_abgleichen(): array{abgeglichen, entfernt, fehler}`, `entfernen()`, `alle_entfernen(): int`, `veranstaltung(): int`,
+  `kategorie_id()`; statisch `verfuegbar()`, `kategorien()`, `adresse_zerlegen()`.
+- `turnierbilder`: `importieren(): array{neu, fehler}`, `bilder(): int[]`, `zufaellig(): int`, `ordner_id()`.
 - `trainer`: `auswahl()`, `ist_trainer()`; statisch `vorname()`.
 - `ical`: `kalender(): string` (RFC 5545); statisch `url( bool $abo = false )`.
 - `frontend`: `html( array $attribute ): string` (escaped).
@@ -93,5 +100,5 @@ Die Dienste prüfen **keine Rechte**, das machen die Aufrufer.
 ## Fehlermeldungen (WP_Error-Codes)
 
 `titel`, `beginn`, `ende`, `uhrzeit`, `unbekannt`, `db` (Turniere); `name`, `jahrgang`, `unbekannt`, `db`,
-`ergebnisse` (Judoka); `format`, `xlsx`, `groesse`, `leer`, `zeilen`, `kopf`, `json`, `xml` (Datei) sowie je Zeile
+`ergebnisse` (Judoka); `events_manager`, `ort`, `veranstaltung` (Abgleich); `format`, `xlsx`, `groesse`, `leer`, `zeilen`, `kopf`, `json`, `xml` (Datei) sowie je Zeile
 `name`, `jahrgang`, `geschlecht`, `aktiv` (Import, als „Zeile n: …“). Die Texte sind übersetzbar und werden über `Admin\Meldungen` angezeigt.

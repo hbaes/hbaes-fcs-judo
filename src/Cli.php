@@ -28,6 +28,7 @@ final class Cli {
 	 * @param JudokaAustausch $austausch  Export und Import.
 	 * @param Auswertung      $auswertung Auswertung je Saison.
 	 * @param ErgebnisExport  $export     Export der Ergebnisse.
+	 * @param Veranstaltungen $veranstaltungen Abgleich mit Events Manager.
 	 */
 	public function __construct(
 		private readonly Turniere $turniere,
@@ -35,7 +36,8 @@ final class Cli {
 		private readonly Judoka $judoka,
 		private readonly JudokaAustausch $austausch,
 		private readonly Auswertung $auswertung,
-		private readonly ErgebnisExport $export
+		private readonly ErgebnisExport $export,
+		private readonly Veranstaltungen $veranstaltungen
 	) {
 	}
 
@@ -325,6 +327,22 @@ final class Cli {
 			$zeilen[]       = $z;
 		}
 		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'nachname', 'vorname', 'jahrgang', 'teilnahmen', 'gold', 'silber', 'bronze', 'team_medaillen', 'siege', 'niederlagen', 'siegquote' ) );
+	}
+
+	/**
+	 * Überträgt alle Turniere nach Events Manager (nur bei eingeschaltetem Abgleich).
+	 *
+	 * @return void
+	 */
+	public function veranstaltungen(): void {
+		if ( ! $this->veranstaltungen->aktiv() ) {
+			WP_CLI::error( 'Der Abgleich ist ausgeschaltet oder Events Manager ist nicht aktiv.' );
+		}
+		$e = $this->veranstaltungen->alle_abgleichen();
+		foreach ( $e['fehler'] as $fehler ) {
+			WP_CLI::warning( $fehler );
+		}
+		WP_CLI::success( sprintf( 'Übertragen: %d, entfernt: %d.', $e['abgeglichen'], $e['entfernt'] ) );
 	}
 
 	/**

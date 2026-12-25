@@ -4,7 +4,8 @@ Tags: judo, turniere, kalender, verein, ergebnisse
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 2.8.1
+Requires Plugins: events-manager, filebird, members
+Stable tag: 2.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,15 +27,24 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 * Block „FCS Judo Turnierkalender“ und Shortcode [fcs_judo_kalender] für die Website
 * Judoka-Stammliste als CSV, XLSX, JSON oder XML exportieren und importieren
 * Öffentlicher iCal-Feed zum Abonnieren (Titel, Termin, Ort, Absagen)
+* Abgleich mit Events Manager: Turniere als Veranstaltungen mit Ort, Kategorie und Beitragsbild (abschaltbar)
 * Eigene Rollen für Trainer, Pressewart und Admin, Rechte auch über das Plugin Members
 
 == Installation ==
 
-1. Plugin hochladen und aktivieren.
+1. Events Manager, FileBird und Members installieren und aktivieren, danach dieses Plugin hochladen und aktivieren.
 2. Unter FCS Judo → Einstellungen die Trainerrolle(n) festlegen.
 3. Benutzern die Rollen „FCS Judo: Trainer“, „FCS Judo: Pressewart“ oder „FCS Judo: Admin“ geben.
+4. Auf Wunsch unter FCS Judo → Einstellungen → Veranstaltungen den Abgleich mit Events Manager einschalten.
 
 == Changelog ==
+
+= 2.9.0 =
+* Abgleich mit Events Manager: Turniere erscheinen auf Wunsch auch im Veranstaltungskalender, mit Ort, Kategorie und Absagen.
+* 20 Illustrationen als Beitragsbilder, zufällig gewählt aus dem FileBird-Ordner „Abteilungen → Judo → Events“.
+* Neuer Tab FCS Judo → Einstellungen → Veranstaltungen mit Schalter, Kategorie und Bildern.
+* Die E-Mail-Einstellungen haben einen eigenen Tab.
+* Benötigt jetzt die Plugins Events Manager, FileBird und Members.
 
 = 2.8.1 =
 * Website: Abgesagte Turniere sind auch in der Liste unter dem Monatskalender als abgesagt erkennbar.

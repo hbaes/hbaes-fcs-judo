@@ -63,6 +63,11 @@
 - Absagen auch in der Liste unter dem Monatskalender der Website erkennbar, „gemeldet“ statt „teilgenommen“ vor dem Turnier
 - Handbuch als PDF
 
+## Erledigt (2.9.0, 2026-12-25)
+
+- Abgleich der Turniere mit Events Manager: Veranstaltungen, Orte, Kategorie, Beitragsbilder aus FileBird
+- Abhängigkeit von Events Manager, FileBird und Members
+
 ## Offen / Ideen
 
 - Zurzeit keine.
@@ -72,6 +77,8 @@
 - Mannschaften: keine einzelnen Begegnungen mit Gegner, kein Unentschieden. Ohne JavaScript eine neue Mannschaft je
   Speichervorgang.
 - Teilnehmerliste ohne JavaScript: zwei bis drei leere Zusatzzeilen je Formular, danach speichern und erneut öffnen.
+- Abgleich mit Events Manager nur in eine Richtung. Ändert sich die Adresse eines Turniers, entsteht ein neuer
+  Veranstaltungsort, der alte bleibt.
 - Höchstens 10 Eltern vor Ort (Fotos) je Turnier, Plätze bis 99.
 - Monatsansicht im Frontend nutzt einen gemeinsamen GET-Parameter, mehrere Monatsblöcke auf einer Seite blättern
   gemeinsam.

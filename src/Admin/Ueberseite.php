@@ -193,6 +193,7 @@ final class Ueberseite {
 				'punkte' => array(
 					__( 'Block und Shortcode als Liste oder Monatskalender', 'hbaes-fcs-judo' ),
 					__( 'Kalender-Abo (iCal) für Handy und Computer', 'hbaes-fcs-judo' ),
+					__( 'Turniere auf Wunsch auch im Veranstaltungskalender (Events Manager), mit Ort und Bild', 'hbaes-fcs-judo' ),
 				),
 			),
 			array(

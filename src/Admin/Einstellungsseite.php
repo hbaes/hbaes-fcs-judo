@@ -22,14 +22,22 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Einstellungsseite {
 
-	public const AKTION = 'hbaes_fcsjudo_einstellungen_speichern';
+	public const AKTION   = 'hbaes_fcsjudo_einstellungen_speichern';
+	public const TAB_MAIL = 'mails';
+
+	/** Einstellungen im Tab „E-Mails“, alle übrigen gehören zu „Allgemein“. */
+	private const FELDER_MAIL = array( 'mail_ergebnisse', 'mail_erinnerung', 'mail_vorab', 'vorab_tage' );
 
 	/**
 	 * Konstruktor.
 	 *
-	 * @param Einstellungen $einstellungen Einstellungen.
+	 * @param Einstellungen       $einstellungen       Einstellungen.
+	 * @param Veranstaltungsseite $veranstaltungsseite Inhalt des Tabs „Veranstaltungen“.
 	 */
-	public function __construct( private readonly Einstellungen $einstellungen ) {
+	public function __construct(
+		private readonly Einstellungen $einstellungen,
+		private readonly Veranstaltungsseite $veranstaltungsseite
+	) {
 	}
 
 	/**
@@ -39,6 +47,7 @@ final class Einstellungsseite {
 	 */
 	public function registrieren(): void {
 		add_action( 'admin_post_' . self::AKTION, array( $this, 'speichern' ) );
+		$this->veranstaltungsseite->registrieren();
 	}
 
 	/**
@@ -53,12 +62,17 @@ final class Einstellungsseite {
 		check_admin_referer( self::AKTION );
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Bereinigung in Einstellungen::bereinigen().
 		$eingabe = isset( $_POST['einstellungen'] ) && is_array( $_POST['einstellungen'] ) ? (array) wp_unslash( $_POST['einstellungen'] ) : array();
+		$mail    = isset( $_POST['tab'] ) && self::TAB_MAIL === $_POST['tab'];
+		// Nur die Felder des Tabs übernehmen: Ein fehlendes Häkchen heißt „aus“, das darf den anderen Tab nicht treffen.
+		$alle    = $this->einstellungen->alle();
+		$felder  = array_flip( $mail ? self::FELDER_MAIL : array_diff( array_keys( Einstellungen::STANDARD ), self::FELDER_MAIL ) );
+		$eingabe = array_merge( array_diff_key( $alle, $felder ), array_intersect_key( $eingabe, $felder ) );
 		$this->einstellungen->speichern( $eingabe );
-		Meldungen::weiterleiten( Menue::url( Menue::SEITE_EINSTELLUNGEN ), __( 'Einstellungen gespeichert.', 'hbaes-fcs-judo' ) );
+		Meldungen::weiterleiten( Menue::url( Menue::SEITE_EINSTELLUNGEN, $mail ? array( 'tab' => self::TAB_MAIL ) : array() ), __( 'Einstellungen gespeichert.', 'hbaes-fcs-judo' ) );
 	}
 
 	/**
-	 * Gibt die Seite aus.
+	 * Gibt die Seite mit den Tabs „Allgemein“, „E-Mails“ und „Veranstaltungen“ aus.
 	 *
 	 * @return void
 	 */
@@ -66,6 +80,77 @@ final class Einstellungsseite {
 		if ( ! current_user_can( Rechte::VERWALTEN ) ) {
 			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-fcs-judo' ) );
 		}
+		$tabs = array(
+			''                       => __( 'Allgemein', 'hbaes-fcs-judo' ),
+			self::TAB_MAIL           => __( 'E-Mails', 'hbaes-fcs-judo' ),
+			Veranstaltungsseite::TAB => __( 'Veranstaltungen', 'hbaes-fcs-judo' ),
+		);
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nur Auswahl des Tabs.
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+		$tab = isset( $tabs[ $tab ] ) ? $tab : '';
+		?>
+		<div class="wrap hbaes-fcsjudo-admin">
+			<h1><?php esc_html_e( 'FCS Judo – Einstellungen', 'hbaes-fcs-judo' ); ?></h1>
+			<?php Meldungen::anzeigen(); ?>
+			<nav class="nav-tab-wrapper">
+				<?php foreach ( $tabs as $slug => $name ) : ?>
+					<a href="<?php echo esc_url( Menue::url( Menue::SEITE_EINSTELLUNGEN, '' === $slug ? array() : array( 'tab' => $slug ) ) ); ?>" class="nav-tab <?php echo $slug === $tab ? 'nav-tab-active' : ''; ?>"><?php echo esc_html( $name ); ?></a>
+				<?php endforeach; ?>
+			</nav>
+			<?php
+			if ( Veranstaltungsseite::TAB === $tab ) {
+				$this->veranstaltungsseite->inhalt();
+			} elseif ( self::TAB_MAIL === $tab ) {
+				$this->mails();
+			} else {
+				$this->allgemein();
+			}
+			?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Tab „E-Mails“.
+	 *
+	 * @return void
+	 */
+	private function mails(): void {
+		$e = $this->einstellungen->alle();
+		?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION ); ?>">
+				<input type="hidden" name="tab" value="<?php echo esc_attr( self::TAB_MAIL ); ?>">
+				<?php wp_nonce_field( self::AKTION ); ?>
+				<div class="hbaes-fcsjudo-karte">
+					<h2><?php esc_html_e( 'E-Mails', 'hbaes-fcs-judo' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<tr>
+							<th scope="row"><?php esc_html_e( 'An Pressewarte', 'hbaes-fcs-judo' ); ?></th>
+							<td>
+								<p><label><input type="checkbox" name="einstellungen[mail_vorab]" value="1" <?php checked( ! empty( $e['mail_vorab'] ) ); ?>> <?php esc_html_e( 'Vor dem Turnier: gemeldete Judoka und Kontaktdaten der Eltern vor Ort (Fotos)', 'hbaes-fcs-judo' ); ?></label></p>
+								<p><label><input type="number" name="einstellungen[vorab_tage]" value="<?php echo (int) $e['vorab_tage']; ?>" min="1" max="<?php echo (int) Einstellungen::MAX_VORAB_TAGE; ?>" class="small-text"> <?php esc_html_e( 'Tage vorher', 'hbaes-fcs-judo' ); ?></label></p>
+								<p><label><input type="checkbox" name="einstellungen[mail_ergebnisse]" value="1" <?php checked( ! empty( $e['mail_ergebnisse'] ) ); ?>> <?php esc_html_e( 'Nach dem Abschluss: Ergebnisse', 'hbaes-fcs-judo' ); ?></label></p>
+								<p class="description"><?php esc_html_e( 'Empfänger sind alle Benutzer mit der Rolle „FCS Judo: Pressewart“. Die E-Mails enthalten volle Namen der Judoka, bitte die Eltern über die Weitergabe ihrer Kontaktdaten informieren.', 'hbaes-fcs-judo' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><?php esc_html_e( 'An Trainer', 'hbaes-fcs-judo' ); ?></th>
+							<td><label><input type="checkbox" name="einstellungen[mail_erinnerung]" value="1" <?php checked( ! empty( $e['mail_erinnerung'] ) ); ?>> <?php esc_html_e( 'Tägliche Erinnerung, wenn 24 Stunden nach einem Turnier Ergebnisse fehlen', 'hbaes-fcs-judo' ); ?></label></td>
+						</tr>
+					</table>
+				</div>
+				<?php submit_button(); ?>
+			</form>
+		<?php
+	}
+
+	/**
+	 * Tab „Allgemein“.
+	 *
+	 * @return void
+	 */
+	private function allgemein(): void {
 		$e      = $this->einstellungen->alle();
 		$rollen = wp_roles()->get_names();
 		asort( $rollen, SORT_NATURAL | SORT_FLAG_CASE );
@@ -75,9 +160,6 @@ final class Einstellungsseite {
 			'voll'            => __( 'Vor- und Nachname (Anna Muster)', 'hbaes-fcs-judo' ),
 		);
 		?>
-		<div class="wrap hbaes-fcsjudo-admin">
-			<h1><?php esc_html_e( 'FCS Judo – Einstellungen', 'hbaes-fcs-judo' ); ?></h1>
-			<?php Meldungen::anzeigen(); ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="<?php echo esc_attr( self::AKTION ); ?>">
 				<?php wp_nonce_field( self::AKTION ); ?>
@@ -127,25 +209,6 @@ final class Einstellungsseite {
 				</div>
 
 				<div class="hbaes-fcsjudo-karte">
-					<h2><?php esc_html_e( 'E-Mails', 'hbaes-fcs-judo' ); ?></h2>
-					<table class="form-table" role="presentation">
-						<tr>
-							<th scope="row"><?php esc_html_e( 'An Pressewarte', 'hbaes-fcs-judo' ); ?></th>
-							<td>
-								<p><label><input type="checkbox" name="einstellungen[mail_vorab]" value="1" <?php checked( ! empty( $e['mail_vorab'] ) ); ?>> <?php esc_html_e( 'Vor dem Turnier: gemeldete Judoka und Kontaktdaten der Eltern vor Ort (Fotos)', 'hbaes-fcs-judo' ); ?></label></p>
-								<p><label><input type="number" name="einstellungen[vorab_tage]" value="<?php echo (int) $e['vorab_tage']; ?>" min="1" max="<?php echo (int) Einstellungen::MAX_VORAB_TAGE; ?>" class="small-text"> <?php esc_html_e( 'Tage vorher', 'hbaes-fcs-judo' ); ?></label></p>
-								<p><label><input type="checkbox" name="einstellungen[mail_ergebnisse]" value="1" <?php checked( ! empty( $e['mail_ergebnisse'] ) ); ?>> <?php esc_html_e( 'Nach dem Abschluss: Ergebnisse', 'hbaes-fcs-judo' ); ?></label></p>
-								<p class="description"><?php esc_html_e( 'Empfänger sind alle Benutzer mit der Rolle „FCS Judo: Pressewart“. Die E-Mails enthalten volle Namen der Judoka, bitte die Eltern über die Weitergabe ihrer Kontaktdaten informieren.', 'hbaes-fcs-judo' ); ?></p>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><?php esc_html_e( 'An Trainer', 'hbaes-fcs-judo' ); ?></th>
-							<td><label><input type="checkbox" name="einstellungen[mail_erinnerung]" value="1" <?php checked( ! empty( $e['mail_erinnerung'] ) ); ?>> <?php esc_html_e( 'Tägliche Erinnerung, wenn 24 Stunden nach einem Turnier Ergebnisse fehlen', 'hbaes-fcs-judo' ); ?></label></td>
-						</tr>
-					</table>
-				</div>
-
-				<div class="hbaes-fcsjudo-karte">
 					<h2><?php esc_html_e( 'Rollen und Rechte', 'hbaes-fcs-judo' ); ?></h2>
 					<p><?php esc_html_e( 'Das Plugin bringt drei Rollen mit, die du Benutzern geben kannst, auch zusätzlich zu anderen Rollen:', 'hbaes-fcs-judo' ); ?></p>
 					<ul class="hbaes-fcsjudo-details">
@@ -167,7 +230,6 @@ final class Einstellungsseite {
 				</div>
 				<?php submit_button(); ?>
 			</form>
-		</div>
 		<?php
 	}
 }

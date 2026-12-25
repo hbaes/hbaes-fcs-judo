@@ -21,12 +21,14 @@ Eltern vor Ort (Fotos) und Ergebnissen.
 - **Backend:** Monatskalender, Turnierliste mit Filter, Turnierhistorie je Judoka
 - **Website:** Block „FCS Judo Turnierkalender“ bzw. Shortcode `[fcs_judo_kalender]` als Liste oder Monatskalender
 - **Kalender-Abo:** öffentlicher iCal-Feed (`/?fcsjudo_ical=1`) mit Titel, Termin, Ort und Absagen, ohne Namen
+- **Veranstaltungen:** auf Wunsch alle Turniere auch in Events Manager, mit Veranstaltungsort, Kategorie „Judo“ (wählbar) und
+  zufälligem Beitragsbild aus dem FileBird-Ordner „Abteilungen → Judo → Events“ (20 Illustrationen liegen bei)
 - **Rollen:** „FCS Judo: Trainer“ (bearbeiten), „FCS Judo: Pressewart“ (lesen), „FCS Judo: Admin“ (bearbeiten und
   Einstellungen). Die Rechte `hbaes_fcsjudo_bearbeiten`, `_lesen` und `_verwalten` lassen sich auch mit Members vergeben
 
 ## Voraussetzungen
 
-WordPress 6.8+, PHP 8.2+. Läuft mit MariaDB/MySQL und lokal in WordPress Studio (SQLite).
+WordPress 6.8+, PHP 8.2+, die Plugins Events Manager, FileBird und Members. Läuft mit MariaDB/MySQL und lokal in WordPress Studio (SQLite).
 
 ## Einrichtung
 
@@ -35,6 +37,7 @@ WordPress 6.8+, PHP 8.2+. Läuft mit MariaDB/MySQL und lokal in WordPress Studio
 3. Benutzern die Rollen geben, von Hand oder über die Rollenzuordnung von `hbaes-entrasync` (Entra-Gruppe → Rolle)
 4. Judoka unter *FCS Judo → Judoka* anlegen
 5. Den Block oder Shortcode auf einer Seite einfügen
+6. Auf Wunsch unter *FCS Judo → Einstellungen → Veranstaltungen* den Abgleich mit Events Manager einschalten
 
 ## Entwicklung
 
