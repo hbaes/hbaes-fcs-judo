@@ -110,8 +110,23 @@ final class Menue {
 			'hbaes-fcsjudo-admin',
 			'hbaesFcsjudo',
 			array(
-				'loeschenFrage' => __( 'Wirklich löschen? Das kann nicht rückgängig gemacht werden.', 'hbaes-fcs-judo' ),
+				'loeschenFrage'  => __( 'Wirklich löschen? Das kann nicht rückgängig gemacht werden.', 'hbaes-fcs-judo' ),
+				'mapsSchluessel' => self::maps_schluessel(),
+				'mapsSuche'      => __( 'Halle oder Adresse suchen', 'hbaes-fcs-judo' ),
+				'mapsFertig'     => __( 'Ort und Adresse übernommen. Bitte prüfen und speichern.', 'hbaes-fcs-judo' ),
+				'mapsFehler'     => __( 'Google Maps ist nicht verfügbar. Bitte die Adresse von Hand eintragen.', 'hbaes-fcs-judo' ),
 			)
 		);
+	}
+
+	/**
+	 * Browser-Schlüssel für Google Maps aus den Einstellungen von Events Manager.
+	 *
+	 * Nur für Benutzer, die Turniere bearbeiten.
+	 *
+	 * @return string Leer, wenn keiner hinterlegt ist.
+	 */
+	public static function maps_schluessel(): string {
+		return Rechte::darf_bearbeiten() ? trim( (string) get_option( 'dbem_google_maps_browser_key' ) ) : '';
 	}
 }

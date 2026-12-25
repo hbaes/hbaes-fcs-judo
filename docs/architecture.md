@@ -20,9 +20,10 @@
 | `Tabellendatei` | Schreibt CSV und XLSX für beide Exporte |
 | `JudokaAustausch` | Export/Import der Judoka (CSV, XLSX, JSON, XML), Abgleich, Probelauf |
 | `Veranstaltungen` | Abgleich Turnier → Veranstaltung in Events Manager, Veranstaltungsorte, Kategorie, Schlagwörter |
+| `Ortsdaten` | Öffentliche Daten zu Veranstaltungsorten aus OpenStreetMap und Wikipedia (WP-Cron) |
 | `Turnierbilder` | Beitragsbilder: Import in den FileBird-Ordner, zufällige Auswahl |
 | `Kalender` | Monatsraster (Montag zuerst, volle Wochen) für Backend und Frontend |
-| `Frontend` | Block `hbaes-fcs-judo/kalender` und Shortcode `[fcs_judo_kalender]` |
+| `Frontend` | Blöcke `hbaes-fcs-judo/kalender` und `hbaes-fcs-judo/turniere`, Block-Kategorie `fc-schweitenkirchen`, Shortcode `[fcs_judo_kalender]` |
 | `Ical` | Öffentlicher iCal-Feed `/?fcsjudo_ical=1` (Hook `template_redirect`, keine Rewrite-Regeln) |
 | `Cli` | `wp fcs-judo liste | ergebnisse <id> | auswertung [<jahr>] | ergebnisse-export [<jahr>] | judoka` |
 | `Admin\Menue` | Menü „FCS Judo“, Assets nur auf eigenen Seiten |
@@ -46,6 +47,10 @@
    Kämpfern (Gewichtsklasse, eigene Siege/Niederlagen). Einzel und Mannschaft sind im selben Turnier möglich. Teilnehmer können vorab (Meldung) eingetragen werden. Optional „abgeschlossen“ setzen.
 
 Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weiterleitung mit Meldung.
+
+Adresssuche mit Google Maps im Formular (`assets/admin.js`, `PlaceAutocompleteElement`): Google wird erst nach dem Klick auf den
+Knopf geladen, übernommen werden Name und Adresse. Schlüssel aus Events Manager (`dbem_google_maps_browser_key`), ohne ihn bleibt
+nur der Link „In Google Maps ansehen“. Im Google-Projekt müssen Maps JavaScript API und Places API (New) aktiv sein.
 
 ## Schutzregeln
 
@@ -140,10 +145,16 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 - `ohne_teilnahme` und gelöschte Turniere: Veranstaltung in den Papierkorb. Wird das Turnier wieder öffentlich, kommt
   dieselbe Veranstaltung zurück. Gelöscht wird auch bei ausgeschaltetem Abgleich.
 - Text nur überschreiben, solange er der Prüfsumme `_hbaes_fcsjudo_text` entspricht (sonst von Hand geändert).
-- Orte: vorhandener veröffentlichter Ort mit gleichem Namen und gleicher Straße (oder ohne Straße auf einer Seite), sonst
-  neu. Vorhandene Orte werden nie geändert oder gelöscht. Adresse „Straße 1, 85301 Ort“ wird zerlegt, Land = Standard von
+- Orte (`passender_ort()`): 1. gleicher Name und keine widersprechende Adresse, 2. gleiche Straße mit PLZ oder Stadt, auch bei
+  anderem Namen (ohne Hausnummer nur bei ähnlichem Namen), 3. Tippfehler in der Straße bei gleicher Hausnummer und fast gleichem
+  Namen. Sonst neu. Orte werden nie gelöscht, vorhandene nur durch `Ortsdaten` ergänzt. Adresse „Straße 1, 85301 Ort“ wird zerlegt, Land = Standard von
   Events Manager, sonst DE.
 - Trainer haben keine Rechte in Events Manager, deshalb gilt während des Abgleichs `em_object_can_manage` = true.
+- `Ortsdaten` (Schalter `ortsdaten`, an): WP-Cron `hbaes_fcsjudo_ortsdaten` ergänzt Orte von Turnieren um Koordinaten,
+  Bundesland (OpenStreetMap/Nominatim) und die Einleitung des Wikipedia-Artikels der Halle, sonst der Gemeinde, mit Quellen und
+  Lizenzen. Nur leere Felder, nur Orte ohne Beschreibung und mit PLZ. An die Dienste gehen nur Straße, PLZ, Stadt und Land.
+  Zwei Orte je Lauf, Pause nach jeder Anfrage an Nominatim, jeder Ort einmal, bei Fehlern höchstens drei Versuche
+  (Metas `_hbaes_fcsjudo_ortsdaten` = `offen|erledigt`, `_hbaes_fcsjudo_ortsdaten_versuche`).
 - Bild: zufällig aus dem gemeinsamen FileBird-Ordner „Abteilungen → Judo → Events“, nur wenn noch keines gesetzt ist. Die
   Illustrationen aus `assets/turnierbilder/` werden beim ersten Abgleich mit leerem Ordner oder per Knopf importiert
   (`_hbaes_fcsjudo_bild` verhindert Doppelte).
@@ -168,7 +179,7 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 
 ## DB-Schema (Präfix `{wp}hbaes_fcsjudo_`, INT, kein UNSIGNED)
 
-**turniere**: `id`, `titel`, `veranstalter`, `beginn` DATE, `ende` DATE NULL, `uhrzeit` VARCHAR(5), `ort`, `adresse`,
+**turniere**: `id`, `titel`, `art` (`meisterschaft|pokal|liga|freundschaft|randori|sonstiges|''`, ab Schema 4), `veranstalter`, `beginn` DATE, `ende` DATE NULL, `uhrzeit` VARCHAR(5), `ort`, `adresse`,
 `link`, `status` (`geplant|abgeschlossen|abgesagt|ohne_teilnahme`), `notiz` TEXT, `vorab_fuer` DATE NULL (ab Schema 3), `erstellt_von`, `erstellt_am` (UTC),
 `geaendert_am` (UTC). Index `beginn`.
 
@@ -194,7 +205,7 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 - `hbaes_fcsjudo_einstellungen`: `trainer_rollen` (string[]), `namensformat` (`vorname_initial|vorname|voll`),
   `mail_ergebnisse`, `mail_erinnerung`, `mail_vorab` (bool), `vorab_tage` (1–14),
   `ergebnisse_oeffentlich` (bool).
-- `hbaes_fcsjudo_veranstaltungen`: `aktiv` (bool), `kategorie` (Term-ID, 0 = „Judo“).
+- `hbaes_fcsjudo_veranstaltungen`: `aktiv` (bool), `kategorie` (Term-ID, 0 = „Judo“), `ortsdaten` (bool).
 - `hbaes_fcsjudo_schema_version`, `hbaes_fcsjudo_rollen_version`.
 - Transient `hbaes_fcsjudo_meldung_<user_id>`.
 - Capabilities `hbaes_fcsjudo_bearbeiten`, `hbaes_fcsjudo_lesen`, `hbaes_fcsjudo_verwalten` (Administratoren: alle).

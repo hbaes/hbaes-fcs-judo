@@ -107,7 +107,7 @@ add_filter( 'pre_option_' . Einstellungen::OPTION, static fn() => $GLOBALS['tk_e
 
 // Abgleich mit Events Manager: in Tests aus, solange ein Test ihn nicht einschaltet.
 $GLOBALS['tk_veranstaltungen'] = array( 'aktiv' => false );
-add_filter( 'pre_option_' . \Hbaes\FcsJudo\Veranstaltungen::OPTION, static fn() => $GLOBALS['tk_veranstaltungen'] );
+add_filter( 'pre_option_' . \Hbaes\FcsJudo\Veranstaltungen::OPTION, static fn() => $GLOBALS['tk_veranstaltungen'] + array( 'ortsdaten' => false ) );
 
 add_role( TK_ROLLE, 'Testtrainer', array( 'read' => true ) );
 

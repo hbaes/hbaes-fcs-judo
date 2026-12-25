@@ -27,6 +27,9 @@ final class Turniere {
 	/** Status, die auf der Website und im iCal-Feed erscheinen (ohne Teilnahme: nur im Backend). */
 	public const OEFFENTLICH = array( 'geplant', 'abgeschlossen', 'abgesagt' );
 
+	/** Arten eines Turniers ('' = keine Angabe). */
+	public const ARTEN = array( 'meisterschaft', 'pokal', 'liga', 'freundschaft', 'randori', 'sonstiges' );
+
 	/** Höchstzahl Fotoeltern je Turnier. */
 	public const MAX_FOTOELTERN = 10;
 
@@ -50,6 +53,24 @@ final class Turniere {
 			'abgesagt'       => __( 'Abgesagt', 'hbaes-fcs-judo' ),
 			'ohne_teilnahme' => __( 'Ohne Teilnahme', 'hbaes-fcs-judo' ),
 			default          => __( 'Geplant', 'hbaes-fcs-judo' ),
+		};
+	}
+
+	/**
+	 * Lesbare Bezeichnung der Art.
+	 *
+	 * @param string $art Art aus ARTEN.
+	 * @return string Leer ohne Angabe.
+	 */
+	public static function art_text( string $art ): string {
+		return match ( $art ) {
+			'meisterschaft' => __( 'Meisterschaft', 'hbaes-fcs-judo' ),
+			'pokal'         => __( 'Pokalturnier', 'hbaes-fcs-judo' ),
+			'liga'          => __( 'Ligakampf', 'hbaes-fcs-judo' ),
+			'freundschaft'  => __( 'Freundschaftsturnier', 'hbaes-fcs-judo' ),
+			'randori'       => __( 'Randori', 'hbaes-fcs-judo' ),
+			'sonstiges'     => __( 'Sonstiges', 'hbaes-fcs-judo' ),
+			default         => '',
 		};
 	}
 
@@ -78,6 +99,7 @@ final class Turniere {
 		$ende   = trim( (string) ( $eingabe['ende'] ?? '' ) );
 		$zeit   = trim( (string) ( $eingabe['uhrzeit'] ?? '' ) );
 		$status = (string) ( $eingabe['status'] ?? 'geplant' );
+		$art    = (string) ( $eingabe['art'] ?? '' );
 
 		if ( '' === $titel ) {
 			return new WP_Error( 'titel', __( 'Bitte einen Turniernamen angeben.', 'hbaes-fcs-judo' ) );
@@ -94,6 +116,7 @@ final class Turniere {
 
 		return array(
 			'titel'        => mb_substr( $titel, 0, 200 ),
+			'art'          => in_array( $art, self::ARTEN, true ) ? $art : '',
 			'veranstalter' => mb_substr( sanitize_text_field( (string) ( $eingabe['veranstalter'] ?? '' ) ), 0, 200 ),
 			'beginn'       => $beginn,
 			'ende'         => ( '' === $ende || $ende === $beginn ) ? null : $ende,

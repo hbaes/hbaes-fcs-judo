@@ -20,6 +20,9 @@ Eltern vor Ort (Fotos) und Ergebnissen.
 - **Judoka-Export/-Import:** CSV, XLSX, JSON und XML, mit Probelauf; vorhandene Judoka werden abgeglichen statt doppelt angelegt
 - **Backend:** Monatskalender, Turnierliste mit Filter, Turnierhistorie je Judoka
 - **Website:** Block „FCS Judo Turnierkalender“ bzw. Shortcode `[fcs_judo_kalender]` als Liste oder Monatskalender
+- **Turniertabelle:** Block „Judo-Turniere“ mit Datum/Uhrzeit, Turnier, Art, Ort und Trainer (Block-Kategorie „FC Schweitenkirchen“)
+- **Adresssuche:** Halle oder Adresse beim Turnier mit Google Maps suchen und übernehmen
+- **Veranstaltungsorte:** vorhandene werden auch an der Adresse erkannt und auf Wunsch aus OpenStreetMap und Wikipedia ergänzt
 - **Kalender-Abo:** öffentlicher iCal-Feed (`/?fcsjudo_ical=1`) mit Titel, Termin, Ort und Absagen, ohne Namen
 - **Veranstaltungen:** auf Wunsch alle Turniere auch in Events Manager, mit Veranstaltungsort, Kategorie „Judo“ (wählbar),
   Schlagwörtern „Judo“ und „Turnier“ und zufälligem Beitragsbild aus dem FileBird-Ordner „Abteilungen → Judo → Events“ (20 Illustrationen liegen bei)

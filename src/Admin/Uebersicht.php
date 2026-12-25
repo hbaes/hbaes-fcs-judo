@@ -203,8 +203,9 @@ final class Uebersicht {
 							<?php echo esc_html( $t['titel'] ); ?>
 						<?php endif; ?>
 						</strong>
-						<?php if ( '' !== $t['veranstalter'] ) : ?>
-							<br><span class="description"><?php echo esc_html( $t['veranstalter'] ); ?></span>
+						<?php $angaben = array_filter( array( Turniere::art_text( $t['art'] ), $t['veranstalter'] ) ); ?>
+						<?php if ( $angaben ) : ?>
+							<br><span class="description"><?php echo esc_html( implode( ' · ', $angaben ) ); ?></span>
 						<?php endif; ?>
 						<?php if ( $darf_bearbeiten ) : ?>
 							<div class="row-actions">

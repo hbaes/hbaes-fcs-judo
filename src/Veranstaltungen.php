@@ -41,6 +41,7 @@ final class Veranstaltungen {
 	public const STANDARD = array(
 		'aktiv'     => false,
 		'kategorie' => 0,
+		'ortsdaten' => true,
 	);
 
 	/**
@@ -48,10 +49,12 @@ final class Veranstaltungen {
 	 *
 	 * @param Turniere      $turniere Turniere.
 	 * @param Turnierbilder $bilder   Beitragsbilder.
+	 * @param Ortsdaten     $ortsdaten Öffentliche Daten zu Veranstaltungsorten.
 	 */
 	public function __construct(
 		private readonly Turniere $turniere,
-		private readonly Turnierbilder $bilder
+		private readonly Turnierbilder $bilder,
+		private readonly Ortsdaten $ortsdaten = new Ortsdaten()
 	) {
 	}
 
@@ -63,6 +66,7 @@ final class Veranstaltungen {
 	public function registrieren(): void {
 		add_action( 'hbaes_fcsjudo_turnier_gespeichert', array( $this, 'bei_speichern' ) );
 		add_action( 'hbaes_fcsjudo_turnier_geloescht', array( $this, 'bei_loeschen' ) );
+		add_action( Ortsdaten::HOOK, array( $this, 'orte_ergaenzen' ) );
 	}
 
 	/**
@@ -105,6 +109,7 @@ final class Veranstaltungen {
 		return array(
 			'aktiv'     => ! empty( $eingabe['aktiv'] ),
 			'kategorie' => absint( $eingabe['kategorie'] ?? 0 ),
+			'ortsdaten' => ! empty( $eingabe['ortsdaten'] ),
 		);
 	}
 
@@ -116,6 +121,30 @@ final class Veranstaltungen {
 	 */
 	public function einstellungen_speichern( array $eingabe ): void {
 		update_option( self::OPTION, self::bereinigen( $eingabe ), false );
+	}
+
+	/**
+	 * Ergänzt vorgemerkte Veranstaltungsorte um öffentliche Daten (Cron).
+	 *
+	 * @return int Anzahl ergänzter Orte.
+	 */
+	public function orte_ergaenzen(): int {
+		if ( ! $this->aktiv() || ! $this->einstellungen()['ortsdaten'] ) {
+			return 0;
+		}
+		return (int) $this->mit_rechten( fn() => $this->ortsdaten->lauf() );
+	}
+
+	/**
+	 * Merkt einen Ort für den Hintergrundlauf vor, wenn das eingeschaltet ist.
+	 *
+	 * @param int $post_id Beitrags-ID des Veranstaltungsortes.
+	 * @return void
+	 */
+	private function ort_vormerken( int $post_id ): void {
+		if ( $this->einstellungen()['ortsdaten'] ) {
+			$this->ortsdaten->vormerken( $post_id );
+		}
 	}
 
 	/**
@@ -447,13 +476,11 @@ final class Veranstaltungen {
 		// Vergleich in PHP, weil SQLite Umlaute nicht ohne Groß-/Kleinschreibung vergleicht. Der Join schließt verwaiste
 		// Einträge aus, deren Beitrag es nicht mehr gibt.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$orte = $wpdb->get_results( $wpdb->prepare( "SELECT l.location_id, l.location_name, l.location_address FROM %i l INNER JOIN {$wpdb->posts} p ON p.ID = l.post_id WHERE p.post_status = 'publish' ORDER BY l.location_id", EM_LOCATIONS_TABLE ) );
-		foreach ( (array) $orte as $ort ) {
-			$strasse = self::vergleichbar( (string) $ort->location_address );
-			$gesucht = self::vergleichbar( $teile['strasse'] );
-			if ( self::vergleichbar( (string) $ort->location_name ) === self::vergleichbar( $name ) && ( '' === $gesucht || '' === $strasse || $strasse === $gesucht ) ) {
-				return (int) $ort->location_id;
-			}
+		$orte = $wpdb->get_results( $wpdb->prepare( "SELECT l.location_id, l.post_id, l.location_name, l.location_address, l.location_postcode, l.location_town FROM %i l INNER JOIN {$wpdb->posts} p ON p.ID = l.post_id WHERE p.post_status = 'publish' ORDER BY l.location_id", EM_LOCATIONS_TABLE ) );
+		$ort  = self::passender_ort( (array) $orte, $name, $teile );
+		if ( $ort ) {
+			$this->ort_vormerken( (int) $ort->post_id );
+			return (int) $ort->location_id;
 		}
 
 		$land                   = (string) get_option( 'dbem_location_default_country' );
@@ -467,7 +494,65 @@ final class Veranstaltungen {
 		if ( ! $neu->save() || ! $neu->location_id ) {
 			return new WP_Error( 'ort', __( 'Der Veranstaltungsort konnte nicht angelegt werden.', 'hbaes-fcs-judo' ) );
 		}
+		$this->ort_vormerken( (int) $neu->post_id );
 		return (int) $neu->location_id;
+	}
+
+	/**
+	 * Sucht einen vorhandenen Veranstaltungsort.
+	 *
+	 * Reihenfolge: 1. gleicher Name und keine widersprechende Adresse, 2. gleiche Adresse (Name egal, ohne
+	 * Hausnummer nur bei ähnlichem Namen), 3. fast gleiche Straße mit gleicher Hausnummer am selben Ort und fast
+	 * gleicher Name (Tippfehler).
+	 *
+	 * @param object[]              $orte  Zeilen mit location_name, location_address, location_postcode, location_town.
+	 * @param string                $name  Name des gesuchten Ortes.
+	 * @param array<string, string> $teile Ergebnis von adresse_zerlegen().
+	 * @return object|null
+	 */
+	public static function passender_ort( array $orte, string $name, array $teile ): ?object {
+		$name            = self::vergleichbar( $name );
+		$gesucht         = self::vergleichbar( $teile['strasse'] );
+		$stadt           = self::vergleichbar( $teile['stadt'] );
+		$gleiche_adresse = null;
+		$aehnlich        = null;
+		foreach ( $orte as $ort ) {
+			$ort_name = self::vergleichbar( (string) $ort->location_name );
+			$strasse  = self::vergleichbar( (string) $ort->location_address );
+			$plz      = trim( (string) $ort->location_postcode );
+			$beide    = '' !== $plz && '' !== $teile['plz'];
+			if ( $ort_name === $name && ( ! $beide || $plz === $teile['plz'] ) && ( '' === $gesucht || '' === $strasse || $strasse === $gesucht ) ) {
+				return $ort;
+			}
+			$selbe_stadt = $beide ? $plz === $teile['plz'] : ( '' !== $stadt && self::vergleichbar( (string) $ort->location_town ) === $stadt );
+			if ( '' === $gesucht || '' === $strasse || ! $selbe_stadt ) {
+				continue;
+			}
+			similar_text( $ort_name, $name, $prozent );
+			$nummer = self::hausnummer( $gesucht );
+			if ( $strasse === $gesucht ) {
+				if ( '' !== $nummer || $prozent >= 60 ) {
+					$gleiche_adresse ??= $ort;
+				}
+				continue;
+			}
+			// Kurze Straßennamen unterscheiden sich oft nur in einem Buchstaben, deshalb dort strenger.
+			$erlaubt = strlen( $gesucht ) >= 14 ? 2 : 1;
+			if ( $prozent >= 80 && self::hausnummer( $strasse ) === $nummer && levenshtein( $strasse, $gesucht ) <= $erlaubt ) {
+				$aehnlich ??= $ort;
+			}
+		}
+		return $gleiche_adresse ?? $aehnlich;
+	}
+
+	/**
+	 * Hausnummer am Ende einer vereinheitlichten Straße („schulstr5a“ → „5a“).
+	 *
+	 * @param string $strasse Ergebnis von vergleichbar().
+	 * @return string
+	 */
+	private static function hausnummer( string $strasse ): string {
+		return preg_match( '/\d+[a-z]?$/', $strasse, $t ) ? $t[0] : '';
 	}
 
 	/**
@@ -477,7 +562,16 @@ final class Veranstaltungen {
 	 * @return string
 	 */
 	private static function vergleichbar( string $text ): string {
-		$text = str_replace( array( 'straße', 'strasse' ), 'str', mb_strtolower( $text ) );
+		$text = strtr(
+			mb_strtolower( $text ),
+			array(
+				'ä' => 'ae',
+				'ö' => 'oe',
+				'ü' => 'ue',
+				'ß' => 'ss',
+			)
+		);
+		$text = str_replace( 'strasse', 'str', $text );
 		return (string) preg_replace( '/[^\p{L}\p{N}]+/u', '', $text );
 	}
 }

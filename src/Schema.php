@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Schema {
 
 	/** Bei jeder Schemaänderung erhöhen (wird bei plugins_loaded nachgezogen). */
-	public const VERSION = 3;
+	public const VERSION = 4;
 
 	/** Option mit der angelegten Schemaversion. */
 	public const OPTION = 'hbaes_fcsjudo_schema_version';
@@ -73,6 +73,7 @@ final class Schema {
 			"CREATE TABLE {$turniere} (
 			id INT NOT NULL AUTO_INCREMENT,
 			titel VARCHAR(200) NOT NULL DEFAULT '',
+			art VARCHAR(20) NOT NULL DEFAULT '',
 			veranstalter VARCHAR(200) NOT NULL DEFAULT '',
 			beginn DATE NOT NULL,
 			ende DATE NULL,

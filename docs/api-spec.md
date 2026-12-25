@@ -15,7 +15,7 @@
 
 | Aktion | Methode | Felder |
 |---|---|---|
-| `hbaes_fcsjudo_turnier_speichern` | POST | `id`, `turnier[titel|beginn|ende|uhrzeit|ort|adresse|veranstalter|link|status|notiz]`, `trainer[]`, `fotoeltern[i][name|telefon|email|notiz]` |
+| `hbaes_fcsjudo_turnier_speichern` | POST | `id`, `turnier[titel|art|beginn|ende|uhrzeit|ort|adresse|veranstalter|link|status|notiz]`, `trainer[]`, `fotoeltern[i][name|telefon|email|notiz]` |
 | `hbaes_fcsjudo_ergebnisse_speichern` | POST | `id`, `teilnahmen[i][judoka_id|altersklasse|gewichtsklasse|platz|siege|niederlagen|bemerkung]`, `mannschaften[i][name|altersklasse|platz|siege|niederlagen|bemerkung]`, `mannschaften[i][judoka][k][judoka_id|gewichtsklasse|siege|niederlagen]`, `abschliessen` |
 | `hbaes_fcsjudo_turnier_schliessen` | POST | `id`, `status` (`ohne_teilnahme|abgesagt`), Nonce `hbaes_fcsjudo_turnier_schliessen_<id>` |
 | `hbaes_fcsjudo_turnier_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_turnier_loeschen_<id>` |
@@ -25,7 +25,7 @@
 | `hbaes_fcsjudo_judoka_import` | POST (multipart) | `datei`, `probelauf` → Meldung mit Zählung und bis zu 20 Fehlerzeilen |
 | `hbaes_fcsjudo_ergebnisse_export` | POST | `saison` (0 = alle), `format` (`xlsx|csv`) → Datei-Download |
 | `hbaes_fcsjudo_einstellungen_speichern` | POST | `tab` (`mails` oder leer, nur Felder dieses Tabs werden geändert), `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich|mail_ergebnisse|mail_erinnerung|mail_vorab|vorab_tage` |
-| `hbaes_fcsjudo_veranstaltungen` | POST | `schritt` (`speichern|bilder|entfernen`), `veranstaltungen[aktiv|kategorie]` |
+| `hbaes_fcsjudo_veranstaltungen` | POST | `schritt` (`speichern|bilder|entfernen`), `veranstaltungen[aktiv|kategorie|ortsdaten]` |
 
 POST-Aktionen nutzen die Nonce mit dem Namen der Aktion (`_wpnonce`).
 
@@ -34,6 +34,9 @@ POST-Aktionen nutzen die Nonce mit dem Namen der Aktion (`_wpnonce`).
 **Block** `hbaes-fcs-judo/kalender` (dynamisch, `render.php`). Attribute:
 `ansicht` (`liste|monat`), `zeitraum` (`kommende|vergangene|alle`, nur Liste), `anzahl` (1–100), `ergebnisse` (bool),
 `trainer` (bool), `abo` (bool, Links zum iCal-Feed).
+
+**Block** `hbaes-fcs-judo/turniere` („Judo-Turniere“, dynamisch): Tabelle Datum/Uhrzeit, Turnier, Art, Ort, Trainer.
+Attribute `zeitraum`, `anzahl` wie oben. Beide Blöcke stehen in der Kategorie `fc-schweitenkirchen`.
 
 **Shortcode** `[fcs_judo_kalender ansicht="liste" zeitraum="kommende" anzahl="10" ergebnisse="1" trainer="1" abo="1"]`
 (`0|false|nein|no` schaltet aus).
@@ -61,6 +64,7 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
 | Hook | Typ | Parameter |
 |---|---|---|
 | `hbaes_fcsjudo_erinnerung` | Cron (täglich) | – |
+| `hbaes_fcsjudo_ortsdaten` | Cron (einmalig, bei Bedarf) | – |
 | `hbaes_fcsjudo_turnier_gespeichert` | Action | `int $turnier_id`, `bool $neu` |
 | `hbaes_fcsjudo_turnier_geloescht` | Action | `int $turnier_id` |
 | `hbaes_fcsjudo_ergebnisse_gespeichert` | Action | `int $turnier_id`, `int $anzahl` (Einzel), `int $mannschaften` |
@@ -70,7 +74,7 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
 - `turniere`: `speichern( int $id, array $eingabe ): int|WP_Error`, `holen()`, `liste( array $filter )`
   (`von`, `bis`, `status[]`, `suche`, `absteigend`, `anzahl`), `loeschen()`, `trainer_setzen()`, `trainer()`,
   `trainer_fuer()`, `fotoeltern_setzen()`, `fotoeltern()`, `fotoeltern_fuer()`; statisch `bereinigen()`,
-  `termin_text()`, `trainer_namen()`, `status_text()`, `datum_gueltig()`.
+  `termin_text()`, `trainer_namen()`, `status_text()`, `art_text()`, `datum_gueltig()`.
 - `judoka`: `liste( bool $nur_aktive )`, `holen()`, `speichern()`, `loeschen(): true|WP_Error`; statisch `name()`.
 - `ergebnisse`: `teilnahmen( $turnier_id )`, `fuer_judoka()`, `setzen()`, `mannschaften( $turnier_id )`,
   `mannschaften_setzen(): int`, `medaillen( int[] )`, `hat_ergebnis( $turnier_id ): bool`; statisch `medaillen_text()`, `platz_text()`, `teilnahme_text()`, `medaille()`,
@@ -89,11 +93,13 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
   `lesen( string $inhalt, string $format ): array|WP_Error` (Zeilennummer => Datensatz), `format_erkennen()`.
 - `veranstaltungen`: `aktiv()`, `abgleichen( int $turnier_id ): int|WP_Error` (Beitrags-ID, -1 = entfernt, 0 = nichts zu tun),
   `alle_abgleichen(): array{abgeglichen, entfernt, fehler}`, `entfernen()`, `alle_entfernen(): int`, `veranstaltung(): int`,
-  `kategorie_id()`; statisch `verfuegbar()`, `absagen_ausgeblendet()`, `kategorien()`, `adresse_zerlegen()`.
+  `kategorie_id()`, `orte_ergaenzen(): int`; statisch `verfuegbar()`, `absagen_ausgeblendet()`, `kategorien()`, `adresse_zerlegen()`,
+  `passender_ort(): ?object`.
+- `Ortsdaten` (über `veranstaltungen`): `vormerken( int $post_id )`, `lauf(): int`, `ergaenzen( int $post_id ): bool|WP_Error`.
 - `turnierbilder`: `importieren(): array{neu, fehler}`, `bilder(): int[]`, `zufaellig(): int`, `ordner_id()`.
 - `trainer`: `auswahl()`, `ist_trainer()`; statisch `vorname()`.
 - `ical`: `kalender(): string` (RFC 5545); statisch `url( bool $abo = false )`.
-- `frontend`: `html( array $attribute ): string` (escaped).
+- `frontend`: `html( array $attribute ): string`, `tabelle_html( array $attribute ): string` (escaped).
 
 Die Dienste prüfen **keine Rechte**, das machen die Aufrufer.
 

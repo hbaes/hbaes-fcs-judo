@@ -324,3 +324,19 @@
 .hbaes-fcsjudo-ueber .verboten {
 	color: #646970;
 }
+
+/* Adresssuche mit Google Maps im Turnierformular */
+.hbaes-fcsjudo-maps {
+	margin-top: 8px;
+	max-width: 25em;
+}
+
+.hbaes-fcsjudo-maps:not([hidden]) > a {
+	display: inline-block;
+	margin: 6px 0;
+}
+
+.hbaes-fcsjudo-maps gmp-place-autocomplete {
+	margin-top: 6px;
+	width: 100%;
+}

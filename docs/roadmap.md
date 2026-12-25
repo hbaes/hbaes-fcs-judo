@@ -74,6 +74,12 @@
 - Hinweis im Tab „Veranstaltungen“, solange Events Manager Absagen ausblendet
 - Update und Abgleich mit MariaDB 10.11 getestet
 
+## Erledigt (2.11.0, 2026-12-25)
+
+- Block „Judo-Turniere“ (Tabelle), Block-Kategorie „FC Schweitenkirchen“, Feld „Art“ beim Turnier (Schema 4)
+- Veranstaltungsorte auch an der Adresse erkennen, öffentliche Daten aus OpenStreetMap und Wikipedia ergänzen
+- Adresssuche mit Google Maps im Turnierformular
+
 ## Offen / Ideen
 
 - Zurzeit keine.
@@ -84,7 +90,7 @@
   Speichervorgang.
 - Teilnehmerliste ohne JavaScript: zwei bis drei leere Zusatzzeilen je Formular, danach speichern und erneut öffnen.
 - Abgleich mit Events Manager nur in eine Richtung. Ändert sich die Adresse eines Turniers, entsteht ein neuer
-  Veranstaltungsort, der alte bleibt.
+  Veranstaltungsort, der alte bleibt. Zwei Hallen mit derselben Adresse werden zu einem Ort.
 - Events Manager blendet Absagen von sich aus in Listen und Kalender aus (Option „Abgesagte Veranstaltungen einbeziehen?“).
 - Höchstens 10 Eltern vor Ort (Fotos) je Turnier, Plätze bis 99.
 - Monatsansicht im Frontend nutzt einen gemeinsamen GET-Parameter, mehrere Monatsblöcke auf einer Seite blättern

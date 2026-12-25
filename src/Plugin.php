@@ -163,7 +163,7 @@ final class Plugin {
 		$this->ical             = new Ical( $this->turniere );
 		$this->judoka_austausch = new JudokaAustausch( $this->judoka );
 		$this->turnierbilder    = new Turnierbilder();
-		$this->veranstaltungen  = new Veranstaltungen( $this->turniere, $this->turnierbilder );
+		$this->veranstaltungen  = new Veranstaltungen( $this->turniere, $this->turnierbilder, new Ortsdaten() );
 	}
 
 	/**
@@ -228,6 +228,7 @@ final class Plugin {
 	 */
 	public function deaktivieren(): void {
 		Erinnerung::abplanen();
+		Ortsdaten::abplanen();
 	}
 
 	/**
@@ -238,6 +239,7 @@ final class Plugin {
 	public function deinstallieren(): void {
 		global $wpdb;
 		Erinnerung::abplanen();
+		Ortsdaten::abplanen();
 		$this->schema->loeschen();
 		delete_option( Einstellungen::OPTION );
 		delete_option( Veranstaltungen::OPTION );

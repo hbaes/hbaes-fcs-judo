@@ -4,7 +4,7 @@
 	"name": "hbaes-fcs-judo/kalender",
 	"version": "1.1.0",
 	"title": "FCS Judo Turnierkalender",
-	"category": "widgets",
+	"category": "fc-schweitenkirchen",
 	"icon": "calendar-alt",
 	"description": "Judo-Turniere des FCS als Liste oder Monatskalender mit Trainer (Vorname) und Ergebnissen.",
 	"keywords": [ "turnier", "judo", "kalender", "termine", "ergebnisse" ],

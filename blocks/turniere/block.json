@@ -1,0 +1,31 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "hbaes-fcs-judo/turniere",
+	"version": "1.0.0",
+	"title": "Judo-Turniere",
+	"category": "fc-schweitenkirchen",
+	"icon": "list-view",
+	"description": "Tabelle der Judo-Turniere mit Datum und Uhrzeit, Art, Ort und Trainer (Vorname).",
+	"keywords": [ "turnier", "judo", "liste", "tabelle", "termine", "trainer" ],
+	"textdomain": "hbaes-fcs-judo",
+	"attributes": {
+		"align": { "type": "string", "default": "wide" },
+		"zeitraum": {
+			"type": "string",
+			"enum": [ "kommende", "vergangene", "alle" ],
+			"default": "kommende"
+		},
+		"anzahl": {
+			"type": "integer",
+			"default": 10
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"editorScript": "file:./index.js",
+	"style": "hbaes-fcsjudo-frontend",
+	"render": "file:./render.php"
+}

@@ -46,3 +46,117 @@
 		}
 	} );
 } )();
+
+/**
+ * Adresssuche mit Google Maps im Turnierformular. Google wird erst nach dem Klick auf den Knopf geladen.
+ */
+( function () {
+	'use strict';
+
+	const bereich = document.getElementById( 'hbaes-fcsjudo-maps' );
+	const ort = document.getElementById( 'fcsjudo-ort' );
+	const adresse = document.getElementById( 'fcsjudo-adresse' );
+	if ( ! bereich || ! ort || ! adresse ) {
+		return;
+	}
+	const texte = window.hbaesFcsjudo;
+	const knopf = document.getElementById( 'hbaes-fcsjudo-maps-suchen' );
+	const link = document.getElementById( 'hbaes-fcsjudo-maps-link' );
+	const feld = document.getElementById( 'hbaes-fcsjudo-maps-feld' );
+	const status = document.getElementById( 'hbaes-fcsjudo-maps-status' );
+
+	function linkSetzen() {
+		const suche = [ ort.value.trim(), adresse.value.trim() ].filter( Boolean ).join( ', ' );
+		link.hidden = ! suche;
+		link.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent( suche );
+	}
+
+	function fehler() {
+		feld.replaceChildren();
+		status.textContent = texte.mapsFehler;
+	}
+
+	function laden() {
+		return new Promise( ( fertig, abbruch ) => {
+			if ( window.google && window.google.maps && window.google.maps.importLibrary ) {
+				fertig();
+				return;
+			}
+			// Diese Funktion ruft Google bei einem ungültigen Schlüssel auf.
+			window.gm_authFailure = fehler;
+			window.hbaesFcsjudoMaps = fertig;
+			const skript = document.createElement( 'script' );
+			skript.async = true;
+			skript.onerror = abbruch;
+			skript.src =
+				'https://maps.googleapis.com/maps/api/js?' +
+				new URLSearchParams( {
+					key: texte.mapsSchluessel,
+					loading: 'async',
+					libraries: 'places',
+					language: 'de',
+					region: 'DE',
+					callback: 'hbaesFcsjudoMaps',
+				} );
+			document.head.append( skript );
+		} );
+	}
+
+	function uebernehmen( place ) {
+		const teil = ( art ) => {
+			const treffer = ( place.addressComponents || [] ).find( ( k ) => k.types.includes( art ) );
+			return treffer ? treffer.longText : '';
+		};
+		const strasse = [ teil( 'route' ), teil( 'street_number' ) ].filter( Boolean ).join( ' ' );
+		const stadt = teil( 'locality' ) || teil( 'postal_town' ) || teil( 'administrative_area_level_3' );
+		const plzStadt = [ teil( 'postal_code' ), stadt ].filter( Boolean ).join( ' ' );
+		// Bei einer reinen Adresse ist der Name die Straße: dann nur eine leere Ortsangabe mit der Stadt füllen.
+		const name = place.displayName || '';
+		if ( name && name !== strasse ) {
+			ort.value = name;
+		} else if ( ! ort.value.trim() ) {
+			ort.value = stadt;
+		}
+		adresse.value = [ strasse, plzStadt ].filter( Boolean ).join( ', ' ) || place.formattedAddress || '';
+		linkSetzen();
+		status.textContent = texte.mapsFertig;
+	}
+
+	async function suchen() {
+		knopf.disabled = true;
+		status.textContent = '';
+		try {
+			await laden();
+			const { PlaceAutocompleteElement } = await window.google.maps.importLibrary( 'places' );
+			const suche = new PlaceAutocompleteElement( {
+				includedRegionCodes: [ 'de', 'at', 'ch' ],
+				requestedLanguage: 'de',
+				placeholder: texte.mapsSuche,
+			} );
+			suche.setAttribute( 'aria-label', texte.mapsSuche );
+			suche.addEventListener( 'gmp-select', async ( { placePrediction } ) => {
+				try {
+					const place = placePrediction.toPlace();
+					await place.fetchFields( { fields: [ 'displayName', 'addressComponents', 'formattedAddress' ] } );
+					uebernehmen( place );
+				} catch ( e ) {
+					fehler();
+				}
+			} );
+			suche.addEventListener( 'gmp-error', fehler );
+			feld.replaceChildren( suche );
+			suche.focus();
+		} catch ( e ) {
+			fehler();
+		}
+		knopf.disabled = false;
+	}
+
+	if ( knopf ) {
+		knopf.addEventListener( 'click', suchen );
+	}
+	ort.addEventListener( 'input', linkSetzen );
+	adresse.addEventListener( 'input', linkSetzen );
+	linkSetzen();
+	bereich.hidden = false;
+} )();

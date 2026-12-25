@@ -124,6 +124,53 @@ $html = $p->frontend->html( array( 'ansicht' => 'monat' ) );
 unset( $_GET['fcsjudo_monat'] );
 tk_pruefen( str_contains( $html, 'Ausfall</strong> <span class="hbaes-fcsjudo-abgesagt">abgesagt' ), 'Monatsliste zeigt Absage', $html );
 
+// Block „Judo-Turniere“.
+$block = static fn( array $attrs ): string => render_block(
+	array(
+		'blockName'    => 'hbaes-fcs-judo/turniere',
+		'attrs'        => $attrs,
+		'innerBlocks'  => array(),
+		'innerHTML'    => '',
+		'innerContent' => array(),
+	)
+);
+$t2    = tk_turnier(
+	'Pokal <b>',
+	$morgen,
+	array(
+		'art'     => 'pokal',
+		'ende'    => wp_date( 'Y-m-d', time() + 2 * DAY_IN_SECONDS ),
+		'uhrzeit' => '09:30',
+		'ort'     => 'Halle Nord',
+		'notiz'   => 'GEHEIM',
+	)
+);
+$p->turniere->trainer_setzen( $t2, array( $anna ) );
+tk_turnier( 'Unsichtbar', $morgen, array( 'status' => 'ohne_teilnahme' ) );
+$html = $block( array( 'anzahl' => 100 ) );
+tk_pruefen( str_contains( $html, 'wp-block-hbaes-fcs-judo-turniere' ) && 5 === substr_count( $html, 'scope="col"' ), 'Tabelle mit fünf Spalten', $html );
+tk_pruefen( str_contains( $html, 'Pokalturnier' ) && str_contains( $html, 'Halle Nord' ) && str_contains( $html, 'ab 09:30 Uhr' ), 'Art, Ort und Uhrzeit (auch mehrtägig)' );
+tk_pruefen( str_contains( $html, '>Anna</td>' ) && ! preg_match( '/Geheimnachname|GEHEIM|Fotomama|Kindername/', $html ), 'Trainer nur mit Vorname, keine internen Angaben' );
+tk_pruefen( str_contains( $html, 'Ausfall</span> <span class="hbaes-fcsjudo-abgesagt">' ), 'Absage erkennbar' );
+tk_pruefen( ! str_contains( $html, 'Unsichtbar' ) && ! str_contains( $html, '<b>' ), 'Ohne Teilnahme fehlt, Titel ist escaped' );
+tk_pruefen(
+	! str_contains(
+		$block(
+			array(
+				'zeitraum' => 'vergangene',
+				'anzahl'   => 100,
+			)
+		),
+		'Halle Nord'
+	),
+	'Zeitraum wirkt'
+);
+$kategorien = apply_filters( 'block_categories_all', array(), null );
+$kategorien = Frontend::kategorie_registrieren( $kategorien );
+tk_pruefen( 1 === count( array_keys( array_column( $kategorien, 'title' ), 'FC Schweitenkirchen', true ) ), 'Kategorie „FC Schweitenkirchen“ genau einmal', $kategorien );
+$typen = WP_Block_Type_Registry::get_instance();
+tk_pruefen( Frontend::KATEGORIE === $typen->get_registered( 'hbaes-fcs-judo/turniere' )->category && Frontend::KATEGORIE === $typen->get_registered( 'hbaes-fcs-judo/kalender' )->category, 'Beide Blöcke in der Kategorie' );
+
 // Einstellungen bereinigen.
 $e = Einstellungen::bereinigen(
 	array(

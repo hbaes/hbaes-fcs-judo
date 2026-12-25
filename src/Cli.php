@@ -235,13 +235,14 @@ final class Cli {
 				'beginn'     => $t['beginn'],
 				'ende'       => (string) $t['ende'],
 				'titel'      => $t['titel'],
+				'art'        => $t['art'],
 				'ort'        => $t['ort'],
 				'trainer'    => Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ),
 				'status'     => $t['status'],
 				'ergebnisse' => Ergebnisse::medaillen_text( $medaillen[ $t['id'] ] ?? null ),
 			);
 		}
-		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'id', 'beginn', 'ende', 'titel', 'ort', 'trainer', 'status', 'ergebnisse' ) );
+		WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $zeilen, array( 'id', 'beginn', 'ende', 'titel', 'art', 'ort', 'trainer', 'status', 'ergebnisse' ) );
 	}
 
 	/**

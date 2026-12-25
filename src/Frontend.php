@@ -1,6 +1,6 @@
 <?php
 /**
- * Ausgabe auf der Website: Block „FCS Judo Turnierkalender“ und Shortcode [fcs_judo_kalender].
+ * Ausgabe auf der Website: Blöcke „FCS Judo Turnierkalender“ und „Judo-Turniere“ sowie Shortcode [fcs_judo_kalender].
  *
  * @package HbaesFcsJudo
  */
@@ -21,6 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Frontend {
 
 	public const SHORTCODE = 'fcs_judo_kalender';
+
+	/** Kategorie der Blöcke im Editor. */
+	public const KATEGORIE = 'fc-schweitenkirchen';
 
 	/** GET-Parameter für den angezeigten Monat. */
 	public const PARAM_MONAT = 'fcsjudo_monat';
@@ -56,17 +59,36 @@ final class Frontend {
 	 */
 	public function registrieren(): void {
 		add_action( 'init', array( $this, 'block_registrieren' ) );
+		add_filter( 'block_categories_all', array( self::class, 'kategorie_registrieren' ) );
 		add_shortcode( self::SHORTCODE, array( $this, 'shortcode' ) );
 	}
 
 	/**
-	 * Registriert das Stylesheet (vor dem Block, der es per Handle nutzt) und den Block aus blocks/kalender.
+	 * Registriert das Stylesheet (vor dem Block, der es per Handle nutzt) und die Blöcke aus blocks/.
 	 *
 	 * @return void
 	 */
 	public function block_registrieren(): void {
 		wp_register_style( 'hbaes-fcsjudo-frontend', HBAES_FCSJUDO_URL . 'assets/frontend.css', array(), HBAES_FCSJUDO_VERSION );
 		register_block_type( HBAES_FCSJUDO_DIR . 'blocks/kalender' );
+		register_block_type( HBAES_FCSJUDO_DIR . 'blocks/turniere' );
+	}
+
+	/**
+	 * Eigene Kategorie „FC Schweitenkirchen“ im Block-Inserter (einmalig, hinten angehängt).
+	 *
+	 * @param array<int, array<string, mixed>> $kategorien Registrierte Kategorien.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function kategorie_registrieren( array $kategorien ): array {
+		if ( ! in_array( self::KATEGORIE, array_column( $kategorien, 'slug' ), true ) ) {
+			$kategorien[] = array(
+				'slug'  => self::KATEGORIE,
+				'title' => 'FC Schweitenkirchen',
+				'icon'  => null,
+			);
+		}
+		return $kategorien;
 	}
 
 	/**
@@ -156,28 +178,104 @@ final class Frontend {
 	}
 
 	/**
+	 * Tabelle des Blocks „Judo-Turniere“: Datum/Uhrzeit, Turnier, Art, Ort, Trainer (nur Vorname), escaped.
+	 *
+	 * @param array<string, mixed> $attribute Attribute zeitraum und anzahl.
+	 * @return string
+	 */
+	public function tabelle_html( array $attribute ): string {
+		$a = self::attribute( $attribute );
+		wp_enqueue_style( 'hbaes-fcsjudo-frontend' );
+		$turniere = $this->turniere_im_zeitraum( $a );
+		if ( ! $turniere ) {
+			return '<div class="hbaes-fcsjudo hbaes-fcsjudo-tabelle">' . self::leerhinweis() . '</div>';
+		}
+		$trainer = $this->turniere->trainer_fuer( array_column( $turniere, 'id' ) );
+		$spalten = array(
+			'art'     => __( 'Art', 'hbaes-fcs-judo' ),
+			'ort'     => __( 'Ort', 'hbaes-fcs-judo' ),
+			'trainer' => __( 'Trainer', 'hbaes-fcs-judo' ),
+		);
+		$html    = '<div class="hbaes-fcsjudo hbaes-fcsjudo-tabelle"><table><thead><tr>'
+			. '<th scope="col">' . esc_html__( 'Datum / Uhrzeit', 'hbaes-fcs-judo' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Turnier', 'hbaes-fcs-judo' ) . '</th>';
+		foreach ( $spalten as $name ) {
+			$html .= '<th scope="col">' . esc_html( $name ) . '</th>';
+		}
+		$html .= '</tr></thead><tbody>';
+		foreach ( $turniere as $t ) {
+			$termin = Turniere::termin_text( $t );
+			if ( $t['ende'] && '' !== $t['uhrzeit'] ) {
+				/* translators: %s: Uhrzeit HH:MM */
+				$termin .= ', ' . sprintf( __( 'ab %s Uhr', 'hbaes-fcs-judo' ), $t['uhrzeit'] );
+			}
+			$werte = array(
+				'art'     => Turniere::art_text( $t['art'] ),
+				'ort'     => $t['ort'],
+				'trainer' => Turniere::trainer_namen( $trainer[ $t['id'] ] ?? array() ),
+			);
+			$html .= '<tr class="hbaes-fcsjudo-status-' . esc_attr( $t['status'] ) . '"><td>' . esc_html( $termin ) . '</td>'
+				. '<th scope="row"><span class="hbaes-fcsjudo-name">' . self::titel_html( $t ) . '</span>' . ( 'abgesagt' === $t['status'] ? self::absagehinweis() : '' ) . '</th>';
+			foreach ( $spalten as $schluessel => $name ) {
+				$html .= '<td data-spalte="' . esc_attr( $name ) . '">' . esc_html( $werte[ $schluessel ] ) . '</td>';
+			}
+			$html .= '</tr>';
+		}
+		return $html . '</tbody></table></div>';
+	}
+
+	/**
+	 * Öffentliche Turniere im gewählten Zeitraum.
+	 *
+	 * @param array<string, mixed> $a Bereinigte Attribute.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function turniere_im_zeitraum( array $a ): array {
+		$filter = array(
+			'anzahl' => $a['anzahl'],
+			'status' => Turniere::OEFFENTLICH,
+		);
+		if ( 'kommende' === $a['zeitraum'] ) {
+			$filter['von'] = wp_date( 'Y-m-d' );
+		} else {
+			$filter['absteigend'] = true;
+			if ( 'vergangene' === $a['zeitraum'] ) {
+				$filter['bis'] = wp_date( 'Y-m-d', time() - DAY_IN_SECONDS );
+			}
+		}
+		return $this->turniere->liste( $filter );
+	}
+
+	/**
+	 * Hinweis, wenn es keine Turniere gibt.
+	 *
+	 * @return string
+	 */
+	private static function leerhinweis(): string {
+		return '<p class="hbaes-fcsjudo-leer">' . esc_html__( 'Keine Turniere eingetragen.', 'hbaes-fcs-judo' ) . '</p>';
+	}
+
+	/**
+	 * Name des Turniers, mit Link zur Ausschreibung, falls vorhanden.
+	 *
+	 * @param array<string, mixed> $t Turnier.
+	 * @return string HTML (escaped).
+	 */
+	private static function titel_html( array $t ): string {
+		$titel = esc_html( $t['titel'] );
+		return '' === $t['link'] ? $titel : '<a href="' . esc_url( $t['link'] ) . '" rel="noopener" target="_blank">' . $titel . '</a>';
+	}
+
+	/**
 	 * Listenansicht.
 	 *
 	 * @param array<string, mixed> $a Attribute.
 	 * @return string
 	 */
 	private function liste_html( array $a ): string {
-		$heute  = wp_date( 'Y-m-d' );
-		$filter = array(
-			'anzahl' => $a['anzahl'],
-			'status' => Turniere::OEFFENTLICH,
-		);
-		if ( 'kommende' === $a['zeitraum'] ) {
-			$filter['von'] = $heute;
-		} elseif ( 'vergangene' === $a['zeitraum'] ) {
-			$filter['bis']        = wp_date( 'Y-m-d', time() - DAY_IN_SECONDS );
-			$filter['absteigend'] = true;
-		} else {
-			$filter['absteigend'] = true;
-		}
-		$turniere = $this->turniere->liste( $filter );
+		$turniere = $this->turniere_im_zeitraum( $a );
 		if ( ! $turniere ) {
-			return '<p class="hbaes-fcsjudo-leer">' . esc_html__( 'Keine Turniere eingetragen.', 'hbaes-fcs-judo' ) . '</p>';
+			return self::leerhinweis();
 		}
 		$ids        = array_column( $turniere, 'id' );
 		$trainer    = $a['trainer'] ? $this->turniere->trainer_fuer( $ids ) : array();
@@ -188,11 +286,7 @@ final class Frontend {
 		foreach ( $turniere as $t ) {
 			$html .= '<li class="hbaes-fcsjudo-turnier hbaes-fcsjudo-status-' . esc_attr( $t['status'] ) . '">';
 			$html .= '<div class="hbaes-fcsjudo-termin">' . esc_html( Turniere::termin_text( $t ) ) . '</div>';
-			$titel = esc_html( $t['titel'] );
-			if ( '' !== $t['link'] ) {
-				$titel = '<a href="' . esc_url( $t['link'] ) . '" rel="noopener" target="_blank">' . $titel . '</a>';
-			}
-			$html .= '<div class="hbaes-fcsjudo-titel">' . $titel;
+			$html .= '<div class="hbaes-fcsjudo-titel">' . self::titel_html( $t );
 			if ( 'abgesagt' === $t['status'] ) {
 				$html .= self::absagehinweis();
 			}

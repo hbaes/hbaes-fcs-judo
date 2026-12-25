@@ -147,6 +147,13 @@ final class Veranstaltungsseite {
 								<p class="description"><?php esc_html_e( 'Dazu bekommt jede Veranstaltung die Schlagwörter „Judo“ und „Turnier“. Eigene Schlagwörter bleiben erhalten.', 'hbaes-fcs-judo' ); ?></p>
 							</td>
 						</tr>
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Veranstaltungsorte', 'hbaes-fcs-judo' ); ?></th>
+							<td>
+								<label><input type="checkbox" name="veranstaltungen[ortsdaten]" value="1" <?php checked( $e['ortsdaten'] ); ?>> <?php esc_html_e( 'Öffentliche Daten aus OpenStreetMap und Wikipedia ergänzen', 'hbaes-fcs-judo' ); ?></label>
+								<p class="description"><?php esc_html_e( 'Ergänzt im Hintergrund Koordinaten, Bundesland und eine kurze Beschreibung mit Quellenangabe. Dafür gehen Straße, PLZ und Stadt an die beiden Dienste. Nötig sind PLZ und Stadt in der Adresse. Orte mit eigener Beschreibung bleiben unverändert.', 'hbaes-fcs-judo' ); ?></p>
+							</td>
+						</tr>
 					</table>
 					<p>
 						<button type="submit" class="button button-primary" name="schritt" value="speichern"><?php esc_html_e( 'Speichern und abgleichen', 'hbaes-fcs-judo' ); ?></button>

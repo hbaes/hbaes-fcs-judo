@@ -235,6 +235,7 @@ tk_pruefen(
 	array(
 		'aktiv'     => true,
 		'kategorie' => 7,
+		'ortsdaten' => false,
 	) === $e,
 	'Einstellungen bereinigt',
 	$e

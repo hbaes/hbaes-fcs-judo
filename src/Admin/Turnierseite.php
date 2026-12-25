@@ -358,6 +358,7 @@ final class Turnierseite {
 				'adresse'      => '',
 				'link'         => '',
 				'status'       => 'geplant',
+				'art'          => '',
 				'notiz'        => '',
 			),
 			$turnier ?? array(),
@@ -387,6 +388,17 @@ final class Turnierseite {
 						<td><input type="text" id="fcsjudo-titel" name="turnier[titel]" value="<?php echo esc_attr( $t['titel'] ); ?>" class="regular-text" required maxlength="200" placeholder="<?php esc_attr_e( 'z. B. Bezirkseinzelmeisterschaft U13', 'hbaes-fcs-judo' ); ?>"></td>
 					</tr>
 					<tr>
+						<th scope="row"><label for="fcsjudo-art"><?php esc_html_e( 'Art', 'hbaes-fcs-judo' ); ?></label></th>
+						<td>
+							<select id="fcsjudo-art" name="turnier[art]">
+								<option value=""><?php esc_html_e( '— keine Angabe —', 'hbaes-fcs-judo' ); ?></option>
+								<?php foreach ( Turniere::ARTEN as $art ) : ?>
+									<option value="<?php echo esc_attr( $art ); ?>" <?php selected( $t['art'], $art ); ?>><?php echo esc_html( Turniere::art_text( $art ) ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="fcsjudo-beginn"><?php esc_html_e( 'Wann', 'hbaes-fcs-judo' ); ?> *</label></th>
 						<td>
 							<input type="date" id="fcsjudo-beginn" name="turnier[beginn]" value="<?php echo esc_attr( $t['beginn'] ); ?>" required>
@@ -401,7 +413,15 @@ final class Turnierseite {
 						<th scope="row"><label for="fcsjudo-ort"><?php esc_html_e( 'Wo', 'hbaes-fcs-judo' ); ?></label></th>
 						<td>
 							<input type="text" id="fcsjudo-ort" name="turnier[ort]" value="<?php echo esc_attr( $t['ort'] ); ?>" class="regular-text" maxlength="200" placeholder="<?php esc_attr_e( 'Ort / Halle', 'hbaes-fcs-judo' ); ?>"><br>
-							<input type="text" name="turnier[adresse]" value="<?php echo esc_attr( $t['adresse'] ); ?>" class="regular-text" maxlength="255" placeholder="<?php esc_attr_e( 'Adresse (optional)', 'hbaes-fcs-judo' ); ?>" aria-label="<?php esc_attr_e( 'Adresse', 'hbaes-fcs-judo' ); ?>">
+							<input type="text" id="fcsjudo-adresse" name="turnier[adresse]" value="<?php echo esc_attr( $t['adresse'] ); ?>" class="regular-text" maxlength="255" placeholder="<?php esc_attr_e( 'Straße 1, 12345 Stadt (optional)', 'hbaes-fcs-judo' ); ?>" aria-label="<?php esc_attr_e( 'Adresse', 'hbaes-fcs-judo' ); ?>">
+							<div id="hbaes-fcsjudo-maps" class="hbaes-fcsjudo-maps" hidden>
+								<?php if ( '' !== Menue::maps_schluessel() ) : ?>
+									<button type="button" class="button" id="hbaes-fcsjudo-maps-suchen"><?php esc_html_e( 'Adresse mit Google Maps suchen', 'hbaes-fcs-judo' ); ?></button>
+								<?php endif; ?>
+								<a id="hbaes-fcsjudo-maps-link" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'In Google Maps ansehen', 'hbaes-fcs-judo' ); ?></a>
+								<div id="hbaes-fcsjudo-maps-feld"></div>
+								<p class="description" id="hbaes-fcsjudo-maps-status" role="status"></p>
+							</div>
 						</td>
 					</tr>
 					<tr>

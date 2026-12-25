@@ -67,6 +67,15 @@ $b = Turniere::bereinigen(
 tk_pruefen( ! is_wp_error( $b ) && 'Kreis' === $b['titel'], 'Titel wird bereinigt', $b );
 tk_pruefen( ! is_wp_error( $b ) && null === $b['ende'], 'Ende gleich Beginn wird zu null' );
 tk_pruefen( ! is_wp_error( $b ) && 'geplant' === $b['status'], 'Unbekannter Status wird zu geplant' );
+$art = static fn( string $wert ) => Turniere::bereinigen(
+	array(
+		'titel'  => 'x',
+		'beginn' => '2026-05-02',
+		'art'    => $wert,
+	)
+)['art'];
+tk_pruefen( 'pokal' === $art( 'pokal' ) && '' === $art( 'quatsch' ), 'Art: nur bekannte Werte' );
+tk_pruefen( ! array_filter( Turniere::ARTEN, static fn( $a ) => '' === Turniere::art_text( $a ) ), 'Jede Art hat eine Bezeichnung' );
 tk_pruefen( ! is_wp_error( $b ) && '' === $b['link'], 'javascript:-Link wird verworfen', $b['link'] ?? null );
 
 // Anlegen und Lesen.

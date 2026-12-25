@@ -59,9 +59,9 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
 - Admin-Formulare: Meldungen und Eingaben nach Fehlern laufen über `Admin\Meldungen` (Transient je Benutzer), nie als
   Text in der Adresse. Wiederholungszeilen (Fotoeltern, Teilnahmen) als `<template>` mit `__i__`, `assets/admin.js`
   ergänzt Zeilen, ohne JS bleiben leere Zusatzzeilen.
-- Block `blocks/kalender` ohne Build-Schritt (kein JSX, `index.asset.php` von Hand pflegen), Stylesheet-Handle
-  `hbaes-fcsjudo-frontend` wird in `Frontend::block_registrieren()` vor dem Block registriert. Block und Shortcode
-  rendern beide über `Frontend::html()`.
+- Blöcke `blocks/kalender` und `blocks/turniere` (Kategorie `Frontend::KATEGORIE`) ohne Build-Schritt (kein JSX, `index.asset.php` von Hand pflegen), Stylesheet-Handle
+  `hbaes-fcsjudo-frontend` wird in `Frontend::block_registrieren()` vor dem Block registriert. Block „Kalender“ und
+  Shortcode rendern über `Frontend::html()`, „Judo-Turniere“ über `Frontend::tabelle_html()`.
 - CSV und XLSX schreibt nur `Tabellendatei` (für `JudokaAustausch` und `ErgebnisExport`). Der Ergebnis-Export enthält
   bewusst keine Trainer, Fotoeltern, Notizen oder Bemerkungen.
 - Judoka-Export/-Import (`JudokaAustausch`): ohne Bibliotheken (XLSX über `ZipArchive`). Import löscht nie, leere
@@ -77,9 +77,13 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
   aufnehmen. Kontaktdaten der Eltern stehen nur in der E-Mail vor dem Turnier (`vorab_senden()`, Cron). In Tests fängt `bootstrap.php` jede E-Mail ab (`$GLOBALS['tk_mails']`).
 - Tägliche Erinnerung (`Erinnerung`, WP-Cron `hbaes_fcsjudo_erinnerung`): „Ergebnis vorhanden“ entscheidet überall
   `Ergebnisse::hat_ergebnis()` (Platz oder Kampf, eine Meldung allein genügt nicht).
-- Abgleich mit Events Manager (`Veranstaltungen`): nur öffentliche Angaben übertragen, vorhandene Orte nie ändern, eigene Texte
+- Abgleich mit Events Manager (`Veranstaltungen`): nur öffentliche Angaben übertragen, eigene Texte
   und Bilder der Veranstaltung erhalten. Eigene Option `hbaes_fcsjudo_veranstaltungen`, in Tests per `$GLOBALS['tk_veranstaltungen']`.
   Testbilder nur in einen FileBird-Ordner `tktest_…` (`new Turnierbilder( … )`), nie in den echten.
+- Veranstaltungsorte: Suche nach vorhandenen nur in `Veranstaltungen::passender_ort()`. `Ortsdaten` füllt im Hintergrund nur leere
+  Felder von Orten ohne Beschreibung (OpenStreetMap, Wikipedia), sonst bleiben Orte unverändert. Nutzungsregeln von Nominatim
+  einhalten (höchstens 1 Anfrage je Sekunde, jeder Ort nur einmal, Quellenangabe). In Tests alle HTTP-Anfragen abfangen.
+- Google Maps im Turnierformular lädt erst nach einem Klick. Schlüssel aus Events Manager, kein eigener.
 - Seite „Über“ (`Admin\Ueberseite`): neue Funktionen in `leistungen()` ergänzen. „Neu in Version …“ liest den obersten
   Changelog-Eintrag der `readme.txt`, er muss zur Version passen (`test_ueber.php`).
 - Eine neue Einstellung braucht einen Eintrag in `Einstellungen::STANDARD` und `bereinigen()`. Jeder Tab

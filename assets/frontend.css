@@ -167,3 +167,80 @@
 		content: " •";
 	}
 }
+
+/* Block „Judo-Turniere“. Maßgeblich ist die Breite des Inhaltsbereichs, nicht die des Fensters. */
+.hbaes-fcsjudo-tabelle {
+	container-type: inline-size;
+}
+
+.hbaes-fcsjudo-tabelle table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.hbaes-fcsjudo-tabelle th,
+.hbaes-fcsjudo-tabelle td {
+	border: 0;
+	border-bottom: 1px solid var(--hbaes-fcsjudo-linie);
+	hyphens: auto;
+	padding: 0.6em 0.75em 0.6em 0;
+	text-align: left;
+	vertical-align: top;
+}
+
+.hbaes-fcsjudo-tabelle thead th {
+	border-bottom-width: 2px;
+	font-size: 0.875em;
+}
+
+.hbaes-fcsjudo-tabelle tbody th {
+	font-weight: 700;
+}
+
+.hbaes-fcsjudo-tabelle td:first-child {
+	font-variant-numeric: tabular-nums;
+}
+
+.hbaes-fcsjudo-tabelle .hbaes-fcsjudo-status-abgesagt .hbaes-fcsjudo-name {
+	opacity: 0.6;
+	text-decoration: line-through;
+}
+
+/* Schmal (Handy, schmale Spalte): jede Zeile als Block, Überschrift aus data-spalte. */
+@container (max-width: 43em) {
+	.hbaes-fcsjudo-tabelle thead {
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		width: 1px;
+	}
+
+	.hbaes-fcsjudo-tabelle table,
+	.hbaes-fcsjudo-tabelle tbody,
+	.hbaes-fcsjudo-tabelle tr,
+	.hbaes-fcsjudo-tabelle tbody th,
+	.hbaes-fcsjudo-tabelle td {
+		display: block;
+	}
+
+	.hbaes-fcsjudo-tabelle tr {
+		border-bottom: 1px solid var(--hbaes-fcsjudo-linie);
+		padding: 0.7em 0;
+	}
+
+	.hbaes-fcsjudo-tabelle tbody th,
+	.hbaes-fcsjudo-tabelle td {
+		border: 0;
+		padding: 0.1em 0;
+	}
+
+	.hbaes-fcsjudo-tabelle [data-spalte]::before {
+		content: attr(data-spalte) ": ";
+		opacity: 0.75;
+	}
+
+	.hbaes-fcsjudo-tabelle td:empty {
+		display: none;
+	}
+}

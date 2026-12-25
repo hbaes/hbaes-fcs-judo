@@ -192,8 +192,10 @@ final class Ueberseite {
 				'titel'  => __( 'Auf der Website', 'hbaes-fcs-judo' ),
 				'punkte' => array(
 					__( 'Block und Shortcode als Liste oder Monatskalender', 'hbaes-fcs-judo' ),
+					__( 'Block „Judo-Turniere“ als Tabelle mit Termin, Art, Ort und Trainer', 'hbaes-fcs-judo' ),
 					__( 'Kalender-Abo (iCal) für Handy und Computer', 'hbaes-fcs-judo' ),
 					__( 'Turniere auf Wunsch auch im Veranstaltungskalender (Events Manager), mit Ort und Bild', 'hbaes-fcs-judo' ),
+					__( 'Veranstaltungsorte mit öffentlichen Daten aus OpenStreetMap und Wikipedia', 'hbaes-fcs-judo' ),
 				),
 			),
 			array(
