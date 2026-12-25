@@ -43,9 +43,13 @@
 
 - Mannschaftsturniere: Mannschaften mit Kämpfern, auch zusammen mit Einzelstartern, Team-Medaillen in der Auswertung
 
+## Erledigt (2.6.1, 2026-12-25)
+
+- „Fotoeltern“ heißen in der Oberfläche „Eltern vor Ort (Fotos)“ (Code und Datenbank unverändert `fotoeltern`)
+
 ## Offen / Ideen
 
-- E-Mail an Pressewart/Fotoeltern nach Speichern bzw. vor dem Turnier (über `hbaes-entra-graphmail` / `wp_mail()`)
+- E-Mail an Pressewart/Eltern vor Ort (Fotos) nach Speichern bzw. vor dem Turnier (über `hbaes-entra-graphmail` / `wp_mail()`)
 - Übersetzung en_GB/en_US (`languages/`)
 
 ## Bekannte Einschränkungen
@@ -53,6 +57,6 @@
 - Mannschaften: keine einzelnen Begegnungen mit Gegner, kein Unentschieden. Ohne JavaScript eine neue Mannschaft je
   Speichervorgang.
 - Teilnehmerliste ohne JavaScript: zwei bis drei leere Zusatzzeilen je Formular, danach speichern und erneut öffnen.
-- Höchstens 10 Fotoeltern je Turnier, Plätze bis 99.
+- Höchstens 10 Eltern vor Ort (Fotos) je Turnier, Plätze bis 99.
 - Monatsansicht im Frontend nutzt einen gemeinsamen GET-Parameter, mehrere Monatsblöcke auf einer Seite blättern
   gemeinsam.

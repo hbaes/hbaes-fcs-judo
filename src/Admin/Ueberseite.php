@@ -35,7 +35,7 @@ final class Ueberseite {
 			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-fcs-judo' ), '', array( 'response' => 403 ) );
 		}
 		$ablauf   = array(
-			'geplant'       => __( 'Turnier mit Termin, Ort, Trainern und Fotoeltern anlegen, Judoka vorab melden', 'hbaes-fcs-judo' ),
+			'geplant'       => __( 'Turnier mit Termin, Ort, Trainern und Eltern vor Ort (Fotos) anlegen, Judoka vorab melden', 'hbaes-fcs-judo' ),
 			'abgeschlossen' => __( 'Platzierungen, Siege und Niederlagen sind eingetragen', 'hbaes-fcs-judo' ),
 			'abgesagt'      => __( 'bleibt gekennzeichnet im Kalender, zählt aber nicht in der Auswertung', 'hbaes-fcs-judo' ),
 		);
@@ -53,11 +53,11 @@ final class Ueberseite {
 		);
 		$rollen   = array(
 			__( 'FCS Judo: Trainer', 'hbaes-fcs-judo' )    => __( 'Turniere, Judoka und Ergebnisse bearbeiten, Ergebnisse exportieren', 'hbaes-fcs-judo' ),
-			__( 'FCS Judo: Pressewart', 'hbaes-fcs-judo' ) => __( 'Turnierkalender, Fotoeltern und Auswertung sehen', 'hbaes-fcs-judo' ),
+			__( 'FCS Judo: Pressewart', 'hbaes-fcs-judo' ) => __( 'Turnierkalender, Eltern vor Ort (Fotos) und Auswertung sehen', 'hbaes-fcs-judo' ),
 			__( 'FCS Judo: Admin', 'hbaes-fcs-judo' )      => __( 'wie Trainer, dazu die Einstellungen', 'hbaes-fcs-judo' ),
 		);
 		$rechte   = array(
-			Rechte::LESEN      => __( 'Turnierkalender, Fotoeltern und Auswertung sehen', 'hbaes-fcs-judo' ),
+			Rechte::LESEN      => __( 'Turnierkalender, Eltern vor Ort (Fotos) und Auswertung sehen', 'hbaes-fcs-judo' ),
 			Rechte::BEARBEITEN => __( 'Turniere, Judoka und Ergebnisse bearbeiten', 'hbaes-fcs-judo' ),
 			Rechte::VERWALTEN  => __( 'Einstellungen ändern', 'hbaes-fcs-judo' ),
 		);
@@ -65,7 +65,7 @@ final class Ueberseite {
 		?>
 		<div class="wrap hbaes-fcsjudo-admin hbaes-fcsjudo-ueber">
 			<h1><?php esc_html_e( 'Über FCS Judo', 'hbaes-fcs-judo' ); ?></h1>
-			<p class="einleitung"><?php esc_html_e( 'Die Judo-Turniere des FC Schweitenkirchen an einem Ort: vom Termin über Trainer und Fotoeltern bis zu Ergebnissen und Auswertung.', 'hbaes-fcs-judo' ); ?></p>
+			<p class="einleitung"><?php esc_html_e( 'Die Judo-Turniere des FC Schweitenkirchen an einem Ort: vom Termin über Trainer und Eltern vor Ort (Fotos) bis zu Ergebnissen und Auswertung.', 'hbaes-fcs-judo' ); ?></p>
 
 			<div class="hbaes-fcsjudo-spalten">
 				<div class="hbaes-fcsjudo-karte hbaes-fcsjudo-breit">
@@ -153,7 +153,7 @@ final class Ueberseite {
 			),
 			array(
 				'icon'   => 'camera',
-				'titel'  => __( 'Fotoeltern', 'hbaes-fcs-judo' ),
+				'titel'  => __( 'Eltern vor Ort (Fotos)', 'hbaes-fcs-judo' ),
 				'punkte' => array(
 					__( 'Ansprechpartner für Fotos je Turnier', 'hbaes-fcs-judo' ),
 					__( 'Telefon und E-Mail für den Pressewart, nie auf der Website', 'hbaes-fcs-judo' ),

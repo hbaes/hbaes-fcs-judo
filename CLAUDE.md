@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Eigenes WordPress-Plugin „FCS Judo“ (Ordner `hbaes-fcs-judo`) für den FC Schweitenkirchen
 1946 e.V. (FCS): Judo-Turnierteilnahmen mit Termin, Ort, Trainern (nur Vorname, aus konfigurierbaren Rollen),
-Fotoeltern (Ansprechpartner für den Pressewart) und als Schritt 2 Teilnehmer/Ergebnisse aus einer Judoka-Stammliste.
+Fotoeltern (Ansprechpartner für den Pressewart, in der Oberfläche immer „Eltern vor Ort (Fotos)“) und als Schritt 2 Teilnehmer/Ergebnisse aus einer Judoka-Stammliste.
 Allgemeine Studio-/WP-CLI- und Datenbankregeln stehen in der Root-`CLAUDE.md` → `AGENTS.md` → `STUDIO.md` sowie
 `.claude/rules/` (u. a. `INT` statt `BIGINT`, keine `UNSIGNED`). Die Schwester-Plugins `hbaes-entrasync` und
 `hbaes-entra-graphmail` haben dieselbe Struktur, `hbaes-entrasync/CLAUDE.md` ist das ausführlichste Beispiel.

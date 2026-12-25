@@ -4,17 +4,17 @@ Tags: judo, turniere, kalender, verein, ergebnisse
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 2.6.0
+Stable tag: 2.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Ort, Trainer, Fotoeltern und Ergebnisse.
+Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Ort, Trainer, Eltern vor Ort (Fotos) und Ergebnisse.
 
 == Description ==
 
 * Turniere mit Termin (auch mehrtägig), Ort, Ausrichter, Ausschreibung und Status
 * Trainer aus konfigurierbaren Rollen, Anzeige nur mit Vornamen
-* Eltern, die sich um Fotos kümmern, als Ansprechpartner für den Pressewart
+* Eltern vor Ort (Fotos) als Ansprechpartner für den Pressewart
 * Ergebnisse: Judoka-Stammliste, Alters- und Gewichtsklasse, Platzierung, Siege und Niederlagen, Medaillenspiegel
 * Mannschaften mit Platz, Begegnungen und Kämpfern, auch zusammen mit Einzelstartern
 * Auswertung je Judoka und Saison: Medaillen, Siege, Niederlagen, Siegquote
@@ -32,6 +32,9 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 3. Benutzern die Rollen „FCS Judo: Trainer“, „FCS Judo: Pressewart“ oder „FCS Judo: Admin“ geben.
 
 == Changelog ==
+
+= 2.6.1 =
+* „Fotoeltern“ heißen in der Oberfläche jetzt „Eltern vor Ort (Fotos)“.
 
 = 2.6.0 =
 * Mannschaftsturniere: Mannschaften mit Platz, Begegnungen und Kämpfern erfassen, auch zusammen mit Einzelstartern.

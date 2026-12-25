@@ -131,7 +131,7 @@ final class Einstellungsseite {
 					<p><?php esc_html_e( 'Das Plugin bringt drei Rollen mit, die du Benutzern geben kannst, auch zusätzlich zu anderen Rollen:', 'hbaes-fcs-judo' ); ?></p>
 					<ul class="hbaes-fcsjudo-details">
 						<li><?php esc_html_e( 'FCS Judo: Trainer – Turniere, Judoka und Ergebnisse bearbeiten', 'hbaes-fcs-judo' ); ?></li>
-						<li><?php esc_html_e( 'FCS Judo: Pressewart – Turnierkalender, Fotoeltern und Auswertung sehen', 'hbaes-fcs-judo' ); ?></li>
+						<li><?php esc_html_e( 'FCS Judo: Pressewart – Turnierkalender, Eltern vor Ort (Fotos) und Auswertung sehen', 'hbaes-fcs-judo' ); ?></li>
 						<li><?php esc_html_e( 'FCS Judo: Admin – wie Trainer, dazu diese Einstellungen', 'hbaes-fcs-judo' ); ?></li>
 					</ul>
 					<p>

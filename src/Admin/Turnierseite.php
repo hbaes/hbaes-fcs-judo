@@ -372,7 +372,7 @@ final class Turnierseite {
 			</div>
 
 			<div class="hbaes-fcsjudo-karte">
-				<h2><?php esc_html_e( 'Fotos – Eltern als Ansprechpartner für den Pressewart', 'hbaes-fcs-judo' ); ?></h2>
+				<h2><?php esc_html_e( 'Eltern vor Ort (Fotos)', 'hbaes-fcs-judo' ); ?></h2>
 				<table class="widefat hbaes-fcsjudo-wiederholung">
 					<thead><tr>
 						<th><?php esc_html_e( 'Name', 'hbaes-fcs-judo' ); ?></th>
@@ -395,7 +395,7 @@ final class Turnierseite {
 				</table>
 				<template id="hbaes-fcsjudo-fotoeltern-vorlage"><?php $this->fotoeltern_zeile( '__i__', array() ); ?></template>
 				<p><button type="button" class="button" data-hbaes-fcsjudo-zeile="hbaes-fcsjudo-fotoeltern"><?php esc_html_e( 'Weitere Person', 'hbaes-fcs-judo' ); ?></button></p>
-				<p class="description"><?php esc_html_e( 'Kontaktdaten sehen nur angemeldete Benutzer mit Leserecht für den Turnierkalender, auf der Website erscheinen sie nicht öffentlich.', 'hbaes-fcs-judo' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Ansprechpartner für den Pressewart. Kontaktdaten sehen nur angemeldete Benutzer mit Leserecht für den Turnierkalender, auf der Website erscheinen sie nicht öffentlich.', 'hbaes-fcs-judo' ); ?></p>
 			</div>
 
 			<?php submit_button( $id ? __( 'Turnier speichern', 'hbaes-fcs-judo' ) : __( 'Turnier anlegen', 'hbaes-fcs-judo' ) ); ?>

@@ -142,7 +142,7 @@ final class Rechte {
 		members_register_cap(
 			self::LESEN,
 			array(
-				'label' => __( 'Turnierkalender, Fotoeltern und Auswertung im Backend sehen', 'hbaes-fcs-judo' ),
+				'label' => __( 'Turnierkalender, Eltern vor Ort (Fotos) und Auswertung im Backend sehen', 'hbaes-fcs-judo' ),
 				'group' => self::GRUPPE,
 			)
 		);

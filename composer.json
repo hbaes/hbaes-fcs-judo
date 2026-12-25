@@ -1,6 +1,6 @@
 {
 	"name": "hbaes/hbaes-fcs-judo",
-	"description": "Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen mit Trainern, Fotoeltern und Ergebnissen.",
+	"description": "Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen mit Trainern, Eltern vor Ort (Fotos) und Ergebnissen.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require": {

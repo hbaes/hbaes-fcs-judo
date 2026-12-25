@@ -35,7 +35,7 @@
 
 1. **Schritt 1 – Turnier:** Titel, Termin (Beginn, optional Ende bei mehrtägigen Turnieren, Uhrzeit), Ort/Adresse,
    Ausrichter, Link zur Ausschreibung, Status, interne Notiz; Trainer (Checkboxen, nur Benutzer der Trainerrollen);
-   Fotoeltern (Name, Telefon, E-Mail, Notiz; max. 10).
+   Eltern vor Ort (Fotos) (Name, Telefon, E-Mail, Notiz; max. 10), im Code und in der Datenbank `fotoeltern`.
 2. **Schritt 2 – Teilnehmer & Ergebnisse:** Judoka aus der Stammliste, Alters-/Gewichtsklasse, Platz (0 = ohne),
    Siege, Niederlagen, Bemerkung. Dazu Mannschaften (Name, Altersklasse, Platz, gewonnene/verlorene Begegnungen) mit
    Kämpfern (Gewichtsklasse, eigene Siege/Niederlagen). Einzel und Mannschaft sind im selben Turnier möglich. Teilnehmer können vorab (Meldung) eingetragen werden. Optional „abgeschlossen“ setzen.

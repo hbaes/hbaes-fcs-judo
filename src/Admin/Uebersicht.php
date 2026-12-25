@@ -184,7 +184,7 @@ final class Uebersicht {
 				<th><?php esc_html_e( 'Turnier', 'hbaes-fcs-judo' ); ?></th>
 				<th><?php esc_html_e( 'Ort', 'hbaes-fcs-judo' ); ?></th>
 				<th><?php esc_html_e( 'Trainer', 'hbaes-fcs-judo' ); ?></th>
-				<th><?php esc_html_e( 'Fotos (Eltern)', 'hbaes-fcs-judo' ); ?></th>
+				<th><?php esc_html_e( 'Eltern vor Ort (Fotos)', 'hbaes-fcs-judo' ); ?></th>
 				<th><?php esc_html_e( 'Ergebnisse', 'hbaes-fcs-judo' ); ?></th>
 				<th><?php esc_html_e( 'Status', 'hbaes-fcs-judo' ); ?></th>
 			</tr></thead>

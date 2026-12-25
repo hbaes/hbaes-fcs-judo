@@ -1,13 +1,13 @@
 # FCS Judo
 
 WordPress-Plugin für den FC Schweitenkirchen 1946 e.V.: Kalender der **Judo-Turnierteilnahmen** mit Trainern,
-Fotoeltern und Ergebnissen.
+Eltern vor Ort (Fotos) und Ergebnissen.
 
 ## Funktionen
 
 - **Turniere** erfassen: welches Turnier, wann (auch mehrtägig), wo, Ausrichter, Ausschreibung, Status
 - **Trainer** aus einer oder mehreren konfigurierbaren Rollen wählen. Angezeigt wird nur der Vorname.
-- **Fotoeltern:** Eltern, die sich um Fotos kümmern, als Ansprechpartner für den Pressewart (Name, Telefon, E-Mail)
+- **Eltern vor Ort (Fotos):** Eltern, die sich um Fotos kümmern, als Ansprechpartner für den Pressewart (Name, Telefon, E-Mail)
 - **Schritt 2 – Ergebnisse:** Judoka aus einer Stammliste, Alters- und Gewichtsklasse, Platz, Siege und Niederlagen, Medaillenspiegel
 - **Mannschaften:** Name, Altersklasse, Platz, Begegnungen und Kämpfer mit eigener Bilanz, auch zusammen mit Einzelstartern
 - **Auswertung:** Medaillen (Team-Medaillen getrennt), Siege, Niederlagen und Siegquote je Judoka und Saison (Kalenderjahr), nur im Backend

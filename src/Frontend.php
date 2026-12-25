@@ -211,7 +211,7 @@ final class Frontend {
 				$html .= '<div class="hbaes-fcsjudo-angaben">' . implode( ' · ', $angaben ) . '</div>';
 			}
 			if ( isset( $fotoeltern[ $t['id'] ] ) ) {
-				$html .= '<div class="hbaes-fcsjudo-fotoeltern">' . esc_html__( 'Fotos:', 'hbaes-fcs-judo' ) . ' '
+				$html .= '<div class="hbaes-fcsjudo-fotoeltern">' . esc_html__( 'Eltern vor Ort (Fotos):', 'hbaes-fcs-judo' ) . ' '
 					. esc_html( implode( ', ', array_column( $fotoeltern[ $t['id'] ], 'name' ) ) ) . '</div>';
 			}
 			$text = Ergebnisse::medaillen_text( $medaillen[ $t['id'] ] ?? null );
