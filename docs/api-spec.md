@@ -17,7 +17,7 @@
 | Aktion | Methode | Felder |
 |---|---|---|
 | `hbaes_fcsjudo_turnier_speichern` | POST | `id`, `turnier[titel|art|beginn|ende|uhrzeit|ort|adresse|veranstalter|link|status|notiz]`, `trainer[]`, `fotoeltern[i][name|telefon|email|notiz]` |
-| `hbaes_fcsjudo_ergebnisse_speichern` | POST | `id`, `teilnahmen[i][judoka_id|altersklasse|gewichtsklasse|platz|siege|niederlagen|bemerkung]`, `mannschaften[i][name|altersklasse|platz|siege|niederlagen|bemerkung]`, `mannschaften[i][judoka][k][judoka_id|gewichtsklasse|siege|niederlagen]`, `abschliessen` |
+| `hbaes_fcsjudo_ergebnisse_speichern` | POST | `id`, `teilnahmen[i][judoka_id|altersklasse|gewichtsklasse|platz|siege|niederlagen|bemerkung]`, `mannschaften[i][name|altersklasse|platz|siege|unentschieden|niederlagen|bemerkung]`, `mannschaften[i][judoka][k][judoka_id|gewichtsklasse|siege|niederlagen]`, `mannschaften[i][begegnungen][k][gegner|punkte|punkte_gegner]`, `abschliessen` |
 | `hbaes_fcsjudo_turnier_schliessen` | POST | `id`, `status` (`ohne_teilnahme|abgesagt`), Nonce `hbaes_fcsjudo_turnier_schliessen_<id>` |
 | `hbaes_fcsjudo_turnier_loeschen` | GET | `id`, Nonce `hbaes_fcsjudo_turnier_loeschen_<id>` |
 | `hbaes_fcsjudo_judoka_speichern` | POST | `id`, `judoka[vorname|nachname|jahrgang|geschlecht|aktiv|notiz]` |
@@ -27,7 +27,7 @@
 | `hbaes_fcsjudo_judoka_import` | POST (multipart) | `datei`, `probelauf` → Meldung mit Zählung und bis zu 20 Fehlerzeilen |
 | `hbaes_fcsjudo_ergebnisse_export` | POST | `saison` (0 = alle), `art` (Kürzel, leer = alle), `format` (`xlsx|csv`) → Datei-Download |
 | `hbaes_fcsjudo_einstellungen_speichern` | POST | `tab` (`mails` oder leer, nur Felder dieses Tabs werden geändert), `einstellungen[trainer_rollen][]|namensformat|ergebnisse_oeffentlich|maps_schluessel|mail_ergebnisse|mail_erinnerung|mail_vorab|vorab_tage` |
-| `hbaes_fcsjudo_veranstaltungen` | POST | `schritt` (`speichern|bilder|entfernen`), `veranstaltungen[aktiv|kategorie|ortsdaten]` |
+| `hbaes_fcsjudo_veranstaltungen` | POST | `schritt` (`speichern|bilder|entfernen|orte`), `orte[]` (Beitrags-IDs), `veranstaltungen[aktiv|kategorie|ortsdaten]` |
 
 POST-Aktionen nutzen die Nonce mit dem Namen der Aktion (`_wpnonce`).
 
@@ -83,7 +83,7 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
 - `judoka`: `liste( bool $nur_aktive )`, `holen()`, `speichern()`, `loeschen(): true|WP_Error`; statisch `name()`.
 - `ergebnisse`: `teilnahmen( $turnier_id )`, `fuer_judoka()`, `setzen()`, `mannschaften( $turnier_id )`,
   `mannschaften_setzen(): int`, `medaillen( int[] )`, `hat_ergebnis( $turnier_id ): bool`; statisch `medaillen_text()`, `platz_text()`, `teilnahme_text()`, `medaille()`,
-  `mannschaften_loeschen()`.
+  `mannschaften_loeschen()`, `bilanz()`, `bilanz_text()`, `begegnung_text()`.
 - `auswertung`: `saisons(): int[]`, `je_judoka( int $saison = 0, string $art = '' )`, `je_saison( int $judoka_id )` (Jahr => Zählung),
   `teilnahmen( int $saison = 0, int $judoka_id = 0, string $art = '' )`; statisch
   `summe()`, `siegquote(): ?int`, `siegquote_text()`.
@@ -98,7 +98,7 @@ studio wp fcs-judo judoka-import <datei> [--probelauf]
   `lesen( string $inhalt, string $format ): array|WP_Error` (Zeilennummer => Datensatz), `format_erkennen()`.
 - `veranstaltungen`: `aktiv()`, `abgleichen( int $turnier_id ): int|WP_Error` (Beitrags-ID, -1 = entfernt, 0 = nichts zu tun),
   `alle_abgleichen(): array{abgeglichen, entfernt, fehler}`, `entfernen()`, `alle_entfernen(): int`, `veranstaltung(): int`,
-  `kategorie_id()`, `orte_ergaenzen(): int`; statisch `verfuegbar()`, `absagen_ausgeblendet()`, `kategorien()`, `adresse_zerlegen()`,
+  `kategorie_id()`, `orte_ergaenzen(): int`, `orte_entfernen( int[] $post_ids ): int`; statisch `verwaiste_orte()`, `verfuegbar()`, `absagen_ausgeblendet()`, `kategorien()`, `adresse_zerlegen()`,
   `passender_ort(): ?object`.
 - `Ortsdaten` (über `veranstaltungen`): `vormerken( int $post_id )`, `lauf(): int`, `ergaenzen( int $post_id ): bool|WP_Error`.
 - `turnierbilder`: `importieren(): array{neu, fehler}`, `bilder(): int[]`, `zufaellig(): int`, `ordner_id()`.

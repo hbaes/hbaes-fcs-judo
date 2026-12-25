@@ -9,7 +9,7 @@ Eltern vor Ort (Fotos) und Ergebnissen.
 - **Trainer** aus einer oder mehreren konfigurierbaren Rollen wählen. Angezeigt wird nur der Vorname.
 - **Eltern vor Ort (Fotos):** Eltern, die sich um Fotos kümmern, als Ansprechpartner für den Pressewart (Name, Telefon, E-Mail)
 - **Schritt 2 – Ergebnisse:** Judoka aus einer Stammliste, Alters- und Gewichtsklasse, Platz, Siege und Niederlagen, Medaillenspiegel
-- **Mannschaften:** Name, Altersklasse, Platz, Begegnungen und Kämpfer mit eigener Bilanz, auch zusammen mit Einzelstartern
+- **Mannschaften:** Name, Altersklasse, Platz, Begegnungen mit Gegner und Ergebnis, Kämpfer mit eigener Bilanz, auch zusammen mit Einzelstartern
 - **Auswertung:** Medaillen (Team-Medaillen getrennt), Siege, Niederlagen und Siegquote je Judoka und Saison (Kalenderjahr), nur im Backend
 - **Ergebnis-Export:** XLSX oder CSV je Saison, eine Zeile je Teilnahme
 - **E-Mails an die Pressewarte:** vor dem Turnier gemeldete Judoka und Kontaktdaten der Eltern vor Ort, danach die

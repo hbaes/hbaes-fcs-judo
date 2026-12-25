@@ -157,6 +157,10 @@
 	display: block;
 }
 
+.hbaes-fcsjudo-begegnungen {
+	max-width: 640px;
+}
+
 .hbaes-fcsjudo-mannschaft .button-link-delete {
 	margin-left: 12px;
 }

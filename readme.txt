@@ -5,7 +5,7 @@ Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
 Requires Plugins: events-manager, filebird, members
-Stable tag: 2.13.2
+Stable tag: 2.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,10 @@ Kalender der Judo-Turnierteilnahmen des FC Schweitenkirchen: Turnier, Termin, Or
 4. Auf Wunsch unter FCS Judo → Einstellungen → Veranstaltungen den Abgleich mit Events Manager einschalten.
 
 == Changelog ==
+
+= 2.14.0 =
+* Mannschaften: einzelne Begegnungen mit Gegner und Ergebnis, auch unentschieden. Gewonnene, unentschiedene und verlorene Begegnungen zählt das Plugin selbst.
+* Verwaiste Veranstaltungsorte erkennen und aufräumen (Einstellungen, Tab „Veranstaltungen“).
 
 = 2.13.2 =
 * Eltern vor Ort (Fotos) erscheinen nicht mehr auf der Website, auch nicht für angemeldete Benutzer. Trainer und Pressewarte sehen sie im Backend.

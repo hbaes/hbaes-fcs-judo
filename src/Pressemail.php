@@ -204,6 +204,9 @@ final class Pressemail {
 		foreach ( $teams as $m ) {
 			/* translators: %s: Name der Mannschaft */
 			array_push( $zeilen, '', self::aufzaehlung( sprintf( __( 'Mannschaft %s', 'hbaes-fcs-judo' ), $m['name'] ), $m['altersklasse'] ) );
+			if ( $m['begegnungen'] ) {
+				$zeilen[] = __( 'Gegner', 'hbaes-fcs-judo' ) . ': ' . implode( ', ', array_column( $m['begegnungen'], 'gegner' ) );
+			}
 			foreach ( $m['judoka'] as $k ) {
 				$zeilen[] = '- ' . self::aufzaehlung( Judoka::name( $k ), $k['gewichtsklasse'] );
 			}
@@ -283,11 +286,10 @@ final class Pressemail {
 		if ( $mannschaften ) {
 			array_push( $zeilen, '', __( 'Mannschaften', 'hbaes-fcs-judo' ) );
 			foreach ( $mannschaften as $m ) {
-				$begegnungen = $m['siege'] + $m['niederlagen'] > 0
-					/* translators: 1: gewonnene, 2: verlorene Begegnungen */
-					? sprintf( __( 'Begegnungen %1$d:%2$d', 'hbaes-fcs-judo' ), $m['siege'], $m['niederlagen'] )
-					: '';
-				$zeilen[] = '- ' . self::aufzaehlung( Ergebnisse::platz_text( $m['platz'] ), $m['name'], $m['altersklasse'], $begegnungen );
+				$zeilen[] = '- ' . self::aufzaehlung( Ergebnisse::platz_text( $m['platz'] ), $m['name'], $m['altersklasse'], Ergebnisse::bilanz_text( $m ) );
+				foreach ( $m['begegnungen'] as $b ) {
+					$zeilen[] = '  - ' . Ergebnisse::begegnung_text( $b );
+				}
 				foreach ( $m['judoka'] as $k ) {
 					$zeilen[] = '  - ' . self::aufzaehlung( Judoka::name( $k ), $k['gewichtsklasse'], self::kaempfe( $k ) );
 				}

@@ -69,7 +69,7 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
   `JudokaAustausch::SPALTEN`, `KOPF`, `normalisieren()` und `gleich()`. Prüfungen, die auch der Probelauf braucht,
   gehören in `normalisieren()` (der Probelauf ruft `Judoka::speichern()` nicht auf). XML mit DOCTYPE bleibt
   abgelehnt, CSV-Export entschärft Formeln.
-- Mannschaften (`mannschaften`, `mannschaft_judoka`) liegen in `Ergebnisse`. Teilnahmen eines Judoka haben überall das Feld
+- Mannschaften (`mannschaften`, `mannschaft_judoka`, `begegnungen`) liegen in `Ergebnisse`. Teilnahmen eines Judoka haben überall das Feld
   `mannschaft` ('' = Einzel). Wer Teilnahmen zählt oder löscht, muss beide Wege berücksichtigen.
 - Status `ohne_teilnahme` ist nur im Backend sichtbar: Öffentliche Ausgaben filtern mit `Turniere::OEFFENTLICH`.
 - E-Mail mit Ergebnissen (`Pressemail`): verschickt nur `Admin\Turnierseite`, wenn ein Turnier durch das Speichern
@@ -83,6 +83,7 @@ außerhalb des Site-Ordners installieren, weil ein Dateiwächter `vendor/` sperr
 - Veranstaltungsorte: Suche nach vorhandenen nur in `Veranstaltungen::passender_ort()`. `Ortsdaten` füllt im Hintergrund nur leere
   Felder von Orten ohne Beschreibung (OpenStreetMap, Wikipedia), sonst bleiben Orte unverändert. Nutzungsregeln von Nominatim
   einhalten (höchstens 1 Anfrage je Sekunde, jeder Ort nur einmal, Quellenangabe). In Tests alle HTTP-Anfragen abfangen.
+- Verwaiste Orte nie automatisch löschen, nur über `Veranstaltungen::orte_entfernen()` nach Auswahl durch den Benutzer.
 - Turnierarten (`Arten`, eigene Option): nie fest im Code abfragen, Turniere speichern nur das Kürzel. In Tests per
   `$GLOBALS['tk_arten']`.
 - Google Maps im Turnierformular lädt erst nach einem Klick. Schlüssel nur über `Einstellungen::maps_schluessel()`

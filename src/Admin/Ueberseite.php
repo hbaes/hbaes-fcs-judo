@@ -166,7 +166,7 @@ final class Ueberseite {
 				'titel'  => __( 'Ergebnisse', 'hbaes-fcs-judo' ),
 				'punkte' => array(
 					__( 'Alters- und Gewichtsklasse, Platz, Siege und Niederlagen', 'hbaes-fcs-judo' ),
-					__( 'Mannschaften mit Platz, Begegnungen und Kämpfern', 'hbaes-fcs-judo' ),
+					__( 'Mannschaften mit Platz, Kämpfern und Begegnungen je Gegner', 'hbaes-fcs-judo' ),
 					__( 'Medaillenspiegel je Turnier', 'hbaes-fcs-judo' ),
 					__( 'E-Mails an alle Pressewarte vor dem Turnier und nach dem Abschluss', 'hbaes-fcs-judo' ),
 					__( 'Tägliche Erinnerung an die Trainer, wenn Ergebnisse fehlen', 'hbaes-fcs-judo' ),
@@ -197,6 +197,7 @@ final class Ueberseite {
 					__( 'Kalender-Abo (iCal) für Handy und Computer', 'hbaes-fcs-judo' ),
 					__( 'Turniere auf Wunsch auch im Veranstaltungskalender (Events Manager), mit Ort und Bild', 'hbaes-fcs-judo' ),
 					__( 'Veranstaltungsorte mit öffentlichen Daten aus OpenStreetMap und Wikipedia', 'hbaes-fcs-judo' ),
+					__( 'Verwaiste Veranstaltungsorte finden und aufräumen', 'hbaes-fcs-judo' ),
 				),
 			),
 			array(

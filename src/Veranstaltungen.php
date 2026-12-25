@@ -31,6 +31,9 @@ final class Veranstaltungen {
 	/** Metafeld an der Veranstaltung: Prüfsumme des übertragenen Textes (erkennt Änderungen von Hand). */
 	public const META_TEXT = '_hbaes_fcsjudo_text';
 
+	/** Metafeld am Veranstaltungsort: ID des Turniers, für das ihn das Plugin angelegt hat. */
+	public const META_ORT = '_hbaes_fcsjudo_ort';
+
 	/** Kategorie, wenn keine ausgewählt ist. */
 	public const KATEGORIE = 'Judo';
 
@@ -294,6 +297,65 @@ final class Veranstaltungen {
 	}
 
 	/**
+	 * Veranstaltungsorte des Plugins, die keine Veranstaltung mehr verwendet.
+	 *
+	 * Bekannt sind selbst angelegte Orte (META_ORT) und Orte, die ein Turnier verwendet hat (Merker von Ortsdaten, dort
+	 * auch vor 2.14.0 angelegte). Veranstaltungen im Papierkorb zählen als Verwendung, damit sie nach dem Wiederherstellen
+	 * ihren Ort behalten. Zeilen, deren Beitrag endgültig gelöscht ist, zählen nicht.
+	 *
+	 * @return array<int, array{post_id:int, name:string, adresse:string, angelegt:bool}> Beitrags-ID => Ort.
+	 */
+	public static function verwaiste_orte(): array {
+		global $wpdb;
+		if ( ! self::verfuegbar() || ! defined( 'EM_EVENTS_TABLE' ) ) {
+			return array();
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$zeilen = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT l.post_id, l.location_name, l.location_address, l.location_postcode, l.location_town
+				FROM %i l INNER JOIN {$wpdb->posts} p ON p.ID = l.post_id
+				WHERE p.post_status = 'publish'
+				AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id = p.ID AND m.meta_key IN ( %s, %s ) )
+				AND NOT EXISTS (
+					SELECT 1 FROM %i e LEFT JOIN {$wpdb->posts} v ON v.ID = e.post_id
+					WHERE e.location_id = l.location_id AND ( v.ID IS NOT NULL OR e.post_id IS NULL OR e.post_id = 0 )
+				)
+				ORDER BY l.location_name, l.post_id",
+				EM_LOCATIONS_TABLE,
+				self::META_ORT,
+				Ortsdaten::META,
+				EM_EVENTS_TABLE
+			)
+		);
+		$orte   = array();
+		foreach ( (array) $zeilen as $z ) {
+			$id          = (int) $z->post_id;
+			$orte[ $id ] = array(
+				'post_id'  => $id,
+				'name'     => (string) $z->location_name,
+				'adresse'  => implode( ', ', array_filter( array( (string) $z->location_address, trim( $z->location_postcode . ' ' . $z->location_town ) ) ) ),
+				'angelegt' => metadata_exists( 'post', $id, self::META_ORT ),
+			);
+		}
+		return $orte;
+	}
+
+	/**
+	 * Legt verwaiste Veranstaltungsorte in den Papierkorb. Andere oder inzwischen wieder verwendete Orte bleiben.
+	 *
+	 * @param int[] $post_ids Beitrags-IDs.
+	 * @return int Anzahl.
+	 */
+	public function orte_entfernen( array $post_ids ): int {
+		$anzahl = 0;
+		foreach ( array_intersect( array_keys( self::verwaiste_orte() ), array_map( 'intval', $post_ids ) ) as $id ) {
+			$anzahl += $this->mit_rechten( static fn() => ( new EM_Location( $id, 'post_id' ) )->delete() ) ? 1 : 0;
+		}
+		return $anzahl;
+	}
+
+	/**
 	 * Kategorien von Events Manager.
 	 *
 	 * @return array<int, string> Term-ID => Name.
@@ -517,6 +579,7 @@ final class Veranstaltungen {
 		if ( ! $neu->save() || ! $neu->location_id ) {
 			return new WP_Error( 'ort', __( 'Der Veranstaltungsort konnte nicht angelegt werden.', 'hbaes-fcs-judo' ) );
 		}
+		update_post_meta( (int) $neu->post_id, self::META_ORT, (string) $t['id'] );
 		$this->ort_vormerken( (int) $neu->post_id );
 		return (int) $neu->location_id;
 	}

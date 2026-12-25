@@ -365,9 +365,12 @@ final class Frontend {
 		$zeilen = array();
 		foreach ( $this->ergebnisse->mannschaften( $turnier_id ) as $m ) {
 			$namen    = array_map( static fn( array $k ): string => Judoka::name( $k, $format ), $m['judoka'] );
+			$paarung  = array_map( array( Ergebnisse::class, 'begegnung_text' ), $m['begegnungen'] );
 			$zeilen[] = self::ergebniszeile(
 				$m['platz'],
-				esc_html( $m['name'] ) . ( $namen ? '<br><small>' . esc_html( implode( ', ', $namen ) ) . '</small>' : '' ),
+				esc_html( $m['name'] )
+					. ( $namen ? '<br><small>' . esc_html( implode( ', ', $namen ) ) . '</small>' : '' )
+					. ( $paarung ? '<br><small>' . esc_html( implode( ' · ', $paarung ) ) . '</small>' : '' ),
 				$m['altersklasse']
 			);
 		}

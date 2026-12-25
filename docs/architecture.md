@@ -45,8 +45,9 @@
    Ausrichter, Link zur Ausschreibung, Status, interne Notiz; Trainer (Checkboxen, nur Benutzer der Trainerrollen);
    Eltern vor Ort (Fotos) (Name, Telefon, E-Mail, Notiz; max. 10), im Code und in der Datenbank `fotoeltern`.
 2. **Schritt 2 – Teilnehmer & Ergebnisse:** Judoka aus der Stammliste, Alters-/Gewichtsklasse, Platz (0 = ohne),
-   Siege, Niederlagen, Bemerkung. Dazu Mannschaften (Name, Altersklasse, Platz, gewonnene/verlorene Begegnungen) mit
-   Kämpfern (Gewichtsklasse, eigene Siege/Niederlagen). Einzel und Mannschaft sind im selben Turnier möglich. Teilnehmer können vorab (Meldung) eingetragen werden. Optional „abgeschlossen“ setzen.
+   Siege, Niederlagen, Bemerkung. Dazu Mannschaften (Name, Altersklasse, Platz, Begegnungen mit Gegner und Ergebnis)
+   mit Kämpfern (Gewichtsklasse, eigene Siege/Niederlagen). Hat eine Begegnung ein Ergebnis, zählt `Ergebnisse::bilanz()` Siege,
+   Unentschieden und Niederlagen, sonst gelten die Summen von Hand. Einzel und Mannschaft sind im selben Turnier möglich. Teilnehmer können vorab (Meldung) eingetragen werden. Optional „abgeschlossen“ setzen.
 
 Alle Formulare posten an `admin-post.php` (Nonce + Rechteprüfung), danach Weiterleitung mit Meldung.
 
@@ -116,7 +117,6 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 - `ohne_teilnahme`: niemand vom FCS war dabei. Nur im Backend sichtbar, nicht auf der Website und nicht im iCal-Feed.
 
 ## Erinnerung an fehlende Ergebnisse
-## Erinnerung an fehlende Ergebnisse
 
 - WP-Cron `hbaes_fcsjudo_erinnerung`, täglich ab 08:00 Uhr (Zeitzone der Site). Geplant bei `init`, entfernt bei
   Deaktivierung und Deinstallation. WP-Cron braucht Seitenaufrufe oder einen System-Cron.
@@ -152,8 +152,11 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 - Text nur überschreiben, solange er der Prüfsumme `_hbaes_fcsjudo_text` entspricht (sonst von Hand geändert).
 - Orte (`passender_ort()`): 1. gleicher Name und keine widersprechende Adresse, 2. gleiche Straße mit PLZ oder Stadt, auch bei
   anderem Namen (ohne Hausnummer nur bei ähnlichem Namen), 3. Tippfehler in der Straße bei gleicher Hausnummer und fast gleichem
-  Namen. Sonst neu. Orte werden nie gelöscht, vorhandene nur durch `Ortsdaten` ergänzt. Adresse „Straße 1, 85301 Ort“ wird zerlegt, Land = Standard von
+  Namen. Sonst neu. Orte werden nie von selbst gelöscht, vorhandene nur durch `Ortsdaten` ergänzt. Adresse „Straße 1, 85301 Ort“ wird zerlegt, Land = Standard von
   Events Manager, sonst DE.
+- Verwaiste Orte (`verwaiste_orte()`): Orte mit dem Meta `_hbaes_fcsjudo_ort` (vom Plugin angelegt) oder `_hbaes_fcsjudo_ortsdaten`
+  (von einem Turnier verwendet), die zu keiner Veranstaltung gehören. Veranstaltungen im Papierkorb zählen als Verwendung. Nur
+  ausgewählte Orte kommen in den Papierkorb, nie automatisch.
 - Trainer haben keine Rechte in Events Manager, deshalb gilt während des Abgleichs `em_object_can_manage` = true.
 - `Ortsdaten` (Schalter `ortsdaten`, an): WP-Cron `hbaes_fcsjudo_ortsdaten` ergänzt Orte von Turnieren um Koordinaten,
   Bundesland (OpenStreetMap/Nominatim) und die Einleitung des Wikipedia-Artikels der Halle, sonst der Gemeinde, mit Quellen und
@@ -198,10 +201,13 @@ abgeschlossene Turniere werden nicht nachträglich gemeldet.
 `niederlagen`, `bemerkung`. UNIQUE (`turnier_id`, `judoka_id`).
 
 **mannschaften** (ab Schema 2): `id`, `turnier_id`, `name`, `altersklasse`, `platz` (0 = ohne), `siege`, `niederlagen`
-(Begegnungen), `bemerkung`. Index `turnier_id`.
+(Begegnungen), `unentschieden` (ab Schema 5), `bemerkung`. Index `turnier_id`.
 
 **mannschaft_judoka** (ab Schema 2): `id`, `mannschaft_id`, `judoka_id`, `gewichtsklasse`, `siege`, `niederlagen`. UNIQUE
-(`mannschaft_id`, `judoka_id`). Beim Speichern der Ergebnisse werden beide Tabellen je Turnier ersetzt (neue IDs).
+(`mannschaft_id`, `judoka_id`).
+
+**begegnungen** (ab Schema 5): `id`, `mannschaft_id`, `gegner`, `punkte` INT NULL, `punkte_gegner` INT NULL (beide NULL = noch offen).
+Index `mannschaft_id`. Beim Speichern der Ergebnisse werden alle drei Mannschaftstabellen je Turnier ersetzt (neue IDs).
 
 `beginn`/`ende` sind Kalendertage in der Zeitzone der Site.
 

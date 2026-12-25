@@ -67,6 +67,56 @@ tk_pruefen( array( $lea, $max ) === array_column( $liste[0]['judoka'], 'judoka_i
 tk_pruefen( 99 === $liste[1]['platz'] && array() === $liste[1]['judoka'], 'Platz begrenzt, Mannschaft ohne Kämpfer erlaubt', $liste[1] );
 tk_pruefen( in_array( 'Mannschaft', array_column( $liste, 'name' ), true ), 'Ohne Namen heißt sie „Mannschaft“' );
 
+// Begegnungen: Bilanz wird gezählt, offene und leere Zeilen, 0:0 ist ein Unentschieden und ein Ergebnis.
+$tb      = tk_turnier( 'Liga', '2001-05-05', array( 'status' => 'abgeschlossen' ) );
+$paarung = static fn( $gegner, $a = '', $b = '' ) => array(
+	'gegner'        => $gegner,
+	'punkte'        => $a,
+	'punkte_gegner' => $b,
+);
+$liga    = array(
+	'name'          => 'Ligateam',
+	'siege'         => 9,
+	'niederlagen'   => 9,
+	'unentschieden' => 9,
+	'begegnungen'   => array( $paarung( 'JC "Süd" & Co', '5', '2' ), $paarung( 'TSV', '3', '3' ), $paarung( 'SV', '', '4' ), $paarung( 'Offen' ), $paarung( '' ), 'kaputt', $paarung( '', '1', '0' ) ),
+);
+$e->mannschaften_setzen( $tb, array( $liga ) );
+$m = $e->mannschaften( $tb )[0];
+tk_pruefen( array( 2, 1, 1 ) === array( $m['siege'], $m['unentschieden'], $m['niederlagen'] ), 'Bilanz aus Begegnungen statt Handeingabe', $m );
+tk_pruefen( 5 === count( $m['begegnungen'] ) && null === $m['begegnungen'][3]['punkte'] && 0 === $m['begegnungen'][2]['punkte'] && 'Unbekannt' === $m['begegnungen'][4]['gegner'], 'Begegnungen gelesen, offene ohne Ergebnis', $m['begegnungen'] );
+tk_pruefen( 'Begegnungen: 2 gewonnen, 1 unentschieden, 1 verloren' === Ergebnisse::bilanz_text( $m ), 'Bilanz als Text', Ergebnisse::bilanz_text( $m ) );
+$mail = new ReflectionMethod( $p->pressemail, 'text' );
+$text = $mail->invoke( $p->pressemail, $p->turniere->holen( $tb ) );
+tk_pruefen( str_contains( $text, "\n  - gegen TSV 3:3\n" ) && str_contains( $text, "\n  - gegen Offen\n" ), 'E-Mail nennt Begegnungen', $text );
+$GLOBALS['tk_einstellungen']['ergebnisse_oeffentlich'] = true;
+$html = $p->frontend->html(
+	array(
+		'zeitraum' => 'alle',
+		'anzahl'   => 100,
+	)
+);
+$GLOBALS['tk_einstellungen']['ergebnisse_oeffentlich'] = false;
+tk_pruefen( str_contains( $html, 'gegen JC &quot;Süd&quot; &amp; Co 5:2 · gegen TSV 3:3' ), 'Website nennt Begegnungen, escaped' );
+$e->mannschaften_setzen( $tb, array( array( 'begegnungen' => array( $paarung( 'Nur Gegner' ) ) ) ) );
+tk_pruefen( 1 === count( $e->mannschaften( $tb ) ) && ! $e->hat_ergebnis( $tb ), 'Offene Begegnung ist noch kein Ergebnis' );
+$e->mannschaften_setzen( $tb, array( array( 'begegnungen' => array( $paarung( 'Null', '0', '0' ) ) ) ) );
+tk_pruefen( $e->hat_ergebnis( $tb ), '0:0 ist ein Ergebnis' );
+$e->mannschaften_setzen(
+	$tb,
+	array(
+		array(
+			'name'          => 'Hand',
+			'siege'         => 1,
+			'unentschieden' => 2,
+			'begegnungen'   => array( $paarung( 'Offen' ) ),
+		),
+	)
+);
+$m = $e->mannschaften( $tb )[0];
+tk_pruefen( array( 1, 2 ) === array( $m['siege'], $m['unentschieden'] ), 'Ohne Ergebnisse gelten die Summen von Hand', $m );
+$e->mannschaften_setzen( $tb, array( $liga ) );
+
 // Nur noch die beiden echten Mannschaften, dazu Einzel im selben Turnier.
 $e->mannschaften_setzen( $t, array_slice( $teams, 0, 2 ) );
 global $wpdb;
@@ -133,6 +183,12 @@ tk_pruefen( (bool) preg_match( '/value="' . $ida . '"\s+selected/', $html ), 'In
 tk_pruefen( str_contains( $html, 'mannschaften[__i__][judoka][__k__][judoka_id]' ) && str_contains( $html, 'mannschaften[0][judoka][1][siege]' ), 'Formularfelder und Vorlage' );
 
 // Speichern über admin-post.
+$_GET['id'] = (string) $tb;
+ob_start();
+$seite->anzeigen();
+$html = ob_get_clean();
+tk_pruefen( str_contains( $html, 'mannschaften[__i__][begegnungen][__k__][gegner]' ) && str_contains( $html, 'mannschaften[0][begegnungen][5][punkte]' ), 'Formular mit Begegnungen und Leerzeile' );
+tk_pruefen( 3 === preg_match_all( '/name="mannschaften\[0\]\[(siege|unentschieden|niederlagen)\]"[^>]*disabled/', $html ), 'Gezählte Summen sind gesperrt' );
 $ziel = '';
 add_filter(
 	'wp_redirect',
@@ -174,5 +230,9 @@ wp_set_current_user( 0 );
 tk_pruefen( is_wp_error( $p->judoka->loeschen( $ida ) ), 'Kämpfer einer Mannschaft wird nicht gelöscht' );
 $p->turniere->loeschen( $t );
 tk_pruefen( array() === $e->mannschaften( $t ) && array() === $e->fuer_judoka( $ida ) && true === $p->judoka->loeschen( $ida ), 'Turnier löschen entfernt Mannschaften' );
+
+$p->turniere->loeschen( $tb );
+$waisen = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE mannschaft_id NOT IN ( SELECT id FROM %i )', Schema::tabelle( 'begegnungen' ), Schema::tabelle( 'mannschaften' ) ) );
+tk_pruefen( 0 === $waisen, 'Keine verwaisten Begegnungen', $waisen );
 
 tk_ende();

@@ -613,7 +613,7 @@ final class Turnierseite {
 
 			<div class="hbaes-fcsjudo-karte">
 				<h2><?php esc_html_e( 'Mannschaften', 'hbaes-fcs-judo' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'Nur bei Mannschaftskämpfen. Bei der Mannschaft zählen gewonnene und verlorene Begegnungen, bei den Kämpfern die eigenen Kämpfe.', 'hbaes-fcs-judo' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Nur bei Mannschaftskämpfen. Trage je Begegnung den Gegner und das Ergebnis ein (z. B. 5:2), dann zählt das Plugin gewonnene, unentschiedene und verlorene selbst. Ohne einzelne Begegnungen kannst du die Summen von Hand eintragen. Bei den Kämpfern zählen die eigenen Kämpfe.', 'hbaes-fcs-judo' ); ?></p>
 				<div id="hbaes-fcsjudo-mannschaften">
 					<?php
 					foreach ( $mannschaften as $n => $m ) {
@@ -706,11 +706,16 @@ final class Turnierseite {
 		$name     = 'mannschaften[' . $i . ']';
 		$liste    = 'hbaes-fcsjudo-kaempfer-' . $i;
 		$kaempfer = $m['judoka'] ?? array();
+		$paarung  = 'hbaes-fcsjudo-begegnungen-' . $i;
+		$kaempfe  = $m['begegnungen'] ?? array();
 		$zahlen   = array(
-			'platz'       => array( __( 'Platz', 'hbaes-fcs-judo' ), Ergebnisse::MAX_PLATZ ),
-			'siege'       => array( __( 'Begegnungen gewonnen', 'hbaes-fcs-judo' ), 99 ),
-			'niederlagen' => array( __( 'verloren', 'hbaes-fcs-judo' ), 99 ),
+			'platz'         => array( __( 'Platz', 'hbaes-fcs-judo' ), Ergebnisse::MAX_PLATZ ),
+			'siege'         => array( __( 'Begegnungen gewonnen', 'hbaes-fcs-judo' ), 99 ),
+			'unentschieden' => array( __( 'unentschieden', 'hbaes-fcs-judo' ), 99 ),
+			'niederlagen'   => array( __( 'verloren', 'hbaes-fcs-judo' ), 99 ),
 		);
+		// Aus Begegnungen gezählte Summen sind gesperrt und werden beim Speichern neu berechnet.
+		$gezaehlt = Ergebnisse::bilanz( $kaempfe );
 		?>
 		<fieldset class="hbaes-fcsjudo-mannschaft">
 			<legend class="screen-reader-text"><?php esc_html_e( 'Mannschaft', 'hbaes-fcs-judo' ); ?></legend>
@@ -721,11 +726,28 @@ final class Turnierseite {
 					<input type="text" name="<?php echo esc_attr( $name ); ?>[altersklasse]" value="<?php echo esc_attr( (string) ( $m['altersklasse'] ?? '' ) ); ?>" maxlength="30" size="6" placeholder="U15" list="hbaes-fcsjudo-altersklassen"></label>
 				<?php foreach ( $zahlen as $feld => [ $text, $max ] ) : ?>
 					<label><?php echo esc_html( $text ); ?>
-						<input type="number" name="<?php echo esc_attr( $name . '[' . $feld . ']' ); ?>" value="<?php echo ! empty( $m[ $feld ] ) ? (int) $m[ $feld ] : ''; ?>" min="0" max="<?php echo (int) $max; ?>" class="small-text"></label>
+						<input type="number" name="<?php echo esc_attr( $name . '[' . $feld . ']' ); ?>" value="<?php echo ! empty( $m[ $feld ] ) ? (int) $m[ $feld ] : ''; ?>" min="0" max="<?php echo (int) $max; ?>" class="small-text" <?php disabled( isset( $gezaehlt[ $feld ] ) ); ?>></label>
 				<?php endforeach; ?>
 				<label><?php esc_html_e( 'Bemerkung', 'hbaes-fcs-judo' ); ?>
 					<input type="text" name="<?php echo esc_attr( $name ); ?>[bemerkung]" value="<?php echo esc_attr( (string) ( $m['bemerkung'] ?? '' ) ); ?>" maxlength="255"></label>
 			</div>
+			<table class="widefat hbaes-fcsjudo-wiederholung hbaes-fcsjudo-begegnungen">
+				<thead><tr>
+					<th><?php esc_html_e( 'Begegnung gegen', 'hbaes-fcs-judo' ); ?></th>
+					<th><?php esc_html_e( 'Punkte FCS', 'hbaes-fcs-judo' ); ?></th>
+					<th><?php esc_html_e( 'Punkte Gegner', 'hbaes-fcs-judo' ); ?></th>
+					<th><span class="screen-reader-text"><?php esc_html_e( 'Entfernen', 'hbaes-fcs-judo' ); ?></span></th>
+				</tr></thead>
+				<tbody id="<?php echo esc_attr( $paarung ); ?>">
+					<?php
+					foreach ( array_merge( $kaempfe, array( array() ) ) as $k => $b ) {
+						self::begegnung_zeile( $name . '[begegnungen][' . $k . ']', $b );
+					}
+					?>
+				</tbody>
+			</table>
+			<template id="<?php echo esc_attr( $paarung ); ?>-vorlage"><?php self::begegnung_zeile( $name . '[begegnungen][__k__]', array() ); ?></template>
+			<p><button type="button" class="button" data-hbaes-fcsjudo-zeile="<?php echo esc_attr( $paarung ); ?>" data-hbaes-fcsjudo-platzhalter="__k__"><?php esc_html_e( 'Weitere Begegnung', 'hbaes-fcs-judo' ); ?></button></p>
 			<table class="widefat hbaes-fcsjudo-wiederholung">
 				<thead><tr>
 					<th><?php esc_html_e( 'Kämpfer', 'hbaes-fcs-judo' ); ?></th>
@@ -753,6 +775,24 @@ final class Turnierseite {
 				<button type="button" class="button-link button-link-delete hbaes-fcsjudo-mannschaft-entfernen"><?php esc_html_e( 'Mannschaft entfernen', 'hbaes-fcs-judo' ); ?></button>
 			</p>
 		</fieldset>
+		<?php
+	}
+
+	/**
+	 * Eine Zeile Begegnung einer Mannschaft.
+	 *
+	 * @param string               $name Feldname der Zeile.
+	 * @param array<string, mixed> $b    Werte, leer = neu.
+	 * @return void
+	 */
+	private static function begegnung_zeile( string $name, array $b ): void {
+		?>
+		<tr>
+			<td><input type="text" name="<?php echo esc_attr( $name ); ?>[gegner]" value="<?php echo esc_attr( (string) ( $b['gegner'] ?? '' ) ); ?>" maxlength="100" placeholder="<?php esc_attr_e( 'z. B. JC Musterstadt', 'hbaes-fcs-judo' ); ?>" aria-label="<?php esc_attr_e( 'Gegner', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[punkte]" value="<?php echo esc_attr( (string) ( $b['punkte'] ?? '' ) ); ?>" min="0" max="99" class="small-text" aria-label="<?php esc_attr_e( 'Punkte FCS', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><input type="number" name="<?php echo esc_attr( $name ); ?>[punkte_gegner]" value="<?php echo esc_attr( (string) ( $b['punkte_gegner'] ?? '' ) ); ?>" min="0" max="99" class="small-text" aria-label="<?php esc_attr_e( 'Punkte Gegner', 'hbaes-fcs-judo' ); ?>"></td>
+			<td><button type="button" class="button-link hbaes-fcsjudo-zeile-entfernen" aria-label="<?php esc_attr_e( 'Zeile entfernen', 'hbaes-fcs-judo' ); ?>">&times;</button></td>
+		</tr>
 		<?php
 	}
 

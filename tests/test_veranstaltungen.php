@@ -292,4 +292,39 @@ foreach ( array_merge( $tags_neu, array( 'tktest_eigen' ) ) as $name ) {
 	}
 }
 
+// Verwaiste Orte: nach einer Adressänderung bleibt der alte Ort übrig.
+$adresse = static fn( $strasse ) => array(
+	'ort'     => 'tktest_Umzug ' . $strasse,
+	'adresse' => $strasse . ', 85301 Schweitenkirchen',
+);
+$umzug   = tk_turnier( 'umzug', '2031-08-08', $adresse( 'Lindenallee 1' ) );
+$beitrag = $v->abgleichen( $umzug );
+$alt     = (int) ( new EM_Event( $beitrag, 'post_id' ) )->get_location()->post_id;
+tk_pruefen( $alt > 0 && ! isset( Veranstaltungen::verwaiste_orte()[ $alt ] ), 'Verwendeter Ort ist nicht verwaist' );
+$p->turniere->speichern( $umzug, array_merge( $p->turniere->holen( $umzug ), $adresse( 'Gewerbepark 77' ) ) );
+$v->abgleichen( $umzug );
+$neu_id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT l.post_id FROM %i l INNER JOIN %i e ON e.location_id = l.location_id WHERE e.post_id = %d', EM_LOCATIONS_TABLE, EM_EVENTS_TABLE, $beitrag ) );
+$waisen = Veranstaltungen::verwaiste_orte();
+tk_pruefen( $neu_id > 0 && $neu_id !== $alt && isset( $waisen[ $alt ] ) && ! isset( $waisen[ $neu_id ] ), 'Alter Ort nach Adressänderung verwaist', $waisen );
+tk_pruefen( ( $waisen[ $alt ]['angelegt'] ?? false ) && 'Lindenallee 1, 85301 Schweitenkirchen' === ( $waisen[ $alt ]['adresse'] ?? '' ), 'Verwaister Ort mit Adresse und Herkunft', $waisen[ $alt ] ?? null );
+
+// Von Hand angelegte Orte ohne Veranstaltung gehören nicht dazu.
+add_filter( 'em_object_can_manage', '__return_true' );
+$hand                   = new EM_Location();
+$hand->location_name    = 'tktest_Handort';
+$hand->location_address = 'Handweg 3';
+$hand->location_town    = 'Schweitenkirchen';
+$hand->location_country = 'DE';
+$hand->post_content     = '';
+$hand->save();
+remove_filter( 'em_object_can_manage', '__return_true' );
+tk_pruefen( $hand->post_id > 0 && ! isset( Veranstaltungen::verwaiste_orte()[ (int) $hand->post_id ] ), 'Fremder Ort wird nicht angeboten' );
+
+// Veranstaltung im Papierkorb hält ihren Ort.
+$v->entfernen( $umzug );
+tk_pruefen( ! isset( Veranstaltungen::verwaiste_orte()[ $neu_id ] ), 'Veranstaltung im Papierkorb hält ihren Ort' );
+tk_pruefen( 1 === $v->orte_entfernen( array( $alt, $neu_id, (int) $hand->post_id ) ), 'Nur der verwaiste Ort wird entfernt' );
+tk_pruefen( array( 'trash', 'publish', 'publish' ) === array( get_post_status( $alt ), get_post_status( $neu_id ), get_post_status( (int) $hand->post_id ) ), 'Entfernter Ort liegt im Papierkorb' );
+tk_pruefen( ! isset( Veranstaltungen::verwaiste_orte()[ $alt ] ), 'Ort im Papierkorb steht nicht mehr in der Liste' );
+
 tk_ende();

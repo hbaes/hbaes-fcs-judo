@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Einzelstarter (Tabelle teilnahmen) und Mannschaften mit ihren Kämpfern (mannschaften, mannschaft_judoka).
+ * Einzelstarter (Tabelle teilnahmen) und Mannschaften mit ihren Kämpfern (mannschaften, mannschaft_judoka)
+ * und Begegnungen (begegnungen).
  * Platz 0 = ohne Platzierung (teilgenommen).
  */
 final class Ergebnisse {
@@ -97,6 +98,7 @@ final class Ergebnisse {
 	 *
 	 * @param int $turnier_id Turnier.
 	 * @return array<int, array<string, mixed>> Feld judoka: Kämpfer mit Judoka-Daten, gewichtsklasse, siege, niederlagen.
+	 *                                          Feld begegnungen: gegner, punkte, punkte_gegner (null = noch offen).
 	 */
 	public function mannschaften( int $turnier_id ): array {
 		global $wpdb;
@@ -121,10 +123,25 @@ final class Ergebnisse {
 			),
 			ARRAY_A
 		);
+		$kaempfe  = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT b.* FROM %i b INNER JOIN %i m ON m.id = b.mannschaft_id WHERE m.turnier_id = %d ORDER BY b.id',
+				Schema::tabelle( 'begegnungen' ),
+				Schema::tabelle( 'mannschaften' ),
+				$turnier_id
+			),
+			ARRAY_A
+		);
 		// phpcs:enable
 		$ergebnis = array();
 		foreach ( (array) $teams as $m ) {
-			$ergebnis[ (int) $m['id'] ] = self::typisieren( $m ) + array( 'judoka' => array() );
+			$ergebnis[ (int) $m['id'] ] = self::typisieren( $m ) + array(
+				'judoka'      => array(),
+				'begegnungen' => array(),
+			);
+		}
+		foreach ( (array) $kaempfe as $b ) {
+			$ergebnis[ (int) $b['mannschaft_id'] ]['begegnungen'][] = self::typisieren( $b );
 		}
 		foreach ( (array) $kaempfer as $k ) {
 			$ergebnis[ (int) $k['mannschaft_id'] ]['judoka'][] = self::typisieren( $k );
@@ -135,12 +152,14 @@ final class Ergebnisse {
 	/**
 	 * Ersetzt die Mannschaften eines Turniers. Ganz leere Mannschaften werden übersprungen, ohne Namen heißen sie
 	 * „Mannschaft“. Ein Judoka steht je Mannschaft nur einmal (die erste Zeile zählt), aber auch in mehreren
-	 * Mannschaften oder zusätzlich im Einzel.
+	 * Mannschaften oder zusätzlich im Einzel. Hat eine Begegnung ein Ergebnis, zählt das Plugin Siege, Unentschieden und
+	 * Niederlagen der Mannschaft selbst, sonst gelten die eingegebenen Summen.
 	 *
 	 * @param int                              $turnier_id Turnier.
 	 * @param array<int, array<string, mixed>> $zeilen     Je Mannschaft name, altersklasse, platz, siege, niederlagen
-	 *                                                     (Begegnungen), bemerkung und judoka (Liste mit judoka_id,
-	 *                                                     gewichtsklasse, siege, niederlagen).
+	 *                                                     unentschieden (Begegnungen), bemerkung, judoka (Liste mit
+	 *                                                     judoka_id, gewichtsklasse, siege, niederlagen) und begegnungen
+	 *                                                     (Liste mit gegner, punkte, punkte_gegner).
 	 * @return int Anzahl gespeicherter Mannschaften.
 	 */
 	public function mannschaften_setzen( int $turnier_id, array $zeilen ): int {
@@ -160,27 +179,32 @@ final class Ergebnisse {
 					'niederlagen'    => self::zahl( $k['niederlagen'] ?? 0, 99 ),
 				);
 			}
-			$team = array(
-				'name'         => self::text( $z['name'] ?? '', 100 ),
-				'altersklasse' => self::text( $z['altersklasse'] ?? '', 30 ),
-				'platz'        => self::zahl( $z['platz'] ?? 0, self::MAX_PLATZ ),
-				'siege'        => self::zahl( $z['siege'] ?? 0, 99 ),
-				'niederlagen'  => self::zahl( $z['niederlagen'] ?? 0, 99 ),
-				'bemerkung'    => self::text( $z['bemerkung'] ?? '', 255 ),
+			$begegnungen = self::begegnungen_bereinigen( $z['begegnungen'] ?? null );
+			$team        = array_merge(
+				array(
+					'name'          => self::text( $z['name'] ?? '', 100 ),
+					'altersklasse'  => self::text( $z['altersklasse'] ?? '', 30 ),
+					'platz'         => self::zahl( $z['platz'] ?? 0, self::MAX_PLATZ ),
+					'siege'         => self::zahl( $z['siege'] ?? 0, 99 ),
+					'niederlagen'   => self::zahl( $z['niederlagen'] ?? 0, 99 ),
+					'unentschieden' => self::zahl( $z['unentschieden'] ?? 0, 99 ),
+					'bemerkung'     => self::text( $z['bemerkung'] ?? '', 255 ),
+				),
+				self::bilanz( $begegnungen )
 			);
-			if ( ! $kaempfer && ! array_filter( $team ) ) {
+			if ( ! $kaempfer && ! $begegnungen && ! array_filter( $team ) ) {
 				continue;
 			}
 			if ( '' === $team['name'] ) {
 				$team['name'] = __( 'Mannschaft', 'hbaes-fcs-judo' );
 			}
-			$daten[] = array( $team, $kaempfer );
+			$daten[] = array( $team, $kaempfer, $begegnungen );
 		}
 		self::mannschaften_loeschen( $turnier_id );
 		$anzahl = 0;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		foreach ( $daten as [ $team, $kaempfer ] ) {
-			if ( ! $wpdb->insert( Schema::tabelle( 'mannschaften' ), array( 'turnier_id' => $turnier_id ) + $team, array( '%d', '%s', '%s', '%d', '%d', '%d', '%s' ) ) ) {
+		foreach ( $daten as [ $team, $kaempfer, $begegnungen ] ) {
+			if ( ! $wpdb->insert( Schema::tabelle( 'mannschaften' ), array( 'turnier_id' => $turnier_id ) + $team, array( '%d', '%s', '%s', '%d', '%d', '%d', '%d', '%s' ) ) ) {
 				continue;
 			}
 			$mannschaft_id = (int) $wpdb->insert_id;
@@ -188,13 +212,92 @@ final class Ergebnisse {
 			foreach ( $kaempfer as $k ) {
 				$wpdb->insert( Schema::tabelle( 'mannschaft_judoka' ), array( 'mannschaft_id' => $mannschaft_id ) + $k, array( '%d', '%d', '%s', '%d', '%d' ) );
 			}
+			foreach ( $begegnungen as $b ) {
+				$wpdb->insert( Schema::tabelle( 'begegnungen' ), array( 'mannschaft_id' => $mannschaft_id ) + $b, array( '%d', '%s', '%d', '%d' ) );
+			}
 		}
 		// phpcs:enable
 		return $anzahl;
 	}
 
 	/**
-	 * Löscht alle Mannschaften eines Turniers samt Kämpfern.
+	 * Bereinigt Begegnungen. Leere Zeilen fallen weg, ohne beide Zahlen ist die Begegnung noch offen, eine einzelne
+	 * fehlende Zahl gilt als 0.
+	 *
+	 * @param mixed $zeilen Rohwerte.
+	 * @return array<int, array{gegner:string, punkte:?int, punkte_gegner:?int}>
+	 */
+	private static function begegnungen_bereinigen( mixed $zeilen ): array {
+		$ergebnis = array();
+		$leer     = static fn( mixed $wert ): bool => ! is_scalar( $wert ) || '' === trim( (string) $wert );
+		foreach ( is_array( $zeilen ) ? $zeilen : array() as $b ) {
+			if ( ! is_array( $b ) ) {
+				continue;
+			}
+			$gegner = self::text( $b['gegner'] ?? '', 100 );
+			$eigene = $b['punkte'] ?? '';
+			$fremde = $b['punkte_gegner'] ?? '';
+			$offen  = $leer( $eigene ) && $leer( $fremde );
+			if ( '' === $gegner && $offen ) {
+				continue;
+			}
+			$ergebnis[] = array(
+				'gegner'        => '' !== $gegner ? $gegner : __( 'Unbekannt', 'hbaes-fcs-judo' ),
+				'punkte'        => $offen ? null : self::zahl( $leer( $eigene ) ? 0 : $eigene, 99 ),
+				'punkte_gegner' => $offen ? null : self::zahl( $leer( $fremde ) ? 0 : $fremde, 99 ),
+			);
+		}
+		return $ergebnis;
+	}
+
+	/**
+	 * Zählt Siege, Unentschieden und Niederlagen aus Begegnungen mit Ergebnis.
+	 *
+	 * @param array<int, array<string, mixed>> $begegnungen Begegnungen.
+	 * @return array<string, int> Leer, wenn keine Begegnung ein Ergebnis hat.
+	 */
+	public static function bilanz( array $begegnungen ): array {
+		$gespielt = array_filter( $begegnungen, static fn( array $b ): bool => null !== $b['punkte'] );
+		if ( ! $gespielt ) {
+			return array();
+		}
+		$vergleiche = array_map( static fn( array $b ): int => $b['punkte'] <=> $b['punkte_gegner'], $gespielt );
+		return array(
+			'siege'         => count( array_keys( $vergleiche, 1, true ) ),
+			'niederlagen'   => count( array_keys( $vergleiche, -1, true ) ),
+			'unentschieden' => count( array_keys( $vergleiche, 0, true ) ),
+		);
+	}
+
+	/**
+	 * Bilanz einer Mannschaft als Text („Begegnungen 3:1“, mit Unentschieden ausgeschrieben).
+	 *
+	 * @param array<string, mixed> $m Mannschaft.
+	 * @return string '' ohne Begegnungen.
+	 */
+	public static function bilanz_text( array $m ): string {
+		if ( $m['unentschieden'] > 0 ) {
+			/* translators: 1: gewonnene, 2: unentschiedene, 3: verlorene Begegnungen */
+			return sprintf( __( 'Begegnungen: %1$d gewonnen, %2$d unentschieden, %3$d verloren', 'hbaes-fcs-judo' ), $m['siege'], $m['unentschieden'], $m['niederlagen'] );
+		}
+		/* translators: 1: gewonnene, 2: verlorene Begegnungen */
+		return $m['siege'] + $m['niederlagen'] > 0 ? sprintf( __( 'Begegnungen %1$d:%2$d', 'hbaes-fcs-judo' ), $m['siege'], $m['niederlagen'] ) : '';
+	}
+
+	/**
+	 * Begegnung als Text („gegen JC Musterstadt 5:2“).
+	 *
+	 * @param array<string, mixed> $b Begegnung.
+	 * @return string
+	 */
+	public static function begegnung_text( array $b ): string {
+		/* translators: %s: Gegner */
+		$text = sprintf( __( 'gegen %s', 'hbaes-fcs-judo' ), $b['gegner'] );
+		return null === $b['punkte'] ? $text : $text . ' ' . $b['punkte'] . ':' . $b['punkte_gegner'];
+	}
+
+	/**
+	 * Löscht alle Mannschaften eines Turniers samt Kämpfern und Begegnungen.
 	 *
 	 * @param int $turnier_id Turnier.
 	 * @return void
@@ -205,6 +308,7 @@ final class Ergebnisse {
 		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE turnier_id = %d', Schema::tabelle( 'mannschaften' ), $turnier_id ) );
 		foreach ( $ids as $id ) {
 			$wpdb->delete( Schema::tabelle( 'mannschaft_judoka' ), array( 'mannschaft_id' => (int) $id ), array( '%d' ) );
+			$wpdb->delete( Schema::tabelle( 'begegnungen' ), array( 'mannschaft_id' => (int) $id ), array( '%d' ) );
 		}
 		$wpdb->delete( Schema::tabelle( 'mannschaften' ), array( 'turnier_id' => $turnier_id ), array( '%d' ) );
 		// phpcs:enable
@@ -260,7 +364,7 @@ final class Ergebnisse {
 		$mannschaften = $this->mannschaften( $turnier_id );
 		$zeilen       = array_merge( $this->teilnahmen( $turnier_id ), $mannschaften, ...array_column( $mannschaften, 'judoka' ) );
 		foreach ( $zeilen as $z ) {
-			if ( ( $z['platz'] ?? 0 ) + $z['siege'] + $z['niederlagen'] > 0 ) {
+			if ( ( $z['platz'] ?? 0 ) + ( $z['unentschieden'] ?? 0 ) + $z['siege'] + $z['niederlagen'] > 0 ) {
 				return true;
 			}
 		}
@@ -422,7 +526,7 @@ final class Ergebnisse {
 	 * @return array<string, mixed>
 	 */
 	private static function typisieren( array $zeile ): array {
-		foreach ( array( 'id', 'turnier_id', 'mannschaft_id', 'judoka_id', 'platz', 'siege', 'niederlagen', 'jahrgang' ) as $spalte ) {
+		foreach ( array( 'id', 'turnier_id', 'mannschaft_id', 'judoka_id', 'platz', 'siege', 'niederlagen', 'unentschieden', 'punkte', 'punkte_gegner', 'jahrgang' ) as $spalte ) {
 			if ( isset( $zeile[ $spalte ] ) ) {
 				$zeile[ $spalte ] = (int) $zeile[ $spalte ];
 			}

@@ -98,17 +98,22 @@
 
 - Eltern vor Ort (Fotos) nur noch im Backend, nicht mehr auf der Website
 
+## Erledigt (2.14.0, 2026-12-25)
+
+- Mannschaften: einzelne Begegnungen mit Gegner und Ergebnis, Unentschieden (Schema 5)
+- Verwaiste Veranstaltungsorte im Tab „Veranstaltungen“ finden und in den Papierkorb legen
+
 ## Offen / Ideen
 
 - Zurzeit keine.
 
 ## Bekannte Einschränkungen
 
-- Mannschaften: keine einzelnen Begegnungen mit Gegner, kein Unentschieden. Ohne JavaScript eine neue Mannschaft je
-  Speichervorgang.
+- Mannschaften: Unentschieden nur bei Begegnungen, nicht bei den Kämpfen der einzelnen Judoka. Ohne JavaScript eine neue
+  Mannschaft und eine neue Begegnung je Speichervorgang.
 - Teilnehmerliste ohne JavaScript: zwei bis drei leere Zusatzzeilen je Formular, danach speichern und erneut öffnen.
 - Abgleich mit Events Manager nur in eine Richtung. Ändert sich die Adresse eines Turniers, entsteht ein neuer
-  Veranstaltungsort, der alte bleibt. Zwei Hallen mit derselben Adresse werden zu einem Ort.
+  Veranstaltungsort, der alte bleibt, bis man ihn im Tab „Veranstaltungen“ aufräumt. Zwei Hallen mit derselben Adresse werden zu einem Ort.
 - Events Manager blendet Absagen von sich aus in Listen und Kalender aus (Option „Abgesagte Veranstaltungen einbeziehen?“).
 - Höchstens 10 Eltern vor Ort (Fotos) je Turnier, Plätze bis 99.
 - Monatsansicht im Frontend nutzt einen gemeinsamen GET-Parameter, mehrere Monatsblöcke auf einer Seite blättern

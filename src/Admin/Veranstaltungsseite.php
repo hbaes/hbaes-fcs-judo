@@ -80,6 +80,13 @@ final class Veranstaltungsseite {
 			/* translators: %d: Anzahl */
 			Meldungen::weiterleiten( $ziel, sprintf( _n( '%d Veranstaltung in den Papierkorb gelegt.', '%d Veranstaltungen in den Papierkorb gelegt.', $anzahl, 'hbaes-fcs-judo' ), $anzahl ) );
 		}
+		if ( 'orte' === $schritt ) {
+			$orte   = isset( $_POST['orte'] ) && is_array( $_POST['orte'] ) ? array_map( 'absint', $_POST['orte'] ) : array();
+			$anzahl = $this->veranstaltungen->orte_entfernen( $orte );
+			/* translators: %d: Anzahl */
+			$text = sprintf( _n( '%d Veranstaltungsort in den Papierkorb gelegt.', '%d Veranstaltungsorte in den Papierkorb gelegt.', $anzahl, 'hbaes-fcs-judo' ), $anzahl );
+			Meldungen::weiterleiten( $ziel, $orte ? $text : __( 'Bitte zuerst Veranstaltungsorte ankreuzen.', 'hbaes-fcs-judo' ), $anzahl > 0 );
+		}
 
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Bereinigung in Veranstaltungen::bereinigen().
 		$eingabe = isset( $_POST['veranstaltungen'] ) && is_array( $_POST['veranstaltungen'] ) ? (array) wp_unslash( $_POST['veranstaltungen'] ) : array();
@@ -104,6 +111,7 @@ final class Veranstaltungsseite {
 		$kategorien = Veranstaltungen::kategorien();
 		$kategorie  = $this->veranstaltungen->kategorie_id();
 		$anzahl     = count( $this->bilder->bilder() );
+		$waisen     = Veranstaltungen::verwaiste_orte();
 		?>
 			<?php if ( ! $em ) : ?>
 				<div class="notice notice-error"><p><?php esc_html_e( 'Das Plugin Events Manager ist nicht aktiv. Solange werden keine Turniere übertragen.', 'hbaes-fcs-judo' ); ?></p></div>
@@ -170,6 +178,30 @@ final class Veranstaltungsseite {
 					</p>
 					<p class="description"><?php esc_html_e( 'Du kannst eigene Bilder in den Ordner legen oder Bilder daraus entfernen. Einmal gewählte Bilder ändern sich nicht mehr.', 'hbaes-fcs-judo' ); ?></p>
 					<p><button type="submit" class="button" name="schritt" value="bilder" <?php disabled( ! $filebird || ! $this->bilder->mitgeliefert() ); ?>><?php esc_html_e( 'Mitgelieferte Bilder in die Mediathek laden', 'hbaes-fcs-judo' ); ?></button></p>
+				</div>
+
+				<div class="hbaes-fcsjudo-karte">
+					<h2><?php esc_html_e( 'Verwaiste Veranstaltungsorte', 'hbaes-fcs-judo' ); ?></h2>
+					<p><?php esc_html_e( 'Ändert sich die Adresse eines Turniers, entsteht oft ein neuer Veranstaltungsort und der alte bleibt übrig. Hier stehen Orte, die ein Turnier verwendet hat und die jetzt zu keiner Veranstaltung mehr gehören, auch nicht im Papierkorb.', 'hbaes-fcs-judo' ); ?></p>
+					<?php if ( ! $waisen ) : ?>
+						<p><strong><?php esc_html_e( 'Zurzeit gibt es keine.', 'hbaes-fcs-judo' ); ?></strong></p>
+					<?php else : ?>
+						<ul>
+							<?php foreach ( $waisen as $id => $ort ) : ?>
+								<li>
+									<label><input type="checkbox" name="orte[]" value="<?php echo (int) $id; ?>"> <strong><?php echo esc_html( $ort['name'] ); ?></strong> <?php echo esc_html( $ort['adresse'] ); ?></label>
+									<?php if ( ! $ort['angelegt'] ) : ?>
+										<em><?php esc_html_e( '(vielleicht von Hand angelegt)', 'hbaes-fcs-judo' ); ?></em>
+									<?php endif; ?>
+									<?php if ( current_user_can( 'edit_post', $id ) ) : ?>
+										<a href="<?php echo esc_url( (string) get_edit_post_link( $id ) ); ?>"><?php esc_html_e( 'Ansehen', 'hbaes-fcs-judo' ); ?></a>
+									<?php endif; ?>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+						<p><button type="submit" class="button" name="schritt" value="orte"><?php esc_html_e( 'Ausgewählte Orte in den Papierkorb', 'hbaes-fcs-judo' ); ?></button></p>
+						<p class="description"><?php esc_html_e( 'Aus dem Papierkorb von Events Manager kannst du sie wiederherstellen.', 'hbaes-fcs-judo' ); ?></p>
+					<?php endif; ?>
 				</div>
 
 				<div class="hbaes-fcsjudo-karte">
